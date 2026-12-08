@@ -25,6 +25,7 @@ import { mayaelsAriaDoubling } from './mayaelsAriaDoubling';
 import { nadier } from './nadier';
 import { necropotenceAetherflux } from './necropotenceAetherflux';
 import { ojerAxonil } from './ojerAxonil';
+import { prismabasherMyriad } from './prismabasherMyriad';
 import { radiantSolarDungeons } from './radiantSolarDungeons';
 import { ratadrabikDrain } from './ratadrabikDrain';
 import { repercussion } from './repercussion';
@@ -54,6 +55,7 @@ export const WIDGETS = [
   maddeningCacophony,
   angelOfDestinyCopies,
   angelOfDestinyMyriad,
+  prismabasherMyriad,
   ojerAxonil,
   cosmogoyf,
   diceResource,
