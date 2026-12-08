@@ -23,6 +23,7 @@ const EXAMPLES: Record<WidgetId, keyof typeof fixtures> = {
   'maddening-cacophony': '5069-5080',
   'angel-of-destiny-copies': '2790-2990',
   'angel-of-destiny-myriad': '2790-4836-5361',
+  'prismabasher-myriad': '7253-7254-7255',
   'ojer-axonil': '2868-4629',
   cosmogoyf: '182-6907-6908',
   'dice-resource': '778-3750',
