@@ -416,6 +416,10 @@ const DATA = {
       search: '-is:tutor -is:extraturn',
       description: 'Combos that neither contain a tutor nor give you extra turns.',
     },
+    {
+      search: '-is:example',
+      description: 'Combos that come with their own steps, leaving out examples of other variants.',
+    },
   ],
   commanderSnippets: [
     {
@@ -1013,6 +1017,7 @@ Other tags are applied automatically, so their support is complete and always up
 * \`winning\`/\`win\`/\`gamewinning\`: means that the variant wins the game
 * \`lock\`: means that the variant locks your opponents out of taking some actions
 * \`mld\`/\`masslanddestruction\`/\`masslanddenial\`: means that the variant destroys or otherwise disables all lands or almost all lands
+* \`example\`: means that the variant is an example of another variant, which explains its steps
 
 The support for other manual tags will be added in the future.
 

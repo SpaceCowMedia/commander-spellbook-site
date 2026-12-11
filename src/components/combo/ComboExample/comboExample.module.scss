@@ -1,0 +1,17 @@
+@reference "../../../styles/globals.css";
+
+.example {
+  @apply my-4 w-full py-4 md:pr-6;
+}
+
+.title {
+  @apply font-bold text-xl mb-2;
+}
+
+.text {
+  @apply mb-4;
+}
+
+.actions {
+  @apply mt-4 flex justify-center;
+}

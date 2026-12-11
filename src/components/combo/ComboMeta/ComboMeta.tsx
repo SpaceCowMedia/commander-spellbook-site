@@ -29,7 +29,7 @@ const STATUS_BADGES: Partial<Record<VariantStatusEnum, Badge>> = {
   [VariantStatusEnum.E]: {
     icon: 'lightbulb',
     label: 'Example',
-    description: "An example of a variant, so it doesn't provide an explanation.",
+    description: 'Works like another variant of this combo, which explains its steps.',
     className: NEUTRAL_BADGE,
   },
   [VariantStatusEnum.D]: {

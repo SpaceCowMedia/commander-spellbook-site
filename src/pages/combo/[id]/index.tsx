@@ -20,7 +20,11 @@ import {
   Variant,
   VariantAliasesApi,
   VariantsApi,
+  VariantStatusEnum,
 } from '@space-cow-media/spellbook-client';
+import ComboExample from 'components/combo/ComboExample/ComboExample';
+import { findExplainedVariant } from 'lib/combo/explainedVariant';
+import { deckOf } from 'lib/findMyCombos/countDeckCards';
 import { apiConfiguration } from 'services/api.service';
 import BulkApiService from 'services/bulk-api.service';
 import Loader from 'components/ui/Loader/Loader';
@@ -43,12 +47,14 @@ import {
 
 interface Props {
   combo?: Variant;
+  /* the variant that explains an example combo, null when none was found */
+  explained?: Variant | null;
   alternatives?: Variant[];
 }
 
 const MAX_VARIANTS_COUNT = 50;
 
-const Combo: React.FC<Props> = ({ combo, alternatives }) => {
+const Combo: React.FC<Props> = ({ combo, explained, alternatives }) => {
   const [variants, setVariants] = useState<Variant[]>();
   const [variantCount, setVariantCount] = useState((combo?.variantCount ?? 1) - 1);
   const configuration = apiConfiguration();
@@ -101,6 +107,7 @@ const Combo: React.FC<Props> = ({ combo, alternatives }) => {
       .map((feature) => (feature.quantity > 1 ? `${feature.quantity} ${feature.feature.name}` : feature.feature.name));
 
     const description = comboDescription(combo, results, stepCount);
+    const isExample = combo.status === VariantStatusEnum.E;
 
     return (
       <SpoilerContext value={combo.spoiler}>
@@ -157,16 +164,20 @@ const Combo: React.FC<Props> = ({ combo, alternatives }) => {
               templatesInCombo={combo.requires}
             />
 
-            <ComboList
-              title="Steps"
-              id="combo-steps"
-              iterations={foolsDay && stepCount > 0 ? [...steps, explanationStep(stepCount)] : steps}
-              cardsInCombo={combo.uses}
-              templatesInCombo={combo.requires}
-              showNumbers
-              appendPeriod
-              emptyText="This combo doesn't have any steps."
-            />
+            {isExample ? (
+              <ComboExample combo={combo} explained={explained ?? null} />
+            ) : (
+              <ComboList
+                title="Steps"
+                id="combo-steps"
+                iterations={foolsDay && stepCount > 0 ? [...steps, explanationStep(stepCount)] : steps}
+                cardsInCombo={combo.uses}
+                templatesInCombo={combo.requires}
+                showNumbers
+                appendPeriod
+                emptyText="This combo doesn't have any steps."
+              />
+            )}
 
             {notes != null && notes.length > 0 && (
               <ComboList
@@ -247,13 +258,7 @@ const Combo: React.FC<Props> = ({ combo, alternatives }) => {
               sort="popularity"
               hideVariants={true}
               decklistMessage=""
-              deck={{
-                commanders: [],
-                main: combo.uses.map((card) => ({
-                  card: card.card.name,
-                  quantity: card.quantity,
-                })),
-              }}
+              deck={deckOf(combo)}
             />
           )}
           {variants && variants.length > 0 && (
@@ -299,9 +304,21 @@ export const getServerSideProps = withApiErrorPage(async (context) => {
   try {
     // 1. Check the backend
     const backendCombo = await variantsApi.variantsRetrieve({ id: params.id });
+    if (backendCombo.status !== VariantStatusEnum.E) {
+      return {
+        props: {
+          combo: backendCombo,
+        },
+      };
+    }
+    const explained = await findExplainedVariant(variantsApi, backendCombo).catch((err) => {
+      console.error('Error finding the variant that explains the example', err);
+      return null;
+    });
     return {
       props: {
         combo: backendCombo,
+        explained,
       },
     };
   } catch (err) {

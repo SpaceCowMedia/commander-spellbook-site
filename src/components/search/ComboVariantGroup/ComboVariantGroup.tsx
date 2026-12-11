@@ -22,7 +22,7 @@ import { ComboPiece, ReplaceablePiece, VariantCategory, variantReplacements } fr
 import { getTemplateNameSummary } from 'lib/card/faces';
 import { DEFAULT_SORT, IS_LOCK } from 'lib/constants';
 import classNames from 'lib/react/classNames';
-import countDeckCards, { isMissingFromDeck } from 'lib/findMyCombos/countDeckCards';
+import countDeckCards, { deckOf, isMissingFromDeck } from 'lib/findMyCombos/countDeckCards';
 
 interface Props {
   variants: Variant[];
@@ -62,11 +62,6 @@ const namedOnce = (replaceablePieces: ReplaceablePiece[]): ReplaceablePiece[] =>
     }),
   }));
 };
-
-const deckOf = (variant: Variant): Deck => ({
-  commanders: [],
-  main: variant.uses.map(({ card, quantity }) => ({ card: card.name, quantity })),
-});
 
 const Piece: React.FC<{ piece: ComboPiece; decklist?: Map<string, number> }> = ({ piece, decklist }) => {
   if ('card' in piece) {
