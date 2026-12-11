@@ -32,6 +32,12 @@
   @apply bg-[#888888] text-dark;
 }
 
+/* the outline and the footer rule take the gray of the header and footer */
+.exampleFrame,
+.footer.exampleStatus {
+  @apply border-[#888888];
+}
+
 .draftStatus {
   @apply text-light;
 

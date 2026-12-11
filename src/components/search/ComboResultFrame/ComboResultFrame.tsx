@@ -12,23 +12,27 @@ interface Props {
   children: React.ReactNode;
 }
 
-function statusLook(status?: VariantStatusEnum): { className: string; tooltip?: string } {
+function statusLook(status?: VariantStatusEnum): { className: string; frameClassName?: string; tooltip?: string } {
   switch (status) {
     case undefined:
     case VariantStatusEnum.Ok:
       return { className: styles.okStatus };
     case VariantStatusEnum.E:
-      return { className: styles.exampleStatus, tooltip: 'Combo marked as EXAMPLE' };
+      return {
+        className: styles.exampleStatus,
+        frameClassName: styles.exampleFrame,
+        tooltip: 'Combo marked as EXAMPLE',
+      };
     default:
       return { className: styles.draftStatus, tooltip: 'Combo marked as DRAFT' };
   }
 }
 
 const ComboResultFrame: React.FC<Props> = ({ header, status, banner, footer, children }) => {
-  const { className: statusClass, tooltip } = statusLook(status);
+  const { className: statusClass, frameClassName, tooltip } = statusLook(status);
 
   return (
-    <div className={styles.comboResultFrame}>
+    <div className={classNames(styles.comboResultFrame, frameClassName)}>
       <div className={classNames(styles.header, statusClass)} title={tooltip}>
         {header}
       </div>
