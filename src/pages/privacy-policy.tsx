@@ -2,6 +2,7 @@ import ArtCircle from 'components/card/ArtCircle/ArtCircle';
 import ExternalLink from 'components/layout/ExternalLink/ExternalLink';
 import styles from './privacy-policy.module.scss';
 import SpellbookHead from 'components/layout/SpellbookHead/SpellbookHead';
+import Link from 'next/link';
 import React from 'react';
 
 const PrivacyPolicy: React.FC = () => {
@@ -16,8 +17,14 @@ const PrivacyPolicy: React.FC = () => {
         <h1 className="heading-title text-center">Privacy Policy</h1>
 
         <p>
+          <em>Last updated: December 11, 2026</em>
+        </p>
+
+        <p>
           We consider the privacy of our visitors to be extremely important. This privacy policy document describes in
           detail the types of personal information is collected and recorded by Commander Spellbook and how we use it.
+          For any question about it, reach us on our{' '}
+          <ExternalLink href="https://discord.gg/DkAyVJG">Discord server</ExternalLink>.
         </p>
 
         <h2 className="heading-subtitle">Log Files</h2>
@@ -65,9 +72,63 @@ const PrivacyPolicy: React.FC = () => {
         <h2 className="heading-subtitle">Online Privacy Policy Only</h2>
 
         <p>
-          This privacy policy applies only to our online activities and is valid for visitors to our website and
-          regarding information shared and/or collected there. This policy does not apply to any information collected
-          offline or via channels other than this website.
+          This privacy policy applies only to our online activities and is valid for visitors to our website, for users
+          of the <Link href="#bots">Commander Spellbook bots</Link>, and regarding information shared and/or collected
+          there. This policy does not apply to any information collected offline or via other channels.
+        </p>
+
+        <h2 id="bots" className="heading-subtitle">
+          Bots
+        </h2>
+
+        <p>
+          Commander Spellbook runs bots that answer combo searches on Discord, Reddit and Telegram. They run on those
+          platforms, whose own privacy policies also apply:{' '}
+          <ExternalLink href="https://discord.com/privacy">Discord</ExternalLink>,{' '}
+          <ExternalLink href="https://www.reddit.com/policies/privacy-policy">Reddit</ExternalLink> and{' '}
+          <ExternalLink href="https://telegram.org/privacy">Telegram</ExternalLink>.
+        </p>
+
+        <h3>What the bots read</h3>
+
+        <p>
+          The bots receive the messages, posts and comments of the places where they are used: on Discord, the channels
+          and direct messages the bot can see; on Reddit, the communities that installed the bot, and comments that
+          mention it; on Telegram, the messages sent to the bot and its inline searches. They only act on combo searches
+          written between double curly braces, like {'{{'}Thassa's Oracle{'}}'}, on their commands, and on thanks said
+          in reply to them. Everything else is ignored.
+        </p>
+
+        <h3>What the bots send us</h3>
+
+        <p>
+          To answer you, a bot sends Commander Spellbook only what it needs to search: the text of your search, or the
+          decklist, decklist file or decklist link you give it. It does not send your username or any other information
+          about you. When you give a decklist link, our servers fetch that decklist from the deckbuilding site it points
+          to.
+        </p>
+
+        <h3>What the bots keep</h3>
+
+        <p>The bots store no information about you. To work properly, they only keep:</p>
+        <ul>
+          <li>
+            on Discord, the IDs of the last messages the bot answered, in memory, so that it can update its reply when
+            you edit your message; they are forgotten when the bot restarts;
+          </li>
+          <li>
+            on Reddit, the IDs of the posts and comments the bot answered, for seven days, so that it never answers
+            twice;
+          </li>
+          <li>
+            short-lived technical logs of errors, which may include the ID of the post or comment involved, or the name
+            of a Discord server the bot joined.
+          </li>
+        </ul>
+
+        <p>
+          The replies of the bots are posted where you asked, and are as public as that place is. If you want a reply
+          removed, ask us on our <ExternalLink href="https://discord.gg/DkAyVJG">Discord server</ExternalLink>.
         </p>
 
         <hr />
@@ -375,7 +436,10 @@ const PrivacyPolicy: React.FC = () => {
 
         <h2 className="heading-subtitle">Consent</h2>
 
-        <p>By using our website, you hereby consent to our privacy policy and agree to its terms.</p>
+        <p>
+          By using our website or our bots, you hereby consent to our privacy policy and agree to our{' '}
+          <Link href="/terms/">Terms of Use</Link>.
+        </p>
       </div>
     </>
   );

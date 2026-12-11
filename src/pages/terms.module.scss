@@ -1,0 +1,15 @@
+@reference "../styles/globals.css";
+
+.termsContainer {
+  h3 {
+    @apply my-4 text-xl font-bold;
+  }
+
+  p {
+    @apply my-4;
+  }
+
+  ul {
+    @apply list-disc list-inside ml-4;
+  }
+}

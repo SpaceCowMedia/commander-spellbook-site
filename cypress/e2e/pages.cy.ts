@@ -4,6 +4,7 @@ const pages = [
   ['/metrics/', 'Metrics'],
   ['/style-guide/', 'Style Guide'],
   ['/privacy-policy/', 'Privacy Policy'],
+  ['/terms/', 'Terms of Use'],
   ['/combo-of-the-day/', 'Combo of the Day'],
   ['/login/', 'Log In'],
   ['/salt/', 'Salt Voting'],
