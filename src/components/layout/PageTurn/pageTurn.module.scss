@@ -1,0 +1,59 @@
+@reference "../../../styles/globals.css";
+
+/*
+ * The second row holds the difference in height between the page and the copy of the one being left: whichever spans
+ * both rows is the taller, and the row's fraction moves the results from one height to the other.
+ */
+.pages {
+  @apply relative grid grid-cols-1 grid-rows-[auto_1fr];
+}
+
+.page {
+  @apply col-start-1 bg-(--page-background);
+
+  grid-row: 1 / 3;
+}
+
+.heldPage {
+  @apply invisible col-start-1 row-start-1 self-start;
+}
+
+/* Like the pages of a book, both sides of the sheet have the same height: the new page is cut to the old one's at first. */
+.holding {
+  @apply grid-rows-[auto_0fr];
+
+  > .page {
+    @apply min-h-0 overflow-clip;
+  }
+}
+
+/* A taller page grows before it turns, while a shorter one turns before it shrinks. */
+.holding[data-page-settle='grow'] {
+  animation: var(--page-settle-duration) var(--page-grow-easing) both page-grow;
+}
+
+.settling[data-page-settle='shrink'] {
+  @apply grid-rows-[auto_1fr];
+
+  animation: var(--page-settle-duration) var(--page-shrink-easing) both page-shrink;
+
+  > .page {
+    grid-row: 1;
+  }
+
+  > .heldPage {
+    grid-row: 1 / 3;
+  }
+}
+
+@keyframes page-grow {
+  to {
+    grid-template-rows: auto 1fr;
+  }
+}
+
+@keyframes page-shrink {
+  to {
+    grid-template-rows: auto 0fr;
+  }
+}

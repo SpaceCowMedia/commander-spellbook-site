@@ -6,6 +6,46 @@
   /* Symmetric, so the turning sheet is edge-on halfway through, where its sides swap. */
   --page-turn-easing: cubic-bezier(0.4, 0, 0.6, 1);
   --page-turn-perspective: 160vw;
+  --page-settle-duration: 600ms;
+
+  /*
+   * Exponential, so however different the pages are, the results take most of their settle near the page's end, where
+   * it can be seen: a shorter page slows down as it settles, a taller one starts slowly, mirroring it.
+   */
+  --page-shrink-easing: linear(
+    0,
+    0.274 4%,
+    0.473 8%,
+    0.617 12%,
+    0.722 16%,
+    0.798 20%,
+    0.865 25%,
+    0.91 30%,
+    0.944 36%,
+    0.968 43%,
+    0.982 50%,
+    0.992 60%,
+    0.997 70%,
+    0.999 80%,
+    1
+  );
+  --page-grow-easing: linear(
+    0,
+    0.001 20%,
+    0.003 30%,
+    0.008 40%,
+    0.018 50%,
+    0.032 57%,
+    0.056 64%,
+    0.09 70%,
+    0.135 75%,
+    0.202 80%,
+    0.278 84%,
+    0.383 88%,
+    0.527 92%,
+    0.726 96%,
+    1
+  );
   --search-dock-duration: 400ms;
   --dock-easing: cubic-bezier(0.3, 0.7, 0.2, 1);
   --slide-duration: 200ms;
@@ -467,6 +507,31 @@
 :root:active-view-transition-type(page-turn-back)::view-transition-old(page-turn-sheet) {
   clip-path: inset(0 50% 0 0);
   transform: scaleX(-1);
+}
+
+/* A taller page first grows to its height (PageTurn's page-grow), and only then turns. */
+:root:active-view-transition-type(page-turn-forward, page-turn-back):has(
+    [data-page-settle='grow']
+  )::view-transition-image-pair(page-turn-sheet),
+:root:active-view-transition-type(page-turn-forward, page-turn-back):has(
+    [data-page-settle='grow']
+  )::view-transition-old(page-turn-sheet),
+:root:active-view-transition-type(page-turn-forward, page-turn-back):has(
+    [data-page-settle='grow']
+  )::view-transition-new(page-turn-sheet),
+:root:active-view-transition-type(page-turn-forward, page-turn-back):has(
+    [data-page-settle='grow']
+  )::view-transition-old(.pageTurnExit),
+:root:active-view-transition-type(page-turn-forward, page-turn-back):has(
+    [data-page-settle='grow']
+  )::view-transition-new(.pageTurnEnter) {
+  animation-delay: var(--page-settle-duration);
+}
+
+/* Firefox keeps a new snapshot at the size it was captured, so a page growing as it turns would be squeezed into it. */
+:root:active-view-transition-type(page-turn-forward, page-turn-back)::view-transition-new(.pageTurnEnter),
+::view-transition-new(page-turn-sheet) {
+  block-size: 100%;
 }
 
 @keyframes page-turn {
