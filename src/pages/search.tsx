@@ -161,21 +161,19 @@ const Search: TransitionPage<Props> = ({ combos, page, bannedCombos, error, feat
             onSortChange={handleSortChange}
             onOrderChange={handleOrderChange}
             onGroupByComboChange={handleGroupByComboChange}
+            onClearVariantFilter={variant ? handleClearVariant : undefined}
           >
-            {variant && (
-              <button onClick={handleClearVariant} className="cursor-pointer">
-                Clear Variant Filter
-              </button>
-            )}
-            <div className="grow min-h-2" />
-            <SearchPagination
-              id="top-pagination"
-              currentPage={pageNumber}
-              hasNextPage={hasNextPage}
-              aria-hidden="true"
-              onGoForward={goForward}
-              onGoBack={goBack}
-            />
+            {/* Keeps the buttons on the right, on the row of the options or wrapped on one of their own. */}
+            <div className="flex grow justify-end">
+              <SearchPagination
+                id="top-pagination"
+                currentPage={pageNumber}
+                hasNextPage={hasNextPage}
+                aria-hidden="true"
+                onGoForward={goForward}
+                onGoBack={goBack}
+              />
+            </div>
           </SearchOptions>
         )}
 

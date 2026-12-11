@@ -1,0 +1,28 @@
+@reference "../../../styles/globals.css";
+
+.bar {
+  @apply flex flex-col gap-2 py-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-x-4;
+}
+
+.sort {
+  @apply flex flex-col gap-2 sm:flex-row sm:items-center;
+}
+
+.select {
+  @apply border-2 border-dark;
+}
+
+/* Matches the variant grouping switch beside it: its height, border, rounding, font and colors. */
+.clearVariantFilter {
+  @apply inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-sm border-2 border-dark bg-white px-2 text-sm whitespace-nowrap text-gray-600 sm:gap-2 sm:px-4 sm:text-base dark:bg-dark dark:text-gray-300;
+
+  transition: color 150ms;
+
+  &:hover {
+    @apply text-dark dark:text-white;
+  }
+
+  &:focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+}
