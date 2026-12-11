@@ -102,6 +102,24 @@ describe('Home Page', () => {
       cy.get('#suggestion-balloon').should('not.exist');
     });
 
+    it('stays above the sticky footer ad', () => {
+      const expectClearance = (adHeight: number) =>
+        cy.window().then((win) =>
+          cy.get('#suggestion-balloon').should(($balloon) => {
+            expect(win.innerHeight - $balloon[0].getBoundingClientRect().bottom).to.be.greaterThan(adHeight);
+          }),
+        );
+      visitHome({ random: 0.99 });
+      expectSaltVotingSuggestion();
+
+      cy.get('body').invoke('addClass', 'adhesion');
+      expectClearance(90);
+      cy.viewport(375, 667);
+      expectClearance(50);
+      cy.get('body').invoke('addClass', 'highImpact_adhesion');
+      expectClearance(150);
+    });
+
     it('invites visitors who already browsed salt voting half of the time', () => {
       visitHome({ random: 0.49, saltVotingSessions: { visited: 1 } });
       expectSaltVotingSuggestion();

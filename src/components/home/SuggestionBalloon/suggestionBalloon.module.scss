@@ -6,6 +6,19 @@
   animation: suggestion-in 450ms cubic-bezier(0.22, 1, 0.36, 1) 1.2s both;
 }
 
+// Mediavine marks the body while its sticky footer ad shows; these are the heights it pads the body by.
+body[class~='adhesion'] .balloon {
+  margin-bottom: 50px;
+
+  @media (width >= 728px) {
+    margin-bottom: 90px;
+  }
+}
+
+body[class~='adhesion'][class~='highImpact_adhesion'] .balloon {
+  margin-bottom: 150px;
+}
+
 .balloon.dismissed {
   animation: suggestion-out 250ms cubic-bezier(0.64, 0, 0.78, 0) both;
 }
