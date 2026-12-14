@@ -51,7 +51,7 @@
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
-    "@commitlint/config-conventional": "^21.2.4",
+    "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
     "@next/eslint-plugin-next": "^16.4.6",
     "@scryfall/api-types": "^1.0.0-alpha.4",
