@@ -74,7 +74,7 @@
     "eslint-plugin-cypress": "^7.0.5",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "globals": "^17.14.0",
+    "globals": "^17.15.0",
     "husky": "^9.1.7",
     "jiti": "^2.6.1",
     "jsdom": "^31.0.0",
