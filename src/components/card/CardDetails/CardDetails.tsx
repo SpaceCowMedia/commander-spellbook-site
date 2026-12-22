@@ -72,7 +72,7 @@ function getBadges(card: CardDetail) {
 const CardDetails: React.FC<Props> = ({ card, summary }) => {
   const faces = getFaces(card);
   const badges = getBadges(card);
-  const keywords: string[] = Array.isArray(card.keywords) ? card.keywords : [];
+  const keywords = card.keywords;
   const powerToughness = card.power || card.toughness ? `${card.power}/${card.toughness}` : '';
   const producedMana = toManaSymbols(card.producedMana);
 

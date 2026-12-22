@@ -28,13 +28,8 @@ export const GAME_CHANGER_CATEGORIES: Record<string, string> = {
   combo: 'Combo Pieces',
 };
 
-export function gameChangerCategoryNames(categories: unknown): string[] {
-  if (!Array.isArray(categories)) {
-    return [];
-  }
-  return categories
-    .filter((category): category is string => typeof category === 'string')
-    .map((category) => GAME_CHANGER_CATEGORIES[category] ?? category);
+export function gameChangerCategoryNames(categories: string[]): string[] {
+  return categories.map((category) => GAME_CHANGER_CATEGORIES[category] ?? category);
 }
 
 export function commanderBracket(bracket: number): CommanderBracket | undefined {

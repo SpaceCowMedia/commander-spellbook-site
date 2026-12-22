@@ -107,7 +107,7 @@ test('every rule the backend can give has a wording', () => {
 
 test('gameChangerCategoryNames uses the names of the official list', () => {
   expect(gameChangerCategoryNames(['fastmana', 'tutor'])).toEqual(['Permanent Fast Mana', 'Tutors']);
-  expect(gameChangerCategoryNames(null)).toEqual([]);
+  expect(gameChangerCategoryNames([])).toEqual([]);
 });
 
 test('gameChangerCategoryNames keeps a category it does not know as it comes', () => {
