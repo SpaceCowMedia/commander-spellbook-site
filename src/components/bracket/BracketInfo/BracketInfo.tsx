@@ -1,40 +1,42 @@
 import React, { CSSProperties, useState } from 'react';
 import Link from 'next/link';
-import { BracketTagEnum, ClassifiedCard } from '@space-cow-media/spellbook-client';
+import { BracketReason, BracketVerdict, Card } from '@space-cow-media/spellbook-client';
 import Icon, { SpellbookIcon } from 'components/ui/Icon/Icon';
 import ExternalLink from 'components/layout/ExternalLink/ExternalLink';
 import PlaceholderText from 'components/ui/PlaceholderText/PlaceholderText';
 import CardTooltip from 'components/card/CardTooltip/CardTooltip';
 import CardName from 'components/card/CardName/CardName';
 import BracketScale from 'components/bracket/BracketScale/BracketScale';
-import { addPeriod } from 'lib/text/addPeriod';
 import {
-  BRACKET_DESCRIPTION_MAP,
-  BRACKET_FIT_MAP,
-  BRACKET_NAME_MAP,
-  BRACKET_RANGE_MAP,
-  BracketFactor,
-  BracketFactorKind,
+  BRACKET_ARTICLE_URL,
+  BRACKET_RULES,
+  BracketRuleKind,
+  bracketHeadline,
+  judgementCallText,
+  reasonBracketsText,
+  sortReasons,
+  summarizeVerdicts,
 } from 'lib/bracket/brackets';
 import classNames from 'lib/react/classNames';
 import styles from './bracketInfo.module.scss';
 
+const GUIDANCE =
+  'Brackets describe expectations rather than strict rules: a deck belongs to the bracket whose philosophy it matches, as agreed with the table.';
+
 const SUBJECTS = {
   combo: {
-    label: 'Bracket tag',
-    explanation:
-      'Bracket tags are estimated from the cards and results of each combo, as a guideline rather than a strict classification.',
-    noFactors: 'No factors pushing this combo into a higher bracket were found.',
+    label: 'Bracket',
+    explanation: `The verdicts come from the cards and results of this combo and of the combos its cards make, as a guide. ${GUIDANCE}`,
+    noReasons: 'Nothing in this combo rules out a bracket.',
   },
   deck: {
     label: 'Bracket estimate',
-    explanation:
-      'The estimate comes from the cards of the list and the combos they make, as a guideline rather than a strict classification.',
-    noFactors: 'No factors pushing this card list into a higher bracket were found.',
+    explanation: `The verdicts come from the cards of the list and the combos they make, as a guide. ${GUIDANCE}`,
+    noReasons: 'Nothing in this card list rules out a bracket.',
   },
 };
 
-const FACTOR_ICONS: Record<BracketFactorKind, SpellbookIcon> = {
+const RULE_ICONS: Record<BracketRuleKind, SpellbookIcon> = {
   banned: 'ban',
   gameChanger: 'wandSparkles',
   extraTurn: 'rotateRight',
@@ -43,29 +45,27 @@ const FACTOR_ICONS: Record<BracketFactorKind, SpellbookIcon> = {
   lock: 'lock',
   skipTurns: 'forward',
   winning: 'trophy',
-  ending: 'flagCheckered',
-  powerful: 'bolt',
+  arguable: 'bolt',
 };
-
-const BRACKET_ARTICLES_URL = 'https://magic.wizards.com/en/news/announcements?search=%22commander+brackets%22';
 
 interface Props {
   subject: keyof typeof SUBJECTS;
-  tag?: BracketTagEnum;
-  factors?: BracketFactor[];
+  verdicts?: BracketVerdict[];
+  reasons?: BracketReason[];
+  cards?: Map<string, Card>;
+  reasonSource?: (reason: BracketReason) => React.ReactNode;
   failed?: boolean;
   notice?: React.ReactNode;
   children?: React.ReactNode;
 }
 
-const CardChips: React.FC<{ cards: ClassifiedCard[] }> = ({ cards }) => (
+const CardChips: React.FC<{ names: string[]; cards?: Map<string, Card> }> = ({ names, cards }) => (
   <ul className={styles.cards}>
-    {cards.map(({ card, quantity }) => (
-      <li key={card.id}>
-        <CardTooltip card={card}>
+    {names.map((name) => (
+      <li key={name}>
+        <CardTooltip card={cards?.get(name)}>
           <span className={styles.card}>
-            {quantity > 1 && `${quantity}× `}
-            <CardName name={card.name} />
+            <CardName name={name} />
           </span>
         </CardTooltip>
       </li>
@@ -99,21 +99,37 @@ export const BracketSection: React.FC<{ id?: string; title: React.ReactNode; chi
   </div>
 );
 
-const BracketInfo: React.FC<Props> = ({ subject, tag, factors, failed = false, notice, children }) => {
-  const [tagPending] = useState(!tag);
-  const { label, explanation, noFactors } = SUBJECTS[subject];
+const BracketInfo: React.FC<Props> = ({
+  subject,
+  verdicts,
+  reasons,
+  cards,
+  reasonSource,
+  failed = false,
+  notice,
+  children,
+}) => {
+  const [verdictsPending] = useState(!verdicts);
+  const { label, explanation, noReasons } = SUBJECTS[subject];
   const id = `${subject}-bracket`;
-  const fit = tag && BRACKET_FIT_MAP[tag];
+  const headline = verdicts && bracketHeadline(verdicts);
 
-  const tagValue = tag && (
+  const headlineValue = headline && (
     <div>
       <div className={styles.tagValue}>
-        <span id={`${id}-name`} className={classNames(styles.tagName, !fit && styles.notLegal)}>
-          {BRACKET_NAME_MAP[tag]}
+        <span id={`${id}-name`} className={classNames(styles.tagName, !headline.bracket && styles.notLegal)}>
+          {headline.bracket ? headline.bracket.name : 'No bracket'}
         </span>
-        <span className={styles.tagRange}>Bracket {BRACKET_RANGE_MAP[tag]}</span>
+        {headline.bracket && <span className={styles.tagRange}>Bracket {headline.bracket.bracket}</span>}
       </div>
-      <p className={styles.tagDescription}>{BRACKET_DESCRIPTION_MAP[tag]}</p>
+      <p className={styles.tagDescription}>
+        {headline.bracket ? headline.bracket.philosophy : 'Not allowed in any bracket'}
+      </p>
+      {headline.judgementCalls.length > 0 && (
+        <p id={`${id}-judgement-calls`} className={styles.judgementCalls}>
+          {judgementCallText(headline.judgementCalls)}
+        </p>
+      )}
     </div>
   );
 
@@ -121,14 +137,14 @@ const BracketInfo: React.FC<Props> = ({ subject, tag, factors, failed = false, n
     <section id={id} className={styles.panel} aria-labelledby={`${id}-heading`}>
       <div
         className={styles.tag}
-        style={fit ? ({ '--level': (fit.lowest + fit.sure) / 2 } as CSSProperties) : undefined}
+        style={headline?.bracket ? ({ '--level': headline.bracket.bracket } as CSSProperties) : undefined}
       >
         <div id={`${id}-heading`} className={styles.label}>
           <Icon name="bracket" /> {label}
         </div>
-        {tagPending ? (
+        {verdictsPending ? (
           <Pending
-            settled={!!tag || failed}
+            settled={!!verdicts || failed}
             placeholders={
               <>
                 <div className={styles.namePlaceholder}>
@@ -138,23 +154,24 @@ const BracketInfo: React.FC<Props> = ({ subject, tag, factors, failed = false, n
               </>
             }
           >
-            {tagValue}
+            {headlineValue}
           </Pending>
         ) : (
-          tagValue
+          headlineValue
         )}
-        <BracketScale id={`${id}-scale`} tag={tag} className="mt-5" />
+        <BracketScale id={`${id}-scale`} verdicts={verdicts} className="mt-5" />
+        {verdicts && <p className="sr-only">{summarizeVerdicts(verdicts)}</p>}
         <p className={styles.explanation}>{explanation}</p>
         <div className={styles.links}>
-          <Link href="/syntax-guide/#bracket-tags">What the tags mean →</Link>
-          <ExternalLink href={BRACKET_ARTICLES_URL}>Commander brackets ↗</ExternalLink>
+          <Link href="/syntax-guide/#bracket-verdicts">How the verdicts work →</Link>
+          <ExternalLink href={BRACKET_ARTICLE_URL}>Commander brackets ↗</ExternalLink>
         </div>
       </div>
 
       <div className={styles.factors}>
         <h3 className={styles.label}>What raises the bracket</h3>
         <Pending
-          settled={!!factors || failed}
+          settled={!!reasons || failed}
           placeholders={
             <>
               <PlaceholderText />
@@ -164,25 +181,31 @@ const BracketInfo: React.FC<Props> = ({ subject, tag, factors, failed = false, n
           }
         >
           {notice}
-          {factors && (
-            <ul id={`${id}-factors`} className={styles.factorList}>
-              {factors.map((factor, index) => (
-                <li key={index} className={styles.factor}>
-                  <span className={styles.factorIcon}>
-                    <Icon name={FACTOR_ICONS[factor.kind]} />
-                  </span>
-                  <div>
-                    {addPeriod(factor.text)}
-                    {factor.cards && factor.cards.length > 0 && <CardChips cards={factor.cards} />}
-                  </div>
-                </li>
-              ))}
-              {factors.length === 0 && (
+          {reasons && (
+            <ul id={`${id}-reasons`} className={styles.factorList}>
+              {sortReasons(reasons).map((reason) => {
+                const rule = BRACKET_RULES[reason.rule];
+                return (
+                  <li key={reason.rule} className={styles.factor} data-rule={reason.rule}>
+                    <span className={styles.factorIcon}>
+                      <Icon name={rule ? RULE_ICONS[rule.kind] : 'bracket'} />
+                    </span>
+                    <div>
+                      <div className={styles.reasonTitle}>{rule?.title ?? reason.rule}</div>
+                      {rule && <div>{rule.description}</div>}
+                      <div className={styles.reasonBrackets}>{reasonBracketsText(reason)}</div>
+                      {reason.cards.length > 0 && <CardChips names={reason.cards} cards={cards} />}
+                      {reasonSource?.(reason)}
+                    </div>
+                  </li>
+                );
+              })}
+              {reasons.length === 0 && (
                 <li className={styles.factor}>
                   <span className={styles.factorIcon}>
                     <Icon name="seedling" />
                   </span>
-                  <div>{noFactors}</div>
+                  <div>{noReasons}</div>
                 </li>
               )}
             </ul>

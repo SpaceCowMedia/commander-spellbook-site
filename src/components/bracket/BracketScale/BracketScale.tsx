@@ -1,47 +1,51 @@
 import React, { CSSProperties } from 'react';
-import { BracketTagEnum } from '@space-cow-media/spellbook-client';
-import { bracketFit, COMMANDER_BRACKETS } from 'lib/bracket/brackets';
+import { BracketVerdict, VerdictEnum } from '@space-cow-media/spellbook-client';
+import { COMMANDER_BRACKETS } from 'lib/bracket/brackets';
 import classNames from 'lib/react/classNames';
 import styles from './bracketScale.module.scss';
 
 interface Props {
-  tag?: BracketTagEnum;
+  verdicts?: BracketVerdict[];
   id?: string;
   className?: string;
 }
 
-const FIT_LABELS = {
-  fits: 'fits',
-  borderline: 'borderline',
-  excluded: 'too strong',
+const VERDICTS = {
+  [VerdictEnum.Allowed]: { label: 'allowed', className: styles.allowed },
+  [VerdictEnum.JudgementCall]: { label: 'judgement call', className: styles.judgementCall },
+  [VerdictEnum.NotAllowed]: { label: 'not allowed', className: styles.notAllowed },
 };
 
-const BracketScale: React.FC<Props> = ({ tag, id, className }) => {
+const BracketScale: React.FC<Props> = ({ verdicts, id, className }) => {
+  const first = COMMANDER_BRACKETS[0];
+  const last = COMMANDER_BRACKETS[COMMANDER_BRACKETS.length - 1];
   return (
     <div id={id} className={classNames(styles.scale, className)} aria-hidden="true">
       <div className={styles.bars}>
-        {COMMANDER_BRACKETS.map((name, index) => {
-          const bracket = index + 1;
-          const fit = tag && bracketFit(tag, bracket);
+        {COMMANDER_BRACKETS.map(({ bracket, name, philosophy }, index) => {
+          const verdict = verdicts?.find((bracketVerdict) => bracketVerdict.bracket === bracket)?.verdict;
+          const shown = verdict && VERDICTS[verdict];
           return (
             <div
               key={bracket}
-              className={classNames(styles.bar, fit && styles[fit])}
+              className={classNames(styles.bar, shown?.className)}
               style={{ '--step': index } as CSSProperties}
-              title={`Bracket ${bracket} · ${name}${fit ? `: ${FIT_LABELS[fit]}` : ''}`}
+              title={`Bracket ${bracket} · ${name}: ${philosophy}${shown ? ` (${shown.label})` : ''}`}
               data-bracket={bracket}
-              data-fit={fit}
+              data-verdict={verdict}
             >
-              {fit && fit !== 'excluded' && <div className={styles.fill} />}
+              {verdict && verdict !== VerdictEnum.NotAllowed && <div className={styles.fill} />}
               <span className={styles.number}>{bracket}</span>
             </div>
           );
         })}
       </div>
       <div className={styles.captions}>
-        <span>1 · {COMMANDER_BRACKETS[0]}</span>
         <span>
-          {COMMANDER_BRACKETS.length} · {COMMANDER_BRACKETS[COMMANDER_BRACKETS.length - 1]}
+          {first.bracket} · {first.name}
+        </span>
+        <span>
+          {last.bracket} · {last.name}
         </span>
       </div>
     </div>

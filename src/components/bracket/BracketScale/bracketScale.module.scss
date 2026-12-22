@@ -24,7 +24,7 @@
   animation-delay: calc(var(--step) * 110ms);
 }
 
-.borderline .fill {
+.judgementCall .fill {
   background: repeating-linear-gradient(
     -45deg,
     var(--tone) 0 0.3rem,
@@ -36,8 +36,8 @@
   @apply relative pb-0.5 text-xs font-bold text-gray-500 dark:text-gray-400;
 }
 
-.fits .number,
-.borderline .number {
+.allowed .number,
+.judgementCall .number {
   @apply text-dark;
 }
 

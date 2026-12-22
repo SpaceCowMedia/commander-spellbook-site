@@ -58,7 +58,10 @@ export const readResultsCache = (): ResultsCache | null => {
       commanderCombos: isRecord(parsed.commanderCombos)
         ? (parsed.commanderCombos as unknown as CommanderCombos)
         : undefined,
-      bracketInfo: parsed.bracketInfo as EstimateBracketResult | undefined,
+      bracketInfo:
+        isRecord(parsed.bracketInfo) && Array.isArray(parsed.bracketInfo.verdicts)
+          ? (parsed.bracketInfo as unknown as EstimateBracketResult)
+          : undefined,
       scrollY: typeof parsed.scrollY === 'number' ? parsed.scrollY : 0,
     };
   } catch {

@@ -19,7 +19,7 @@
 .tagName {
   @apply font-title text-5xl leading-tight font-bold;
 
-  color: color-mix(in oklab, var(--ink-hot) calc((var(--level) - 1) * 100% / 3), var(--ink-cool));
+  color: color-mix(in oklab, var(--ink-hot) calc((var(--level) - 1) * 100% / 4), var(--ink-cool));
 }
 
 .namePlaceholder {
@@ -36,6 +36,18 @@
 
 .tagDescription {
   @apply font-semibold text-gray-700 dark:text-gray-200;
+}
+
+.judgementCalls {
+  @apply mt-1 text-sm text-gray-600 dark:text-gray-300;
+}
+
+.reasonTitle {
+  @apply font-semibold;
+}
+
+.reasonBrackets {
+  @apply mt-0.5 text-xs text-gray-500 dark:text-gray-400;
 }
 
 .explanation {

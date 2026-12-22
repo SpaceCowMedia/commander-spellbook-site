@@ -201,8 +201,8 @@ importers:
         specifier: ^3.5.0
         version: 3.5.0(@fortawesome/fontawesome-svg-core@7.3.1)(react@19.3.1)
       '@space-cow-media/spellbook-client':
-        specifier: ^7.7.3
-        version: 7.7.3
+        specifier: file:vendor/spellbook-client/space-cow-media-spellbook-client-0.0.0-preview.481f827d.tgz
+        version: file:vendor/spellbook-client/space-cow-media-spellbook-client-0.0.0-preview.481f827d.tgz
       canvas:
         specifier: ^3.2.5
         version: 3.2.5
@@ -1270,8 +1270,9 @@ packages:
     resolution: {integrity: sha512-9UmAXNphfTtCuaecuE3TSfLxRL2v5Tc2N9DrAtGP0Zr/y6z3m3F/LytrO+8OvuxgV+W0vMrp2y7cOQEHmJAq3g==}
     engines: {node: '>=22'}
 
-  '@space-cow-media/spellbook-client@7.7.3':
-    resolution: {integrity: sha512-1nTpTXLJ3g1EMg1+GFApGCDyXnBXq0Gi76UrPa9hzCT62R7S4Cd+x/wADcDm94DfAl2+PKHos5qnTLqhlqC+Cg==}
+  '@space-cow-media/spellbook-client@file:vendor/spellbook-client/space-cow-media-spellbook-client-0.0.0-preview.481f827d.tgz':
+    resolution: {integrity: sha512-MgvNUg/RyvJasZSRqeaNvNriksmdCthw7jiR3lhSP2K8kEDeSO9TT8ECrIkeq9MJHOCtu117PUZM6baqMRRHng==, tarball: file:vendor/spellbook-client/space-cow-media-spellbook-client-0.0.0-preview.481f827d.tgz}
+    version: 0.0.0-preview.481f827d
 
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
@@ -4751,7 +4752,7 @@ snapshots:
 
   '@simple-libs/stream-utils@2.0.1': {}
 
-  '@space-cow-media/spellbook-client@7.7.3': {}
+  '@space-cow-media/spellbook-client@file:vendor/spellbook-client/space-cow-media-spellbook-client-0.0.0-preview.481f827d.tgz': {}
 
   '@standard-schema/spec@1.1.0': {}
 
