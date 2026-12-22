@@ -1198,7 +1198,7 @@ For example, \`variants>1\` searches for combos that have more than one variant.
 const BRACKET_DESCRIPTION = `
 Commander Spellbook follows the [Commander Brackets](${BRACKET_ARTICLE_URL}) of December 2026:
 
-${COMMANDER_BRACKETS.map(({ bracket, name, philosophy }) => `${bracket}. **${name}**: ${philosophy.toLowerCase()}`).join('\n')}
+${COMMANDER_BRACKETS.map(({ bracket, name, philosophy }) => `* **${bracket} · ${name}**: ${philosophy}`).join('\n')}
 
 Every combo gets a [verdict](#bracket-verdicts) for each of the five brackets, from its cards, its results and the other combos its cards make.
 Brackets describe expectations rather than strict rules, so the verdicts are a guide: a deck belongs to the bracket whose philosophy it matches, as agreed with the table.
@@ -1236,7 +1236,7 @@ Each bracket gets one of three verdicts:
 A verdict is the worst one any reason gives the bracket. The page of each combo lists its reasons with the brackets each one rules out or leaves to a judgement call:
 
 ${Object.values(BRACKET_RULES)
-  .map(({ title, description }) => `* **${title}**: ${description.charAt(0).toLowerCase()}${description.slice(1)}`)
+  .map(({ title, description }) => `* **${title}**: ${description}`)
   .join('\n')}
 
 > [!NOTE]
