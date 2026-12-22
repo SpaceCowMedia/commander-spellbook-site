@@ -110,6 +110,10 @@ test('gameChangerCategoryNames uses the names of the official list', () => {
   expect(gameChangerCategoryNames(null)).toEqual([]);
 });
 
+test('gameChangerCategoryNames keeps a category it does not know as it comes', () => {
+  expect(gameChangerCategoryNames(['tutor', 'land'])).toEqual(['Tutors', 'land']);
+});
+
 describe('bracket details', () => {
   const reasons = [
     reason(RuleEnum.GameChangers, [1, 2]),
