@@ -60,8 +60,8 @@ const ComboBracket: React.FC<Props> = ({ combo }) => {
           <p id="combo-bracket-raised" className={styles.raised}>
             <Icon name="triangleExclamation" className={styles.raisedIcon} />
             <span>
-              The cards of this combo also make {pluralize('other combo', otherIds.length, true)}, which count toward
-              its bracket.
+              The cards of this combo also make {pluralize('other combo', otherIds.length, true)}, which{' '}
+              {otherIds.length > 1 ? 'count' : 'counts'} toward its bracket.
             </span>
           </p>
         )

@@ -107,7 +107,9 @@ test('names the cards of a reason and fetches the other combos they make once', 
   expect(reasons.map((item) => item.dataset.rule)).toEqual([RuleEnum.TwoCardCombo, RuleEnum.GameChangers]);
   expect(reasons[0]).toHaveTextContent('From 1 other combo that these cards make');
   expect(reasons[1]).toHaveTextContent('Basalt Monolith');
-  expect(document.getElementById('combo-bracket-raised')).toHaveTextContent('also make 1 other combo');
+  expect(document.getElementById('combo-bracket-raised')).toHaveTextContent(
+    'also make 1 other combo, which counts toward its bracket',
+  );
   expect(await screen.findByTestId('other-combos')).toHaveTextContent('1-3');
   expect(fetchVariantsById).toHaveBeenCalledTimes(1);
   expect(fetchVariantsById).toHaveBeenCalledWith(expect.anything(), ['1-3']);
