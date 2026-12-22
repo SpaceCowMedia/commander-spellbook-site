@@ -126,124 +126,155 @@ export function reasonBracketsText(reason: BracketReason): string {
     .join(', ');
 }
 
-export type BracketRuleKind =
-  'banned' | 'gameChanger' | 'extraTurn' | 'massLandDenial' | 'control' | 'lock' | 'skipTurns' | 'winning' | 'arguable';
+export function reasonVerdict(reason: BracketReason, bracket: number): VerdictEnum {
+  if (reason.notAllowed.includes(bracket)) {
+    return VerdictEnum.NotAllowed;
+  }
+  return reason.judgementCall.includes(bracket) ? VerdictEnum.JudgementCall : VerdictEnum.Allowed;
+}
+
+export function reasonVerdictText(reason: BracketReason, bracket: number): string {
+  switch (reasonVerdict(reason, bracket)) {
+    case VerdictEnum.NotAllowed:
+      return `Not allowed in bracket ${bracket}`;
+    case VerdictEnum.JudgementCall:
+      return `A judgement call in bracket ${bracket}`;
+    default:
+      return `No effect on bracket ${bracket}`;
+  }
+}
+
+export interface BracketDetails {
+  bracket: CommanderBracket;
+  verdict?: VerdictEnum;
+  /* the reasons that give the bracket its verdict */
+  deciding: BracketReason[];
+  /* judgement calls that a bracket ruled out by other reasons would still face */
+  judgementCalls: BracketReason[];
+}
+
+export function bracketDetails(
+  bracket: CommanderBracket,
+  verdicts: BracketVerdict[],
+  reasons: BracketReason[],
+): BracketDetails {
+  const verdict = verdicts.find((bracketVerdict) => bracketVerdict.bracket === bracket.bracket)?.verdict;
+  const sorted = sortReasons(reasons);
+  const withVerdict = (wanted: VerdictEnum) =>
+    sorted.filter((reason) => reasonVerdict(reason, bracket.bracket) === wanted);
+  return {
+    bracket,
+    verdict,
+    deciding: verdict && verdict !== VerdictEnum.Allowed ? withVerdict(verdict) : [],
+    judgementCalls: verdict === VerdictEnum.NotAllowed ? withVerdict(VerdictEnum.JudgementCall) : [],
+  };
+}
+
+export function bracketVerdictText(verdict?: VerdictEnum): string {
+  switch (verdict) {
+    case VerdictEnum.NotAllowed:
+      return 'Not allowed, because of';
+    case VerdictEnum.JudgementCall:
+      return 'A judgement call, because of';
+    case VerdictEnum.Allowed:
+      return 'Allowed: nothing goes against it';
+    default:
+      return 'Not estimated yet';
+  }
+}
 
 export interface BracketRule {
-  kind: BracketRuleKind;
   title: string;
   description: string;
 }
 
 export const BRACKET_RULES: Record<RuleEnum, BracketRule> = {
   [RuleEnum.BannedCards]: {
-    kind: 'banned',
     title: 'Banned cards',
     description: 'Cards on the Commander banned list.',
   },
   [RuleEnum.MassLandDenial]: {
-    kind: 'massLandDenial',
     title: 'Mass land denial',
     description: 'Cards or combos that destroy, exile or lock down many lands.',
   },
   [RuleEnum.PlaneswalkerMassLandDenial]: {
-    kind: 'massLandDenial',
     title: 'Mass land denial from a planeswalker',
     description: "Mass land denial that only comes from a planeswalker's ultimate ability.",
   },
   [RuleEnum.TooManyGameChangers]: {
-    kind: 'gameChanger',
     title: 'Too many Game Changers',
     description: 'More cards from the official Game Changers list than most brackets allow.',
   },
   [RuleEnum.TooManyFastManaGameChangers]: {
-    kind: 'gameChanger',
     title: 'Too many Permanent Fast Mana Game Changers',
     description: 'More Game Changers in the Permanent Fast Mana category than most brackets allow.',
   },
   [RuleEnum.FastManaGameChangers]: {
-    kind: 'gameChanger',
     title: 'Permanent Fast Mana Game Changers',
     description: 'Game Changers in the Permanent Fast Mana category.',
   },
   [RuleEnum.ManyGameChangers]: {
-    kind: 'gameChanger',
     title: 'Many Game Changers',
     description: 'More than a few cards from the official Game Changers list.',
   },
   [RuleEnum.GameChangers]: {
-    kind: 'gameChanger',
     title: 'Game Changers',
     description: 'A few cards from the official Game Changers list, none of them Permanent Fast Mana.',
   },
   [RuleEnum.ExtraTurnCards]: {
-    kind: 'extraTurn',
     title: 'Extra turn cards',
     description: 'Two or more copies of extra turn cards, a sign of planning to take multiple extra turns.',
   },
   [RuleEnum.PlaneswalkerExtraTurns]: {
-    kind: 'extraTurn',
     title: 'Extra turns from a planeswalker',
     description: "Extra turns that only come from a planeswalker's ultimate ability.",
   },
   [RuleEnum.InfiniteExtraTurns]: {
-    kind: 'extraTurn',
     title: 'Infinite extra turns',
     description: 'A combo that takes infinite extra turns.',
   },
   [RuleEnum.ControlAllOpponents]: {
-    kind: 'control',
     title: 'Control of all opponents',
     description: 'A combo that lets you control all your opponents.',
   },
   [RuleEnum.ControlSomeOpponents]: {
-    kind: 'control',
     title: 'Control of some opponents',
     description: 'A combo that lets you control some of your opponents.',
   },
   [RuleEnum.Lock]: {
-    kind: 'lock',
     title: 'Lock',
     description: 'A combo that stops your opponents from taking relevant game actions.',
   },
   [RuleEnum.SkipTurns]: {
-    kind: 'skipTurns',
     title: 'Skipped turns',
     description: 'A combo that skips many turns.',
   },
   [RuleEnum.TwoCardCombo]: {
-    kind: 'winning',
     title: 'Two-card combo',
     description: 'Two cards that win or end the game together.',
   },
   [RuleEnum.WinFromHand]: {
-    kind: 'winning',
     title: 'Win from hand',
     description:
       'A combo that wins with every piece in hand, in the command zone or in the library, without notable prerequisites.',
   },
   [RuleEnum.ArguableTwoCardCombo]: {
-    kind: 'arguable',
     title: 'Arguably a two-card combo',
     description: 'A combo that arguably counts as two cards that win or end the game together.',
   },
   [RuleEnum.ThreeCardComboWithCommander]: {
-    kind: 'arguable',
     title: 'Three-card combo with a possible commander',
     description: 'Two cards and a third one that can be the commander, always at hand in the command zone.',
   },
   [RuleEnum.ThreeCardComboWithLibraryCard]: {
-    kind: 'arguable',
     title: 'Three-card combo with a card in the library',
     description: 'A three-card combo that uses one of its pieces from the library.',
   },
   [RuleEnum.WinFromHandWithPrerequisites]: {
-    kind: 'arguable',
     title: 'Win from hand with prerequisites',
     description: 'A combo that wins from hand once a notable prerequisite is met.',
   },
   [RuleEnum.WinFromOnePermanent]: {
-    kind: 'arguable',
     title: 'Win from one permanent',
     description: 'A combo that wins once a single permanent is on the battlefield.',
   },

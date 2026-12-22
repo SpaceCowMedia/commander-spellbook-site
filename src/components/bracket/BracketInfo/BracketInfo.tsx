@@ -1,6 +1,6 @@
 import React, { CSSProperties, useState } from 'react';
 import Link from 'next/link';
-import { BracketReason, BracketVerdict, Card } from '@space-cow-media/spellbook-client';
+import { BracketReason, BracketVerdict, Card, RuleEnum, VerdictEnum } from '@space-cow-media/spellbook-client';
 import Icon, { SpellbookIcon } from 'components/ui/Icon/Icon';
 import ExternalLink from 'components/layout/ExternalLink/ExternalLink';
 import PlaceholderText from 'components/ui/PlaceholderText/PlaceholderText';
@@ -10,13 +10,18 @@ import BracketScale from 'components/bracket/BracketScale/BracketScale';
 import {
   BRACKET_ARTICLE_URL,
   BRACKET_RULES,
-  BracketRuleKind,
+  bracketDetails,
   bracketHeadline,
+  bracketVerdictText,
+  commanderBracket,
   judgementCallText,
   reasonBracketsText,
+  reasonVerdict,
+  reasonVerdictText,
   sortReasons,
   summarizeVerdicts,
 } from 'lib/bracket/brackets';
+import { formatList } from 'lib/seo';
 import classNames from 'lib/react/classNames';
 import styles from './bracketInfo.module.scss';
 
@@ -36,16 +41,84 @@ const SUBJECTS = {
   },
 };
 
-const RULE_ICONS: Record<BracketRuleKind, SpellbookIcon> = {
-  banned: 'ban',
-  gameChanger: 'wandSparkles',
-  extraTurn: 'rotateRight',
-  massLandDenial: 'explosion',
-  control: 'brain',
-  lock: 'lock',
-  skipTurns: 'forward',
-  winning: 'trophy',
-  arguable: 'bolt',
+const RULE_ICONS: Record<RuleEnum, SpellbookIcon> = {
+  [RuleEnum.BannedCards]: 'ban',
+  [RuleEnum.MassLandDenial]: 'explosion',
+  [RuleEnum.PlaneswalkerMassLandDenial]: 'volcano',
+  [RuleEnum.TooManyGameChangers]: 'layerGroup',
+  [RuleEnum.TooManyFastManaGameChangers]: 'gaugeHigh',
+  [RuleEnum.FastManaGameChangers]: 'gem',
+  [RuleEnum.ManyGameChangers]: 'copy',
+  [RuleEnum.GameChangers]: 'wandSparkles',
+  [RuleEnum.ExtraTurnCards]: 'rotateRight',
+  [RuleEnum.PlaneswalkerExtraTurns]: 'hourglassEnd',
+  [RuleEnum.InfiniteExtraTurns]: 'arrowsSpin',
+  [RuleEnum.ControlAllOpponents]: 'brain',
+  [RuleEnum.ControlSomeOpponents]: 'userSecret',
+  [RuleEnum.Lock]: 'lock',
+  [RuleEnum.SkipTurns]: 'forward',
+  [RuleEnum.TwoCardCombo]: 'trophy',
+  [RuleEnum.WinFromHand]: 'openHand',
+  [RuleEnum.ArguableTwoCardCombo]: 'scaleBalanced',
+  [RuleEnum.ThreeCardComboWithCommander]: 'crown',
+  [RuleEnum.ThreeCardComboWithLibraryCard]: 'book',
+  [RuleEnum.WinFromHandWithPrerequisites]: 'listCheck',
+  [RuleEnum.WinFromOnePermanent]: 'chessRook',
+};
+
+const VERDICT_CLASSES: Partial<Record<VerdictEnum, string>> = {
+  [VerdictEnum.NotAllowed]: styles.notAllowed,
+  [VerdictEnum.JudgementCall]: styles.judgementCall,
+};
+
+const ruleIcon = (reason: BracketReason): SpellbookIcon => RULE_ICONS[reason.rule] ?? 'bracket';
+const ruleTitle = (reason: BracketReason): string => BRACKET_RULES[reason.rule]?.title ?? reason.rule;
+
+const BracketDetails: React.FC<{
+  bracket: number;
+  verdicts: BracketVerdict[];
+  reasons: BracketReason[];
+  pinned: boolean;
+}> = ({ bracket, verdicts, reasons, pinned }) => {
+  const commander = commanderBracket(bracket);
+  if (!commander) {
+    return null;
+  }
+  const { verdict, deciding, judgementCalls } = bracketDetails(commander, verdicts, reasons);
+  return (
+    <>
+      <div className={styles.detailsHeading}>
+        <span>
+          {commander.bracket} · {commander.name}
+        </span>
+        {pinned && (
+          <span className={styles.pinned}>
+            <Icon name="thumbtack" /> Pinned
+          </span>
+        )}
+      </div>
+      <p className={styles.detailsPhilosophy}>{commander.philosophy}</p>
+      <p className={classNames(styles.detailsVerdict, verdict && VERDICT_CLASSES[verdict])}>
+        {bracketVerdictText(verdict)}
+      </p>
+      {deciding.length > 0 && (
+        <ul className={styles.detailsReasons}>
+          {deciding.map((reason) => (
+            <li key={reason.rule}>
+              <span className={styles.detailsIcon}>
+                <Icon name={ruleIcon(reason)} />
+              </span>
+              {ruleTitle(reason)}
+            </li>
+          ))}
+        </ul>
+      )}
+      {judgementCalls.length > 0 && (
+        <p className={styles.detailsAlso}>Also a judgement call: {formatList(judgementCalls.map(ruleTitle))}</p>
+      )}
+      <p className={styles.detailsHint}>{pinned ? 'Click again to unpin' : 'Click to pin'}</p>
+    </>
+  );
 };
 
 interface Props {
@@ -110,6 +183,9 @@ const BracketInfo: React.FC<Props> = ({
   children,
 }) => {
   const [verdictsPending] = useState(!verdicts);
+  const [previewed, setPreviewed] = useState<number>();
+  const [pinned, setPinned] = useState<number>();
+  const shown = verdicts ? (previewed ?? pinned) : undefined;
   const { label, explanation, noReasons } = SUBJECTS[subject];
   const id = `${subject}-bracket`;
   const headline = verdicts && bracketHeadline(verdicts);
@@ -159,7 +235,21 @@ const BracketInfo: React.FC<Props> = ({
         ) : (
           headlineValue
         )}
-        <BracketScale id={`${id}-scale`} verdicts={verdicts} className="mt-5" />
+        <BracketScale
+          id={`${id}-scale`}
+          verdicts={verdicts}
+          className="mt-5"
+          shown={shown}
+          pinned={pinned}
+          onPreview={setPreviewed}
+          onPin={setPinned}
+          details={
+            verdicts &&
+            shown !== undefined && (
+              <BracketDetails bracket={shown} verdicts={verdicts} reasons={reasons ?? []} pinned={shown === pinned} />
+            )
+          }
+        />
         {verdicts && <p className="sr-only">{summarizeVerdicts(verdicts)}</p>}
         <p className={styles.explanation}>{explanation}</p>
         <div className={styles.links}>
@@ -185,15 +275,26 @@ const BracketInfo: React.FC<Props> = ({
             <ul id={`${id}-reasons`} className={styles.factorList}>
               {sortReasons(reasons).map((reason) => {
                 const rule = BRACKET_RULES[reason.rule];
+                const verdictForShown = shown === undefined ? undefined : reasonVerdict(reason, shown);
                 return (
-                  <li key={reason.rule} className={styles.factor} data-rule={reason.rule}>
+                  <li
+                    key={reason.rule}
+                    className={classNames(styles.factor, verdictForShown === VerdictEnum.Allowed && styles.unaffected)}
+                    data-rule={reason.rule}
+                    data-shown-verdict={verdictForShown}
+                  >
                     <span className={styles.factorIcon}>
-                      <Icon name={rule ? RULE_ICONS[rule.kind] : 'bracket'} />
+                      <Icon name={ruleIcon(reason)} />
                     </span>
                     <div>
-                      <div className={styles.reasonTitle}>{rule?.title ?? reason.rule}</div>
+                      <div className={styles.reasonTitle}>{ruleTitle(reason)}</div>
                       {rule && <div>{rule.description}</div>}
                       <div className={styles.reasonBrackets}>{reasonBracketsText(reason)}</div>
+                      {shown !== undefined && verdictForShown && (
+                        <div className={classNames(styles.reasonVerdict, VERDICT_CLASSES[verdictForShown])}>
+                          {reasonVerdictText(reason, shown)}
+                        </div>
+                      )}
                       {reason.cards.length > 0 && <CardChips names={reason.cards} cards={cards} />}
                       {reasonSource?.(reason)}
                     </div>

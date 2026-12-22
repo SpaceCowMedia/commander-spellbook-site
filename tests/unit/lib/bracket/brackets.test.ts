@@ -2,11 +2,16 @@ import { describe, expect, test } from 'vitest';
 import { BracketReason, BracketVerdict, RuleEnum, VerdictEnum } from '@space-cow-media/spellbook-client';
 import {
   BRACKET_RULES,
+  bracketDetails,
   bracketHeadline,
+  bracketVerdictText,
+  commanderBracket,
   bracketHeadlineText,
   formatBrackets,
   gameChangerCategoryNames,
   reasonBracketsText,
+  reasonVerdict,
+  reasonVerdictText,
   sortReasons,
   summarizeVerdicts,
 } from 'lib/bracket/brackets';
@@ -103,4 +108,52 @@ test('every rule the backend can give has a wording', () => {
 test('gameChangerCategoryNames uses the names of the official list', () => {
   expect(gameChangerCategoryNames(['fastmana', 'tutor'])).toEqual(['Permanent Fast Mana', 'Tutors']);
   expect(gameChangerCategoryNames(null)).toEqual([]);
+});
+
+describe('bracket details', () => {
+  const reasons = [
+    reason(RuleEnum.GameChangers, [1, 2]),
+    reason(RuleEnum.Lock, [1], [2, 3]),
+    reason(RuleEnum.ArguableTwoCardCombo, [], [1, 2, 3]),
+  ];
+  const detailsOf = (bracket: number) => {
+    const details = bracketDetails(commanderBracket(bracket)!, verdicts('NNJAA'), reasons);
+    return {
+      verdict: details.verdict,
+      deciding: details.deciding.map((item) => item.rule),
+      judgementCalls: details.judgementCalls.map((item) => item.rule),
+    };
+  };
+
+  test('a ruled out bracket names the reasons that rule it out and the judgement calls it would still face', () => {
+    expect(detailsOf(2)).toEqual({
+      verdict: VerdictEnum.NotAllowed,
+      deciding: [RuleEnum.GameChangers],
+      judgementCalls: [RuleEnum.Lock, RuleEnum.ArguableTwoCardCombo],
+    });
+  });
+
+  test('a judgement call names the reasons that leave it to the table', () => {
+    expect(detailsOf(3)).toEqual({
+      verdict: VerdictEnum.JudgementCall,
+      deciding: [RuleEnum.Lock, RuleEnum.ArguableTwoCardCombo],
+      judgementCalls: [],
+    });
+    expect(bracketVerdictText(VerdictEnum.JudgementCall)).toBe('A judgement call, because of');
+  });
+
+  test('an allowed bracket has no reasons', () => {
+    expect(detailsOf(4)).toEqual({ verdict: VerdictEnum.Allowed, deciding: [], judgementCalls: [] });
+  });
+
+  test('each reason says what it does to a bracket', () => {
+    expect(reasons.map((item) => reasonVerdict(item, 1))).toEqual([
+      VerdictEnum.NotAllowed,
+      VerdictEnum.NotAllowed,
+      VerdictEnum.JudgementCall,
+    ]);
+    expect(reasonVerdictText(reasons[1], 1)).toBe('Not allowed in bracket 1');
+    expect(reasonVerdictText(reasons[1], 3)).toBe('A judgement call in bracket 3');
+    expect(reasonVerdictText(reasons[1], 4)).toBe('No effect on bracket 4');
+  });
 });

@@ -8,6 +8,11 @@ interface Props {
   verdicts?: BracketVerdict[];
   id?: string;
   className?: string;
+  shown?: number;
+  pinned?: number;
+  onPreview?: (bracket?: number) => void;
+  onPin?: (bracket?: number) => void;
+  details?: React.ReactNode;
 }
 
 const VERDICTS = {
@@ -16,27 +21,49 @@ const VERDICTS = {
   [VerdictEnum.NotAllowed]: { label: 'not allowed', className: styles.notAllowed },
 };
 
-const BracketScale: React.FC<Props> = ({ verdicts, id, className }) => {
+const BracketScale: React.FC<Props> = ({ verdicts, id, className, shown, pinned, onPreview, onPin, details }) => {
   const first = COMMANDER_BRACKETS[0];
   const last = COMMANDER_BRACKETS[COMMANDER_BRACKETS.length - 1];
+  const detailsId = `${id}-details`;
+  const showsDetails = shown !== undefined && details !== undefined;
   return (
-    <div id={id} className={classNames(styles.scale, className)} aria-hidden="true">
+    <div
+      id={id}
+      role="group"
+      aria-label="Commander brackets"
+      className={classNames(styles.scale, shown !== undefined && styles.showing, className)}
+      style={shown !== undefined ? ({ '--shown': shown - 1 } as CSSProperties) : undefined}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && pinned !== undefined) {
+          onPin?.(undefined);
+        }
+      }}
+    >
       <div className={styles.bars}>
-        {COMMANDER_BRACKETS.map(({ bracket, name, philosophy }, index) => {
+        {COMMANDER_BRACKETS.map(({ bracket, name }, index) => {
           const verdict = verdicts?.find((bracketVerdict) => bracketVerdict.bracket === bracket)?.verdict;
-          const shown = verdict && VERDICTS[verdict];
+          const known = verdict && VERDICTS[verdict];
           return (
-            <div
+            <button
+              type="button"
               key={bracket}
-              className={classNames(styles.bar, shown?.className)}
+              className={classNames(styles.bar, known?.className, bracket === shown && styles.shown)}
               style={{ '--step': index } as CSSProperties}
-              title={`Bracket ${bracket} · ${name}: ${philosophy}${shown ? ` (${shown.label})` : ''}`}
+              aria-label={`Bracket ${bracket}, ${name}${known ? `: ${known.label}` : ''}`}
+              aria-pressed={pinned === bracket}
+              aria-describedby={bracket === shown && showsDetails ? detailsId : undefined}
+              disabled={!verdicts}
               data-bracket={bracket}
               data-verdict={verdict}
+              onPointerEnter={(event) => event.pointerType === 'mouse' && onPreview?.(bracket)}
+              onPointerLeave={(event) => event.pointerType === 'mouse' && onPreview?.(undefined)}
+              onFocus={() => onPreview?.(bracket)}
+              onBlur={() => onPreview?.(undefined)}
+              onClick={() => onPin?.(pinned === bracket ? undefined : bracket)}
             >
-              {verdict && verdict !== VerdictEnum.NotAllowed && <div className={styles.fill} />}
+              {verdict && verdict !== VerdictEnum.NotAllowed && <span className={styles.fill} />}
               <span className={styles.number}>{bracket}</span>
-            </div>
+            </button>
           );
         })}
       </div>
@@ -48,6 +75,14 @@ const BracketScale: React.FC<Props> = ({ verdicts, id, className }) => {
           {last.bracket} · {last.name}
         </span>
       </div>
+      {showsDetails && (
+        <>
+          <span className={styles.caret} aria-hidden="true" />
+          <div id={detailsId} className={styles.details}>
+            {details}
+          </div>
+        </>
+      )}
     </div>
   );
 };
