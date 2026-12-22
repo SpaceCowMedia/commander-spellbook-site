@@ -15,6 +15,7 @@ import { ExplainQueryApi, PropertiesApi, Variant, VariantsApi } from '@space-cow
 import { apiConfiguration } from 'services/api.service';
 import { queryParameterAsString } from 'lib/http/queryParameters';
 import rewriteRenamedResults from 'lib/search/renamedResults';
+import rewriteLegacyBracketTags from 'lib/search/legacyBracketTags';
 import normalizeQuotes from 'lib/text/normalizeQuotes';
 import { RESORT, TransitionPage, pageTurn, pushWithTransition, queryTransitionKey } from 'lib/viewTransitions';
 import PageTurn from 'components/layout/PageTurn/PageTurn';
@@ -235,12 +236,12 @@ export const getServerSideProps = withApiErrorPage(async (context) => {
   let query = normalizeQuotes(queryParameterAsString(context.query.q) ?? '');
   console.log('Search query:', query);
 
-  // Renamed results are resolved before anything else, so an old link lands on the current query
-  // rather than on an empty result set. Redirecting instead of rewriting silently keeps the new
-  // name visible in the URL and in the search bar, ready to be edited.
-  const queryWithRenamedResults = rewriteRenamedResults(query);
-  if (queryWithRenamedResults !== query) {
-    const parameters = new URLSearchParams({ q: queryWithRenamedResults });
+  // Renamed results and retired bracket tags are resolved before anything else, so an old link lands on the
+  // current query rather than on an empty result set or an error. Redirecting instead of rewriting silently keeps
+  // the new terms visible in the URL and in the search bar, ready to be edited.
+  const rewrittenQuery = rewriteLegacyBracketTags(rewriteRenamedResults(query));
+  if (rewrittenQuery !== query) {
+    const parameters = new URLSearchParams({ q: rewrittenQuery });
     for (const [key, value] of Object.entries(context.query)) {
       if (key === 'q' || value === undefined) {
         continue;
