@@ -253,9 +253,10 @@ export const BRACKET_RULES: Record<RuleEnum, BracketRule> = {
     description:
       'A combo that wins with every piece in hand, in the command zone or in the library, without notable prerequisites.',
   },
-  [RuleEnum.ArguableTwoCardCombo]: {
-    title: 'Arguably a two-card combo',
-    description: 'A combo that arguably counts as two cards that win or end the game together.',
+  [RuleEnum.ContextualTwoCardCombo]: {
+    title: 'Contextual two-card combo',
+    description:
+      'Two cards that win or end the game only in some contexts: they need a notable prerequisite, or what they produce matters only in some decks.',
   },
   [RuleEnum.ThreeCardComboWithCommander]: {
     title: 'Three-card combo with a possible commander',

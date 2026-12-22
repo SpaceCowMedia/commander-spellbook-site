@@ -12,7 +12,7 @@ const VERDICTS = [VerdictEnum.NotAllowed, VerdictEnum.NotAllowed, VerdictEnum.Ju
 const REASONS: BracketReason[] = [
   { rule: RuleEnum.GameChangers, notAllowed: [1, 2], judgementCall: [], cards: ['Rhystic Study'], variants: [] },
   { rule: RuleEnum.Lock, notAllowed: [1], judgementCall: [2, 3], cards: [], variants: [] },
-  { rule: RuleEnum.ArguableTwoCardCombo, notAllowed: [], judgementCall: [1, 2, 3], cards: [], variants: [] },
+  { rule: RuleEnum.ContextualTwoCardCombo, notAllowed: [], judgementCall: [1, 2, 3], cards: [], variants: [] },
 ];
 
 function renderPanel() {
@@ -43,13 +43,13 @@ test('previews a bracket on hover with the reasons that decide it', async () => 
   expect(details()).toHaveTextContent('A judgement call, because of');
   expect([...details()!.querySelectorAll('li')].map((item) => item.textContent)).toEqual([
     'Lock',
-    'Arguably a two-card combo',
+    'Contextual two-card combo',
   ]);
   expect(bar(3)).toHaveAttribute('aria-describedby', 'combo-bracket-scale-details');
   expect(shownVerdicts()).toEqual([
     [RuleEnum.GameChangers, VerdictEnum.Allowed],
     [RuleEnum.Lock, VerdictEnum.JudgementCall],
-    [RuleEnum.ArguableTwoCardCombo, VerdictEnum.JudgementCall],
+    [RuleEnum.ContextualTwoCardCombo, VerdictEnum.JudgementCall],
   ]);
 
   await user.unhover(bar(3));
@@ -63,7 +63,7 @@ test('names the judgement calls that a ruled out bracket would still face', asyn
 
   expect(details()).toHaveTextContent('Not allowed, because of');
   expect(details()).toHaveTextContent('Game Changers');
-  expect(details()).toHaveTextContent('Also a judgement call: Lock and Arguably a two-card combo');
+  expect(details()).toHaveTextContent('Also a judgement call: Lock and Contextual two-card combo');
 });
 
 test('pins a bracket on click until it is clicked again or Escape is pressed', async () => {

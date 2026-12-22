@@ -201,8 +201,8 @@ importers:
         specifier: ^3.5.0
         version: 3.5.0(@fortawesome/fontawesome-svg-core@7.3.1)(react@19.3.1)
       '@space-cow-media/spellbook-client':
-        specifier: file:vendor/spellbook-client/space-cow-media-spellbook-client-0.0.0-preview.3eb32b37.tgz
-        version: file:vendor/spellbook-client/space-cow-media-spellbook-client-0.0.0-preview.3eb32b37.tgz
+        specifier: file:vendor/spellbook-client/space-cow-media-spellbook-client-0.0.0-preview.a362c4ca.tgz
+        version: file:vendor/spellbook-client/space-cow-media-spellbook-client-0.0.0-preview.a362c4ca.tgz
       canvas:
         specifier: ^3.2.5
         version: 3.2.5
@@ -1270,9 +1270,9 @@ packages:
     resolution: {integrity: sha512-9UmAXNphfTtCuaecuE3TSfLxRL2v5Tc2N9DrAtGP0Zr/y6z3m3F/LytrO+8OvuxgV+W0vMrp2y7cOQEHmJAq3g==}
     engines: {node: '>=22'}
 
-  '@space-cow-media/spellbook-client@file:vendor/spellbook-client/space-cow-media-spellbook-client-0.0.0-preview.3eb32b37.tgz':
-    resolution: {integrity: sha512-nnvzZam07wT2zlHZyULYK6ApL2fZIJ455oV5A50MHTnJlCvtX8Xtb+3xdpsnittco7sogrW+PqVZRA0WTcuAyA==, tarball: file:vendor/spellbook-client/space-cow-media-spellbook-client-0.0.0-preview.3eb32b37.tgz}
-    version: 0.0.0-preview.3eb32b37
+  '@space-cow-media/spellbook-client@file:vendor/spellbook-client/space-cow-media-spellbook-client-0.0.0-preview.a362c4ca.tgz':
+    resolution: {integrity: sha512-UHZsWz4DF/ksXKNMgNq9N4sl0zx5Oah/KjT/DkhwWDGG2/sL292tAfnFM718EcJj1ub4BmZaEtUBXdWkukEs4Q==, tarball: file:vendor/spellbook-client/space-cow-media-spellbook-client-0.0.0-preview.a362c4ca.tgz}
+    version: 0.0.0-preview.a362c4ca
 
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
@@ -4752,7 +4752,7 @@ snapshots:
 
   '@simple-libs/stream-utils@2.0.1': {}
 
-  '@space-cow-media/spellbook-client@file:vendor/spellbook-client/space-cow-media-spellbook-client-0.0.0-preview.3eb32b37.tgz': {}
+  '@space-cow-media/spellbook-client@file:vendor/spellbook-client/space-cow-media-spellbook-client-0.0.0-preview.a362c4ca.tgz': {}
 
   '@standard-schema/spec@1.1.0': {}
 

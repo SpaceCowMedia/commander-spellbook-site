@@ -170,7 +170,7 @@ describe('Combo Bracket', () => {
     });
     cy.get('#combo-bracket-reasons > li')
       .should('have.length', 1)
-      .and('contain', 'Arguably a two-card combo')
+      .and('contain', 'Contextual two-card combo')
       .and('contain', 'A judgement call in brackets 1–3');
     cy.get('#combo-bracket-raised').should('not.exist');
     cy.get('#combo-bracket-other-combos').should('not.exist');
@@ -184,7 +184,7 @@ describe('Combo Bracket', () => {
     cy.get('#combo-bracket-scale-details')
       .should('contain', '2 · Battlecruiser')
       .and('contain', 'A judgement call, because of')
-      .and('contain', 'Arguably a two-card combo');
+      .and('contain', 'Contextual two-card combo');
     cy.get('#combo-bracket-reasons > li').should('contain', 'A judgement call in bracket 2');
     cy.get('#combo-bracket-scale [data-bracket="2"]').trigger('pointerout', { pointerType: 'mouse' });
     cy.get('#combo-bracket-scale-details').should('not.exist');

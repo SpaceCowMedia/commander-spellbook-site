@@ -118,7 +118,7 @@ describe('bracket details', () => {
   const reasons = [
     reason(RuleEnum.GameChangers, [1, 2]),
     reason(RuleEnum.Lock, [1], [2, 3]),
-    reason(RuleEnum.ArguableTwoCardCombo, [], [1, 2, 3]),
+    reason(RuleEnum.ContextualTwoCardCombo, [], [1, 2, 3]),
   ];
   const detailsOf = (bracket: number) => {
     const details = bracketDetails(commanderBracket(bracket)!, verdicts('NNJAA'), reasons);
@@ -133,14 +133,14 @@ describe('bracket details', () => {
     expect(detailsOf(2)).toEqual({
       verdict: VerdictEnum.NotAllowed,
       deciding: [RuleEnum.GameChangers],
-      judgementCalls: [RuleEnum.Lock, RuleEnum.ArguableTwoCardCombo],
+      judgementCalls: [RuleEnum.Lock, RuleEnum.ContextualTwoCardCombo],
     });
   });
 
   test('a judgement call names the reasons that leave it to the table', () => {
     expect(detailsOf(3)).toEqual({
       verdict: VerdictEnum.JudgementCall,
-      deciding: [RuleEnum.Lock, RuleEnum.ArguableTwoCardCombo],
+      deciding: [RuleEnum.Lock, RuleEnum.ContextualTwoCardCombo],
       judgementCalls: [],
     });
     expect(bracketVerdictText(VerdictEnum.JudgementCall)).toBe('A judgement call, because of');

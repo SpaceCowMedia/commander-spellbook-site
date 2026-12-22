@@ -59,7 +59,7 @@ const RULE_ICONS: Record<RuleEnum, SpellbookIcon> = {
   [RuleEnum.SkipTurns]: 'forward',
   [RuleEnum.TwoCardCombo]: 'trophy',
   [RuleEnum.WinFromHand]: 'openHand',
-  [RuleEnum.ArguableTwoCardCombo]: 'scaleBalanced',
+  [RuleEnum.ContextualTwoCardCombo]: 'scaleBalanced',
   [RuleEnum.ThreeCardComboWithCommander]: 'crown',
   [RuleEnum.ThreeCardComboWithLibraryCard]: 'book',
   [RuleEnum.WinFromHandWithPrerequisites]: 'listCheck',
