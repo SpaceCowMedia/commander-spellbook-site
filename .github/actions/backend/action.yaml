@@ -28,7 +28,10 @@ runs:
     - name: Build Backend Docker Images 🐳
       working-directory: ./backend
       shell: bash
-      run: docker compose build web worker
+      # The targets of the release images: the demo target of docker-compose.yml migrates on start, racing the step below
+      run: |
+        docker build --target production --tag spellbook-backend:latest --file backend/Dockerfile .
+        docker build --target worker --tag spellbook-worker:latest --file backend/Dockerfile .
     - name: Start Backend 🚀
       env:
         PORT: ${{ inputs.port }}
