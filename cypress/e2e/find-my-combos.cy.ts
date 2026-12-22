@@ -338,6 +338,21 @@ describe('Find My Combos', () => {
     cy.window().its('scrollY').should('equal', 0);
   });
 
+  it('estimates the bracket of the deck, listing the combos behind each reason', () => {
+    cy.intercept({ pathname: '/variants/' }).as('variants');
+    cy.get('#parse-decklist-input').click();
+    cy.get(COMBOS_IN_DECK).should('contain', '1 Combo Found');
+
+    cy.contains('button', 'Bracket Info').should('contain', '(Est. Bracket 4)').click();
+    cy.get('#deck-bracket-name').should('have.text', 'High-Power');
+    cy.get('#deck-bracket-judgement-calls').should('have.text', 'Brackets 1–3 are a judgement call');
+    cy.get('#deck-bracket-reasons > li').should('have.length', 1).and('contain', 'Arguably a two-card combo');
+    cy.get('#deck-bracket-arguable_two_card_combo')
+      .should('contain', 'Arguably a two-card combo (1)')
+      .and('contain', 'Infinite mill');
+    cy.get('@variants.all').should('have.length', 0);
+  });
+
   it('slides between the combos and the bracket of the deck', () => {
     spyOnViewTransitions();
     cy.get('#parse-decklist-input').click();
