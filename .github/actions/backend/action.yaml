@@ -22,55 +22,16 @@ runs:
       uses: actions/checkout@v6
       with:
         repository: "SpaceCowMedia/commander-spellbook-backend"
-        ref: latest
+        # Until the bracket verdicts ship in a release, the backend is built from their branch
+        ref: feat/bracket-verdicts
         path: backend
-    - name: Download Backend Docker Images 🐳
-      uses: actions/github-script@v8
-      with:
-        script: |
-          // Download release files from SpaceCowMedia/commander-spellbook-backend latest release
-          const { data: release } = await github.rest.repos.getLatestRelease({
-            owner: 'SpaceCowMedia',
-            repo: 'commander-spellbook-backend',
-          });
-          const path = './backend/docker-images';
-          const fs = require('fs');
-          if (!await fs.promises.stat(path).catch(() => false)) {
-            await fs.promises.mkdir(path, { recursive: true });
-          }
-          const maxDownloadRetries = 3;
-          for (const asset of release.assets) {
-            if (asset.name.endsWith('.tar')) {
-              console.log(`Downloading ${asset.name}...`);
-              const url = asset.browser_download_url;
-              const filePath = `./backend/docker-images/${asset.name}`;
-              for (let attempt = 1; attempt <= maxDownloadRetries; attempt++) {
-                try {
-                  const response = await fetch(url);
-                  if (!response.ok) {
-                    throw new Error(`Failed to download ${asset.name}: ${response.status} ${response.statusText}`);
-                  }
-                  const buffer = await response.arrayBuffer();
-                  await fs.promises.writeFile(filePath, Buffer.from(buffer));
-                  break;
-                } catch (error) {
-                  console.error(`Attempt ${attempt} to download ${asset.name} failed: ${error.message}`);
-                  if (attempt === maxDownloadRetries) {
-                    throw new Error(`Failed to download ${asset.name} after ${maxDownloadRetries} attempts`);
-                  }
-                  await new Promise(resolve => setTimeout(resolve, 2000)); // Wait 2 seconds before retrying
-                }
-              }
-              console.log(`Downloaded ${asset.name} to ${filePath}`);
-            }
-          }
-    - name: Load Docker Images 🐳
+    - name: Build Backend Docker Images 🐳
+      working-directory: ./backend
       shell: bash
+      # The targets of the release images: the demo target of docker-compose.yml migrates on start, racing the step below
       run: |
-        for image in ./backend/docker-images/*.tar; do
-          echo "Loading $image..."
-          docker load -i "$image"
-        done
+        docker buildx build --load --target production --tag spellbook-backend:latest --file backend/Dockerfile .
+        docker buildx build --load --target worker --tag spellbook-worker:latest --file backend/Dockerfile .
     - name: Start Backend 🚀
       env:
         PORT: ${{ inputs.port }}

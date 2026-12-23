@@ -5,6 +5,7 @@ export const SORT_OPTIONS: Option[] = [
   { value: 'popularity', label: 'Popularity' },
   { value: 'salt', label: 'Salt' },
   { value: 'identity_count', label: 'Color Identity' },
+  { value: 'bracket', label: 'Bracket' },
   { value: 'price_tcgplayer', label: 'Price (TCGPlayer)' },
   { value: 'price_cardkingdom', label: 'Price (CardKingdom)' },
   { value: 'price_cardmarket', label: 'Price (Cardmarket)' },

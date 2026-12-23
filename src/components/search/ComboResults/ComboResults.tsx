@@ -1,7 +1,7 @@
 import styles from './comboResults.module.scss';
 import ComboResult from 'components/search/ComboResult/ComboResult';
 import ComboVariantGroup from 'components/search/ComboVariantGroup/ComboVariantGroup';
-import { ClassifiedVariant, Deck, Variant, VariantPrices } from '@space-cow-media/spellbook-client';
+import { Deck, Variant, VariantPrices } from '@space-cow-media/spellbook-client';
 import React, { useId, useMemo, useState } from 'react';
 import PagedResults from 'components/search/PagedResults/PagedResults';
 import { turnOwnPage } from 'lib/viewTransitions';
@@ -11,7 +11,7 @@ import { groupVariantsByCombo, isOfCombo, VariantCategory, VariantGroup } from '
 interface Props {
   deck?: Deck; // If passed in, will highlight cards in the combo that are not in the deck
   decklistMessage?: string;
-  results: Variant[] | ClassifiedVariant[];
+  results: Variant[];
   sort?: string;
   vendor?: (keyof VariantPrices)[];
   hideVariants?: boolean;
@@ -38,8 +38,7 @@ const ComboResults: React.FC<Props> = ({
   const page = pageOfGrouping.grouped === grouped ? pageOfGrouping.page : 1;
   const decklist = countDeckCards(deck);
   const items = useMemo<VariantGroup[]>(() => {
-    const combos = results.map((result) => ('combo' in result ? result.combo : result));
-    return grouped ? groupVariantsByCombo(combos) : combos.map((combo) => ({ variants: [combo] }));
+    return grouped ? groupVariantsByCombo(results) : results.map((combo) => ({ variants: [combo] }));
   }, [grouped, results]);
 
   const handlePageChange = (newPage: number) =>

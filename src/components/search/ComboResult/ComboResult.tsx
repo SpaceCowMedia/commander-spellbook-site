@@ -77,6 +77,11 @@ const ComboResult: React.FC<Props> = ({
         const colors = combo.identity === ColorEnum.C ? 0 : combo.identity.length;
         return colors ? `${colors} ${pluralize('color', colors)}` : 'Colorless';
       }
+      case 'bracket':
+        if (combo.bracket === undefined) {
+          break;
+        }
+        return combo.bracket === null ? 'No bracket' : `From bracket ${combo.bracket}`;
       case 'variant_count':
         return `${combo.variantCount} ${pluralize('variant', combo.variantCount)}`;
       case 'card_count': {

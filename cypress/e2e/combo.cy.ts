@@ -152,58 +152,47 @@ describe('Combo Metadata', () => {
 });
 
 describe('Combo Bracket', () => {
-  const ESTIMATE = { method: 'POST', pathname: '/estimate-bracket' };
-
-  it('shows the bracket tag, the brackets it fits and why', () => {
+  it('shows the verdict of each bracket and why, without estimating the bracket', () => {
+    cy.intercept({ pathname: '/estimate-bracket' }).as('estimate');
     cy.visit('/combo/1-2/');
 
-    cy.get('#combo-metadata #combo-bracket-name').should('have.text', 'Spicy');
-    cy.get('#combo-bracket').should('contain', 'Bracket 3-4+').and('contain', 'Probably 3 or 4, but hard to classify');
+    cy.get('#combo-metadata #combo-bracket-name').should('have.text', 'High-Power');
+    cy.get('#combo-bracket').should('contain', 'Bracket 4');
+    cy.get('#combo-bracket-judgement-calls').should('have.text', 'Brackets 1–3 are a judgement call');
     cy.get('#combo-bracket-scale [data-bracket]').should((bars) => {
-      expect(bars.toArray().map((bar) => bar.dataset.fit)).to.deep.equal([
-        'excluded',
-        'excluded',
-        'borderline',
-        'fits',
-        'fits',
+      expect(bars.toArray().map((bar) => bar.dataset.verdict)).to.deep.equal([
+        'judgement_call',
+        'judgement_call',
+        'judgement_call',
+        'allowed',
+        'allowed',
       ]);
     });
-    cy.get('#combo-bracket-factors li').should('have.length', 1).and('contain', 'This fast, game-winning combo');
+    cy.get('#combo-bracket-reasons > li')
+      .should('have.length', 1)
+      .and('contain', 'Contextual two-card combo')
+      .and('contain', 'A judgement call in brackets 1–3');
     cy.get('#combo-bracket-raised').should('not.exist');
+    cy.get('#combo-bracket-other-combos').should('not.exist');
+    cy.get('@estimate.all').should('have.length', 0);
   });
 
-  it('names the cards and the other combos that raise the estimate', () => {
-    cy.env(['apiUrl']).then(({ apiUrl }) => {
-      cy.request(`${apiUrl}/variants/1-3/`).then(({ body: otherCombo }) => {
-        // The seeded cards hold no game changer and make no other combo, so the estimate is given both.
-        cy.intercept(ESTIMATE, (request) =>
-          request.continue((response) => {
-            const [combo] = response.body.combos;
-            response.body.bracketTag = 'R';
-            response.body.cards[0].gameChanger = true;
-            response.body.combos.push({ ...combo, combo: otherCombo, definitelyTwoCard: true });
-          }),
-        ).as('estimate');
-      });
-    });
+  it('explains a bracket while its bar is hovered, and keeps it on a click', () => {
     cy.visit('/combo/1-2/');
-    cy.wait('@estimate');
 
-    cy.get('#combo-bracket-raised').should('contain', '1 other combo').and('contain', 'Ruthless (Bracket 4+)');
-    cy.get('#combo-bracket-factors li')
-      .first()
-      .should('contain', 'game changer cards pushes this card list into bracket 3+')
-      .and('contain', 'Basalt Monolith');
-    cy.get('#combo-bracket-other-combos').should('contain', 'Forsaken Monument').and('contain', 'Infinite mana');
-  });
+    cy.get('#combo-bracket-scale [data-bracket="2"]').trigger('pointerover', { pointerType: 'mouse' });
+    cy.get('#combo-bracket-scale-details')
+      .should('contain', '2 · Battlecruiser')
+      .and('contain', 'A judgement call, because of')
+      .and('contain', 'Contextual two-card combo');
+    cy.get('#combo-bracket-reasons > li').should('contain', 'A judgement call in bracket 2');
+    cy.get('#combo-bracket-scale [data-bracket="2"]').trigger('pointerout', { pointerType: 'mouse' });
+    cy.get('#combo-bracket-scale-details').should('not.exist');
 
-  it('says so when the estimate cannot be loaded', () => {
-    cy.intercept(ESTIMATE, { statusCode: 500, body: {} }).as('estimate');
-    cy.visit('/combo/1-2/');
-    cy.wait('@estimate');
-
-    cy.get('#combo-bracket').should('contain', 'The estimate could not be loaded.');
-    cy.get('#combo-bracket-name').should('have.text', 'Spicy');
+    cy.get('#combo-bracket-scale [data-bracket="5"]').click();
+    cy.get('#combo-bracket-scale [data-bracket="5"]').should('have.attr', 'aria-pressed', 'true').blur();
+    cy.get('#combo-bracket-scale-details').should('contain', '5 · Unlimited').and('contain', 'Pinned');
+    cy.get('#combo-bracket-reasons > li').should('contain', 'No effect on bracket 5');
   });
 });
 

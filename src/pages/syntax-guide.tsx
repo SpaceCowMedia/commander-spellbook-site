@@ -6,7 +6,7 @@ import SearchGuide from 'components/search/SearchGuide/SearchGuide';
 import SpellbookHead from 'components/layout/SpellbookHead/SpellbookHead';
 import SyntaxMarkdown from 'components/search/SyntaxMarkdown/SyntaxMarkdown';
 import Icon, { SpellbookIcon } from 'components/ui/Icon/Icon';
-import { BracketTagEnum } from '@space-cow-media/spellbook-client';
+import { BRACKET_ARTICLE_URL, BRACKET_RULES, COMMANDER_BRACKETS } from 'lib/bracket/brackets';
 
 interface SectionType {
   id: string;
@@ -497,16 +497,15 @@ const DATA = {
   bracketSnippets: [
     {
       search: 'bracket<=3',
-      description: 'Combos that probably fit well in bracket 3 or lower.',
+      description: 'Combos that fit bracket 3 or lower, at least as a judgement call.',
     },
     {
-      search: 'bracket:ruthless',
-      description: 'Combos automatically qualified in the Ruthless bracket tag, the most competitive in the format.',
+      search: 'bracket=1',
+      description: 'Combos that fit every bracket, at least as a judgement call.',
     },
     {
-      search: 'b:exhibition',
-      description:
-        'Combos that are in the Exhibition bracket tag, which includes some of the most casual and janky combos in the format.',
+      search: 'b>=4',
+      description: 'Combos that only fit the High-Power and Unlimited brackets.',
     },
   ],
   booleanOperatorSnippets: [
@@ -1197,92 +1196,51 @@ For example, \`variants>1\` searches for combos that have more than one variant.
 `;
 
 const BRACKET_DESCRIPTION = `
-Combos are automatically categorized into brackets tags based on their characteristics, in order to help users find combos that fit their needs and preferences for Commander deck building.
+Commander Spellbook follows the [Commander Brackets](${BRACKET_ARTICLE_URL}) of December 2026:
 
-> [!QUESTION]
-> If you want to know more about the bracket system, check out [the related articles from Wizards of the Coast](https://magic.wizards.com/en/news/announcements?search=%22commander+brackets%22).
+${COMMANDER_BRACKETS.map(({ bracket, name, philosophy }) => `* **${bracket} · ${name}**: ${philosophy}`).join('\n')}
 
-Given the qualitative, subjective nature of the bracket system, we refrained from classifying each combo rigidly into a single bracket, and instead we assigned a [_bracket tag_](#bracket-tags) 
-to each combo that provides a qualitative association to one or more brackets, to be used as a search parameter and guideline for users, rather than a strict classification.
-
-> [!NOTE]
-> In some cases a combo bracket tag can be manually overridden by our editors, if they feel the auto-assigned tag doesn't fit the combo well.
+Every combo gets a [verdict](#bracket-verdicts) for each of the five brackets, from its cards, its results and the other combos its cards make.
+Brackets describe expectations rather than strict rules, so the verdicts are a guide: a deck belongs to the bracket whose philosophy it matches, as agreed with the table.
 
 ### \`bracket\` operators
 
-* \`bracket:text\` or \`bracket=text\` searches for combos with the bracket tag _text_
-* \`bracket=number\` searches for combos with the bracket tag corresponding to bracket _number_
-* \`bracket>number\` searches for combos with a bracket tag corresponding to a bracket higher than _number_
-* \`bracket>=number\` searches for combos with a bracket tag corresponding to a bracket _number_ or higher
-* \`bracket<number\` searches for combos with a bracket tag corresponding to a bracket lower than _number_
-* \`bracket<=number\` searches for combos with a bracket tag corresponding to a bracket _number_ or lower
+The bracket of a combo is the lowest bracket that allows it **or leaves it to a judgement call**.
+A combo that is a judgement call in brackets 1–3 and allowed from bracket 4 is in bracket 1, and its page tells the judgement calls apart.
+
+* \`bracket:number\` or \`bracket=number\` searches for combos in bracket _number_
+* \`bracket>number\` searches for combos in a bracket higher than _number_
+* \`bracket>=number\` searches for combos in bracket _number_ or higher
+* \`bracket<number\` searches for combos in a bracket lower than _number_
+* \`bracket<=number\` searches for combos in bracket _number_ or lower, which they fit at least as a judgement call
+
+Combos that no bracket allows, such as combos with banned cards, have no bracket and match none of these searches.
 
 ### \`bracket\` keyword aliases
 
 * \`brackets\`
+* \`b\`
 
 ### \`bracket\` prefixes
 
 * \`-\` negates the search term
 
-### Bracket Tags
+### Bracket verdicts
 
-#### Ruthless
-| Tag Name | Ruthless |
-| --- | --- |
-| Bracket | For competitive decks at brackets 4+ |
-| Searchable as bracket | **4** |
-| Criteria | Relevant two-card combo that is probably very fast or results in infinite turns or mass land denial or infinite control of opponents turns or contains four or more game changers |
-| Short code | \`${BracketTagEnum.R}\` |
+Each bracket gets one of three verdicts:
 
-#### Spicy
-| Tag Name | Spicy |
-| --- | --- |
-| Bracket | Probably 3 or 4, but hard to classify |
-| Searchable as bracket | **3** |
-| Criteria | Combos that could be ruthless but may require a third card or don't produce a relevant result, or stall the game in some way |
-| Short code | \`${BracketTagEnum.S}\` |
+* **Allowed**: nothing in the combo goes against the bracket
+* **Judgement call**: the combo may or may not fit, depending on the deck and the table
+* **Not allowed**: something in the combo goes against the bracket
 
-#### Powerful
-| Tag Name | Powerful |
-| --- | --- |
-| Bracket | For strong decks in bracket 3+ |
-| Searchable as bracket | **3** |
-| Criteria | Combos with a game changer or a slow but relevant two-card combo |
-| Short code | \`${BracketTagEnum.P}\` |
+A verdict is the worst one any reason gives the bracket. The page of each combo lists its reasons with the brackets each one rules out or leaves to a judgement call:
 
-#### Oddball
-| Tag Name | Oddball |
-| --- | --- |
-| Bracket | Probably 2 or 3, but hard to classify |
-| Searchable as bracket | **2** |
-| Criteria | Combos that could be powerful but may require a third card or don't produce a relevant result |
-| Short code | \`${BracketTagEnum.O}\` |
+${Object.values(BRACKET_RULES)
+  .map(({ title, description }) => `* **${title}**: ${description}`)
+  .join('\n')}
 
-#### Core
-| Tag Name | Core |
-| --- | --- |
-| Bracket | For unoptimized decks in bracket 2+ |
-| Searchable as bracket | **2** |
-| Criteria | Combos that contains an extra turn card but no extra turn result, or a two-card combo too fast for bracket 1 |
-| Short code | \`${BracketTagEnum.C}\` |
-
-#### Exhibition
-| Tag Name | Exhibition |
-| --- | --- |
-| Bracket | For any deck |
-| Searchable as bracket | **1** |
-| Criteria | Combos that don't fit the other categories |
-| Short code | \`${BracketTagEnum.E}\` |
-
-#### Banned
-| Tag Name | Banned |
-| --- | --- |
-| Bracket | Not legal in Commander |
-| Searchable as bracket | None |
-| Criteria | Combos that are not legal in Commander, usually because they contain a banned card |
-| Short code | \`${BracketTagEnum.B}\` |
-
+> [!NOTE]
+> Bracket tags such as Ruthless or Spicy were replaced by these verdicts. A search for an old tag is turned into a search for the bracket it used to be searchable as.
 `;
 
 const BOOLEAN_OPERATORS_DESCRIPTION = `

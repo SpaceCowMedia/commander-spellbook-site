@@ -1,363 +1,288 @@
-import {
-  BracketTagEnum,
-  ClassifiedCard,
-  ClassifiedVariant,
-  EstimateBracketResult,
-} from '@space-cow-media/spellbook-client';
+import pluralize from 'pluralize';
+import { BracketReason, BracketVerdict, RuleEnum, VerdictEnum } from '@space-cow-media/spellbook-client';
+import { formatList } from 'lib/seo';
 
-export const COMMANDER_BRACKETS = ['Exhibition', 'Core', 'Upgraded', 'Optimized', 'cEDH'];
+export interface CommanderBracket {
+  bracket: number;
+  name: string;
+  philosophy: string;
+}
 
-export const BRACKET_NAME_MAP = {
-  R: 'Ruthless',
-  S: 'Spicy',
-  P: 'Powerful',
-  O: 'Oddball',
-  C: 'Core',
-  E: 'Exhibition',
-  B: 'Not Legal',
+/* The brackets of the Commander Brackets Beta update of December 14, 2026. */
+export const COMMANDER_BRACKETS: CommanderBracket[] = [
+  { bracket: 1, name: 'Exhibition', philosophy: 'Theme first, with the rules the table agrees on' },
+  { bracket: 2, name: 'Battlecruiser', philosophy: 'Traditional, incremental games with little early pressure' },
+  { bracket: 3, name: 'Clash', philosophy: 'More disruption, consistency and power, with the first Game Changers' },
+  { bracket: 4, name: 'High-Power', philosophy: 'Explosive, well-tuned decks with most restrictions lifted' },
+  { bracket: 5, name: 'Unlimited', philosophy: 'Maximum power, cEDH included' },
+];
+
+export const BRACKET_ARTICLE_URL =
+  'https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026';
+
+export const GAME_CHANGER_CATEGORIES: Record<string, string> = {
+  disruption: 'Disruption',
+  tutor: 'Tutors',
+  advantage: 'Resource Advantage',
+  fastmana: 'Permanent Fast Mana',
+  combo: 'Combo Pieces',
 };
 
-export const BRACKET_RANGE_MAP = {
-  R: '4+',
-  S: '3-4+',
-  P: '3+',
-  O: '2-3+',
-  C: '2+',
-  E: '1+',
-  B: 'N/A',
-};
+export function gameChangerCategoryNames(categories: string[]): string[] {
+  return categories.map((category) => GAME_CHANGER_CATEGORIES[category] ?? category);
+}
 
-export const BRACKET_DESCRIPTION_MAP = {
-  R: 'For competitive decks at brackets 4+',
-  S: 'Probably 3 or 4, but hard to classify',
-  P: 'For strong decks in bracket 3+',
-  O: 'Probably 2 or 3, but hard to classify',
-  C: 'For unoptimized decks in bracket 2+',
-  E: 'For any deck',
-  B: 'Not legal in any bracket',
-};
+export function commanderBracket(bracket: number): CommanderBracket | undefined {
+  return COMMANDER_BRACKETS.find((commanderBracket) => commanderBracket.bracket === bracket);
+}
 
-export const BRACKET_CRITERIA_MAP = {
-  R: 'Relevant two-card combo that is probably very fast or results in infinite turns or mass land denial or infinite control of opponents turns or contains four or more game changers',
-  S: "Combos that could be ruthless but may require a third card or don't produce a relevant result, or stall the game in some way",
-  P: 'Combos with a game changer or a slow but relevant two-card combo',
-  O: "Combos that could be powerful but may require a third card or don't produce a relevant result",
-  C: 'Combos that contains an extra turn card but no extra turn result, or a two-card combo too fast for bracket 1',
-  E: "Combos that don't fit the other categories",
-  B: 'Combos that are not legal in any bracket',
-};
-
-/* The lowest bracket a tag fits, and the lowest one it surely fits when the ones in between are borderline. */
-export const BRACKET_FIT_MAP = {
-  R: { lowest: 4, sure: 4 },
-  S: { lowest: 3, sure: 4 },
-  P: { lowest: 3, sure: 3 },
-  O: { lowest: 2, sure: 3 },
-  C: { lowest: 2, sure: 2 },
-  E: { lowest: 1, sure: 1 },
-  B: null,
-};
-
-export type BracketFit = 'fits' | 'borderline' | 'excluded';
-
-export function bracketFit(tag: BracketTagEnum, bracket: number): BracketFit {
-  const fit = BRACKET_FIT_MAP[tag];
-  if (!fit || bracket < fit.lowest) {
-    return 'excluded';
+/* Consecutive brackets are joined into ranges: 1, 2, 3 and 5 make "1–3 and 5". */
+export function formatBrackets(brackets: number[]): string {
+  const sorted = [...new Set(brackets)].sort((a, b) => a - b);
+  const ranges: string[] = [];
+  let start = 0;
+  for (let index = 1; index <= sorted.length; index++) {
+    if (index === sorted.length || sorted[index] !== sorted[index - 1] + 1) {
+      const first = sorted[start];
+      const last = sorted[index - 1];
+      ranges.push(first === last ? `${first}` : `${first}–${last}`);
+      start = index;
+    }
   }
-  return bracket < fit.sure ? 'borderline' : 'fits';
+  return formatList(ranges);
 }
 
-function isComboGameWinning(combo: ClassifiedVariant) {
-  return combo.relevant && !combo.combo.produces.some((result) => result.feature.name === 'Draw the game');
+export function bracketList(brackets: number[]): string {
+  return `${pluralize('bracket', new Set(brackets).size)} ${formatBrackets(brackets)}`;
 }
 
-function isComboGameEnding(combo: ClassifiedVariant) {
-  return combo.relevant;
+function bracketsWith(verdicts: BracketVerdict[], verdict: VerdictEnum): number[] {
+  return verdicts
+    .filter((bracketVerdict) => bracketVerdict.verdict === verdict)
+    .map((bracketVerdict) => bracketVerdict.bracket)
+    .sort((a, b) => a - b);
 }
 
-function totalQuantity(entries: { quantity: number }[]) {
-  return entries.reduce((total, entry) => total + entry.quantity, 0);
+export interface BracketHeadline {
+  bracket?: CommanderBracket;
+  judgementCalls: number[];
 }
 
-export function computeBracketInfo(bracketEstimate: EstimateBracketResult) {
-  const bannedCards = bracketEstimate.cards.filter((card) => card.banned);
-  const gameChangerCards = bracketEstimate.cards.filter((card) => card.gameChanger);
-  const extraTurnCards = bracketEstimate.cards.filter((card) => card.extraTurn);
-  const massLandDenialCards = bracketEstimate.cards.filter((card) => card.massLandDenial);
-  const extraTurnsCombos = bracketEstimate.combos.filter((combo) => combo.extraTurn).map((combo) => combo.combo);
-  const massLandDenialCombos = bracketEstimate.combos
-    .filter((combo) => combo.massLandDenial)
-    .map((combo) => combo.combo);
-  const controlAllOpponentsCombos = bracketEstimate.combos
-    .filter((combo) => combo.controlAllOpponents)
-    .map((combo) => combo.combo);
-  const lockCombos = bracketEstimate.combos.filter((combo) => combo.lock).map((combo) => combo.combo);
-  const skipTurnsCombos = bracketEstimate.combos.filter((combo) => combo.skipTurns).map((combo) => combo.combo);
-  const controlSomeOpponentsCombos = bracketEstimate.combos
-    .filter((combo) => combo.controlSomeOpponents)
-    .map((combo) => combo.combo);
-  let other = bracketEstimate.combos.filter((combo) => combo.arguablyTwoCard);
-  const fastGameWinningTwoCardCombos = other.filter(
-    (combo) => combo.speed >= 4 && combo.definitelyTwoCard && isComboGameWinning(combo),
-  );
-  other = other.filter((combo) => combo.speed < 4 || !combo.definitelyTwoCard || !isComboGameWinning(combo));
-  const fastGameEndingTwoCardCombos = other.filter(
-    (combo) => combo.speed >= 4 && combo.definitelyTwoCard && isComboGameEnding(combo),
-  );
-  other = other.filter((combo) => combo.speed < 4 || !combo.definitelyTwoCard || !isComboGameEnding(combo));
-  const fastGameWinningCombos = other.filter((combo) => combo.speed >= 4 && isComboGameWinning(combo));
-  other = other.filter((combo) => combo.speed < 4 || !isComboGameWinning(combo));
-  const fastGameEndingCombos = other.filter((combo) => combo.speed >= 4 && isComboGameEnding(combo));
-  other = other.filter((combo) => combo.speed < 4 || !isComboGameEnding(combo));
-  const fastPowerfulTwoCardCombos = other.filter(
-    (combo) => combo.speed >= 4 && combo.definitelyTwoCard && combo.borderlineRelevant,
-  );
-  other = other.filter((combo) => combo.speed < 4 || !combo.definitelyTwoCard || !combo.borderlineRelevant);
-  const normalGameWinningTwoCardCombos = other.filter(
-    (combo) => combo.speed >= 3 && combo.definitelyTwoCard && isComboGameWinning(combo),
-  );
-  other = other.filter((combo) => combo.speed < 3 || !combo.definitelyTwoCard || !isComboGameWinning(combo));
-  const normalGameEndingTwoCardCombos = other.filter(
-    (combo) => combo.speed >= 3 && combo.definitelyTwoCard && isComboGameEnding(combo),
-  );
-  other = other.filter((combo) => combo.speed < 3 || !combo.definitelyTwoCard || !isComboGameEnding(combo));
-  const normalPowerfulTwoCardCombos = other.filter((combo) => combo.speed >= 3 && combo.borderlineRelevant);
-  other = other.filter((combo) => combo.speed < 3 || !combo.borderlineRelevant);
-  const slowGameWinningTwoCardCombos = other.filter(
-    (combo) => combo.speed >= 2 && combo.definitelyTwoCard && isComboGameWinning(combo),
-  );
-  other = other.filter((combo) => combo.speed < 2 || !combo.definitelyTwoCard || !isComboGameWinning(combo));
-  const slowGameEndingTwoCardCombos = other.filter(
-    (combo) => combo.speed >= 2 && combo.definitelyTwoCard && isComboGameEnding(combo),
-  );
+/* The lowest allowed bracket leads: a combo that is a judgement call in brackets 1–3 and allowed from bracket 4 reads
+   as bracket 4, with the judgement calls beside it, rather than as bracket 1. */
+export function bracketHeadline(verdicts: BracketVerdict[]): BracketHeadline {
+  const allowed = bracketsWith(verdicts, VerdictEnum.Allowed);
+  const judgementCalls = bracketsWith(verdicts, VerdictEnum.JudgementCall);
+  const lead = allowed[0] ?? judgementCalls[0];
   return {
-    bannedCards,
-    gameChangerCards,
-    extraTurnCards,
-    massLandDenialCards,
-    bannedCardCount: totalQuantity(bannedCards),
-    gameChangerCardCount: totalQuantity(gameChangerCards),
-    extraTurnCardCount: totalQuantity(extraTurnCards),
-    massLandDenialCardCount: totalQuantity(massLandDenialCards),
-    extraTurnsCombos,
-    massLandDenialCombos,
-    controlAllOpponentsCombos,
-    controlSomeOpponentsCombos,
-    lockCombos,
-    skipTurnsCombos,
-    fastGameWinningTwoCardCombos,
-    fastGameEndingTwoCardCombos,
-    fastGameWinningCombos,
-    fastGameEndingCombos,
-    fastPowerfulTwoCardCombos,
-    normalGameWinningTwoCardCombos,
-    normalGameEndingTwoCardCombos,
-    normalPowerfulTwoCardCombos,
-    slowGameWinningTwoCardCombos,
-    slowGameEndingTwoCardCombos,
+    bracket: lead === undefined ? undefined : commanderBracket(lead),
+    judgementCalls: judgementCalls.filter((bracket) => bracket !== lead),
   };
 }
 
-export type BracketFactorKind =
-  | 'banned'
-  | 'gameChanger'
-  | 'extraTurn'
-  | 'massLandDenial'
-  | 'control'
-  | 'lock'
-  | 'skipTurns'
-  | 'winning'
-  | 'ending'
-  | 'powerful';
-
-export interface BracketFactor {
-  kind: BracketFactorKind;
-  text: string;
-  cards?: ClassifiedCard[];
+export function judgementCallText(judgementCalls: number[]): string {
+  const count = new Set(judgementCalls).size;
+  return `${pluralize('Bracket', count)} ${formatBrackets(judgementCalls)} ${count > 1 ? 'are' : 'is'} a judgement call`;
 }
 
-export function getBracketFactors(bracketEstimate: EstimateBracketResult, singleCombo: boolean): BracketFactor[] {
-  const info = computeBracketInfo(bracketEstimate);
-  const factors: BracketFactor[] = [];
-  if (info.bannedCardCount > 0) {
-    factors.push({
-      kind: 'banned',
-      cards: info.bannedCards,
-      text: singleCombo
-        ? `This combo contains ${info.bannedCardCount} banned card${info.bannedCardCount > 1 ? 's' : ''}`
-        : `Having banned cards lies outside the bracket classification and thus this card list's bracket is undefined. You have ${info.bannedCardCount} banned cards.`,
-    });
+export function bracketHeadlineText(verdicts: BracketVerdict[]): string {
+  const { bracket, judgementCalls } = bracketHeadline(verdicts);
+  if (!bracket) {
+    return 'Not allowed in any bracket';
   }
-  if (info.gameChangerCardCount > 3) {
-    factors.push({
-      kind: 'gameChanger',
-      cards: info.gameChangerCards,
-      text: singleCombo
-        ? `Having more than 3 game changer cards pushes this combo into bracket 4+. This combo has ${info.gameChangerCardCount}.`
-        : `Having more than 3 game changer cards pushes this card list into bracket 4+. You have ${info.gameChangerCardCount}.`,
-    });
-  } else if (info.gameChangerCardCount > 0) {
-    factors.push({
-      kind: 'gameChanger',
-      cards: info.gameChangerCards,
-      text: singleCombo
-        ? `Having between 1 and 3 game changer cards pushes this combo into bracket 3+. This combo has ${info.gameChangerCardCount}.`
-        : `Having between 1 and 3 game changer cards pushes this card list into bracket 3+. You have ${info.gameChangerCardCount}.`,
-    });
+  const lead = `Bracket ${bracket.bracket} (${bracket.name})`;
+  return judgementCalls.length ? `${lead}, ${judgementCallText(judgementCalls).toLowerCase()}` : lead;
+}
+
+export function summarizeVerdicts(verdicts: BracketVerdict[]): string {
+  const allowed = bracketsWith(verdicts, VerdictEnum.Allowed);
+  const judgementCalls = bracketsWith(verdicts, VerdictEnum.JudgementCall);
+  const notAllowed = bracketsWith(verdicts, VerdictEnum.NotAllowed);
+  if (!allowed.length && !judgementCalls.length) {
+    return 'Not allowed in any bracket.';
   }
-  if (info.extraTurnCardCount >= 2) {
-    factors.push({
-      kind: 'extraTurn',
-      cards: info.extraTurnCards,
-      text: singleCombo
-        ? `Having two or more extra turn cards pushes this combo into bracket 4+. This combo has ${info.extraTurnCardCount}.`
-        : `Having two or more extra turn cards pushes this card list into bracket 4+. You have ${info.extraTurnCardCount}.`,
-    });
-  } else if (info.extraTurnCardCount > 0) {
-    factors.push({
-      kind: 'extraTurn',
-      cards: info.extraTurnCards,
-      text: singleCombo
-        ? 'Having one extra turn card pushes this combo into bracket 2+.'
-        : 'Having one extra turn card pushes this card list into bracket 2+.',
-    });
+  const parts = [
+    allowed.length ? `Allowed in ${bracketList(allowed)}` : '',
+    judgementCalls.length ? `a judgement call in ${bracketList(judgementCalls)}` : '',
+    notAllowed.length ? `not allowed in ${bracketList(notAllowed)}` : '',
+  ].filter(Boolean);
+  const sentence = parts.join(', ');
+  return `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}.`;
+}
+
+export function reasonBracketsText(reason: BracketReason): string {
+  return [
+    reason.notAllowed.length ? `Not allowed in ${bracketList(reason.notAllowed)}` : '',
+    reason.judgementCall.length
+      ? `${reason.notAllowed.length ? 'a' : 'A'} judgement call in ${bracketList(reason.judgementCall)}`
+      : '',
+  ]
+    .filter(Boolean)
+    .join(', ');
+}
+
+export function reasonVerdict(reason: BracketReason, bracket: number): VerdictEnum {
+  if (reason.notAllowed.includes(bracket)) {
+    return VerdictEnum.NotAllowed;
   }
-  if (info.extraTurnsCombos.length > 0) {
-    factors.push({
-      kind: 'extraTurn',
-      text: singleCombo
-        ? 'Resulting in extra turns pushes this combo into bracket 4+.'
-        : `Having extra turn combos pushes this card list into bracket 4+. You have ${info.extraTurnsCombos.length} combos.`,
-    });
+  return reason.judgementCall.includes(bracket) ? VerdictEnum.JudgementCall : VerdictEnum.Allowed;
+}
+
+export function reasonVerdictText(reason: BracketReason, bracket: number): string {
+  switch (reasonVerdict(reason, bracket)) {
+    case VerdictEnum.NotAllowed:
+      return `Not allowed in bracket ${bracket}`;
+    case VerdictEnum.JudgementCall:
+      return `A judgement call in bracket ${bracket}`;
+    default:
+      return `No effect on bracket ${bracket}`;
   }
-  if (info.massLandDenialCardCount > 0) {
-    factors.push({
-      kind: 'massLandDenial',
-      cards: info.massLandDenialCards,
-      text: singleCombo
-        ? 'Having mass land denial cards pushes this combo into bracket 4+.'
-        : `Having mass land denial cards pushes this card list into bracket 4+. You have ${info.massLandDenialCardCount}.`,
-    });
+}
+
+export interface BracketDetails {
+  bracket: CommanderBracket;
+  verdict?: VerdictEnum;
+  /* the reasons that give the bracket its verdict */
+  deciding: BracketReason[];
+  /* judgement calls that a bracket ruled out by other reasons would still face */
+  judgementCalls: BracketReason[];
+}
+
+export function bracketDetails(
+  bracket: CommanderBracket,
+  verdicts: BracketVerdict[],
+  reasons: BracketReason[],
+): BracketDetails {
+  const verdict = verdicts.find((bracketVerdict) => bracketVerdict.bracket === bracket.bracket)?.verdict;
+  const sorted = sortReasons(reasons);
+  const withVerdict = (wanted: VerdictEnum) =>
+    sorted.filter((reason) => reasonVerdict(reason, bracket.bracket) === wanted);
+  return {
+    bracket,
+    verdict,
+    deciding: verdict && verdict !== VerdictEnum.Allowed ? withVerdict(verdict) : [],
+    judgementCalls: verdict === VerdictEnum.NotAllowed ? withVerdict(VerdictEnum.JudgementCall) : [],
+  };
+}
+
+export function bracketVerdictText(verdict?: VerdictEnum): string {
+  switch (verdict) {
+    case VerdictEnum.NotAllowed:
+      return 'Not allowed, because of';
+    case VerdictEnum.JudgementCall:
+      return 'A judgement call, because of';
+    case VerdictEnum.Allowed:
+      return 'Allowed: nothing goes against it';
+    default:
+      return 'Not estimated yet';
   }
-  if (info.massLandDenialCombos.length > 0) {
-    factors.push({
-      kind: 'massLandDenial',
-      text: singleCombo
-        ? 'Resulting in mass land denial pushes this combo into bracket 4+.'
-        : `Having mass land denial combos pushes this card list into bracket 4+. You have ${info.massLandDenialCombos.length}.`,
-    });
-  }
-  if (info.controlAllOpponentsCombos.length > 0) {
-    factors.push({
-      kind: 'control',
-      text: singleCombo
-        ? 'Resulting in controlling all opponents pushes this combo into bracket 4+.'
-        : `Having combos that make you control all opponents pushes this card list into bracket 4+. You have ${info.controlAllOpponentsCombos.length}.`,
-    });
-  } else if (info.controlSomeOpponentsCombos.length > 0) {
-    factors.push({
-      kind: 'control',
-      text: singleCombo
-        ? 'Resulting in controlling some opponents pushes this combo into bracket 3+.'
-        : `Having combos that make you control some opponents pushes this card list into bracket 3/4+. You have ${info.controlSomeOpponentsCombos.length}.`,
-    });
-  }
-  if (info.lockCombos.length > 0) {
-    factors.push({
-      kind: 'lock',
-      text: singleCombo
-        ? 'Resulting in locking opponents pushes this combo into bracket 4+.'
-        : `Having combos locking your opponents from taking relevant game actions pushes this card list into bracket 3/4+. You have ${info.lockCombos.length}.`,
-    });
-  }
-  if (info.skipTurnsCombos.length > 0) {
-    factors.push({
-      kind: 'skipTurns',
-      text: singleCombo
-        ? 'Resulting in skipping turns pushes this combo into bracket 3+.'
-        : `Having combos that allow you to skip many turns pushes this card list into bracket 3/4+. You have ${info.skipTurnsCombos.length}.`,
-    });
-  }
-  if (info.fastGameWinningTwoCardCombos.length > 0) {
-    factors.push({
-      kind: 'winning',
-      text: singleCombo
-        ? 'Being a fast, game-winning, two card combo pushes this combo into bracket 4+.'
-        : `Having fast, game-winning, two card combos pushes this card list into bracket 4+. You have ${info.fastGameWinningTwoCardCombos.length}.`,
-    });
-  }
-  if (info.fastGameEndingTwoCardCombos.length > 0) {
-    factors.push({
-      kind: 'ending',
-      text: singleCombo
-        ? 'Being a fast, game-ending, two card combo pushes this combo into bracket 3+.'
-        : `Having fast, game-ending, two card combos pushes this card list into bracket 3+. You have ${info.fastGameEndingTwoCardCombos.length}.`,
-    });
-  }
-  if (info.fastGameWinningCombos.length > 0) {
-    factors.push({
-      kind: 'winning',
-      text: singleCombo
-        ? 'This fast, game-winning combo is likely bracket 3 or 4, depending on how easily your deck can access these cards and fulfill the prerequisites.'
-        : `Having fast, game-winning combos involving few cards pushes this card list into bracket 3, or bracket 4+ if your deck can easily assemble those combos with a commander or redundant pieces. You have ${info.fastGameWinningCombos.length}.`,
-    });
-  }
-  if (info.fastGameEndingCombos.length > 0) {
-    factors.push({
-      kind: 'ending',
-      text: singleCombo
-        ? 'Being a fast, game-ending combo pushes this combo into bracket 3+.'
-        : `Having fast, game-ending combos involving few cards pushes this card list into bracket 3+. You have ${info.fastGameEndingCombos.length}.`,
-    });
-  }
-  if (info.fastPowerfulTwoCardCombos.length > 0) {
-    factors.push({
-      kind: 'powerful',
-      text: singleCombo
-        ? 'This fast, powerful, two-card combo is likely bracket 3 or 4+, depending on how easily your deck can turn its results into a game win.'
-        : `This card list has fast, two-card combos that require specific evaluation. Depending on how easily your deck can turn their results into a win, they push the list to bracket 3 or 4+. You have ${info.fastPowerfulTwoCardCombos.length}.`,
-    });
-  }
-  if (info.normalGameWinningTwoCardCombos.length > 0) {
-    factors.push({
-      kind: 'winning',
-      text: singleCombo
-        ? 'Being a normal, game-winning, two-card combo pushes this combo into bracket 3+.'
-        : `Having game-winning combos involving few cards pushes this card list into bracket 3+. You have ${info.normalGameWinningTwoCardCombos.length}.`,
-    });
-  }
-  if (info.normalGameEndingTwoCardCombos.length > 0) {
-    factors.push({
-      kind: 'ending',
-      text: singleCombo
-        ? 'Being a normal, game-ending, two-card combo pushes this combo into bracket 2+.'
-        : `Having game-ending combos involving few cards pushes this card list into bracket 2+. You have ${info.normalGameEndingTwoCardCombos.length}.`,
-    });
-  }
-  if (info.normalPowerfulTwoCardCombos.length > 0) {
-    factors.push({
-      kind: 'powerful',
-      text: singleCombo
-        ? 'This combo is likely bracket 2 or 3+ depending on how easily your deck can assemble it and turn its results into a win.'
-        : `This card list has combos that require specific evaluation. Depending on how powerful and easy to assemble they are in your deck, they push the list to bracket 2 or 3+. You have ${info.normalPowerfulTwoCardCombos.length}.`,
-    });
-  }
-  if (info.slowGameWinningTwoCardCombos.length > 0) {
-    factors.push({
-      kind: 'winning',
-      text: singleCombo
-        ? 'Being a slow, game-winning, two-card combo pushes this combo into bracket 2+.'
-        : `Having late game, game-winning, two-card combos pushes this card list into bracket 2+. You have ${info.slowGameWinningTwoCardCombos.length}.`,
-    });
-  }
-  if (info.slowGameEndingTwoCardCombos.length > 0) {
-    factors.push({
-      kind: 'ending',
-      text: singleCombo
-        ? 'Being a slow, game-ending, two-card combo pushes this combo into bracket 2+.'
-        : `Having late game, game-ending, two-card combos pushes this card list into bracket 2+. You have ${info.slowGameEndingTwoCardCombos.length}.`,
-    });
-  }
-  return factors;
+}
+
+export interface BracketRule {
+  title: string;
+  description: string;
+}
+
+export const BRACKET_RULES: Record<RuleEnum, BracketRule> = {
+  [RuleEnum.BannedCards]: {
+    title: 'Banned cards',
+    description: 'Cards on the Commander banned list.',
+  },
+  [RuleEnum.MassLandDenial]: {
+    title: 'Mass land denial',
+    description: 'Cards or combos that destroy, exile or lock down many lands.',
+  },
+  [RuleEnum.UnlikelyMassLandDenial]: {
+    title: 'Unlikely mass land denial',
+    description: "Mass land denial that is unlikely to happen, such as one that only comes from a planeswalker's ultimate ability.",
+  },
+  [RuleEnum.TooManyGameChangers]: {
+    title: 'Too many Game Changers',
+    description: 'More cards from the official Game Changers list than most brackets allow.',
+  },
+  [RuleEnum.TooManyFastManaGameChangers]: {
+    title: 'Too many Permanent Fast Mana Game Changers',
+    description: 'More Game Changers in the Permanent Fast Mana category than most brackets allow.',
+  },
+  [RuleEnum.FastManaGameChangers]: {
+    title: 'Permanent Fast Mana Game Changers',
+    description: 'Game Changers in the Permanent Fast Mana category.',
+  },
+  [RuleEnum.ManyGameChangers]: {
+    title: 'Many Game Changers',
+    description: 'More than a few cards from the official Game Changers list.',
+  },
+  [RuleEnum.GameChangers]: {
+    title: 'Game Changers',
+    description: 'A few cards from the official Game Changers list, none of them Permanent Fast Mana.',
+  },
+  [RuleEnum.ExtraTurnCards]: {
+    title: 'Extra turn cards',
+    description: 'Two or more copies of extra turn cards, a sign of planning to take multiple extra turns.',
+  },
+  [RuleEnum.UnlikelyExtraTurns]: {
+    title: 'Unlikely extra turns generation',
+    description: "Extra turns that are unlikely to happen, such as ones that only come from a planeswalker's ultimate ability.",
+  },
+  [RuleEnum.InfiniteExtraTurns]: {
+    title: 'Infinite extra turns',
+    description: 'A combo that takes infinite extra turns.',
+  },
+  [RuleEnum.ControlAllOpponents]: {
+    title: 'Control of all opponents',
+    description: 'A combo that lets you control all your opponents.',
+  },
+  [RuleEnum.ControlSomeOpponents]: {
+    title: 'Control of some opponents',
+    description: 'A combo that lets you control some of your opponents.',
+  },
+  [RuleEnum.Lock]: {
+    title: 'Lock',
+    description: 'A combo that stops your opponents from taking relevant game actions.',
+  },
+  [RuleEnum.SkipTurns]: {
+    title: 'Skipped turns',
+    description: 'A combo that skips many turns.',
+  },
+  [RuleEnum.TwoCardCombo]: {
+    title: 'Two-card combo',
+    description: 'Two cards that win or end the game together.',
+  },
+  [RuleEnum.WinFromHand]: {
+    title: 'Win from hand',
+    description:
+      'A combo that wins with every piece in hand, in the command zone or in the library, without notable prerequisites.',
+  },
+  [RuleEnum.ContextualTwoCardCombo]: {
+    title: 'Contextual two-card combo',
+    description:
+      'Two cards that win or end the game only in some contexts: they need a notable prerequisite, or what they produce matters only in some decks.',
+  },
+  [RuleEnum.ThreeCardComboWithCommander]: {
+    title: 'Three-card combo with a commander',
+    description:
+      'Two cards and a third one that is or can be the commander, always at hand in the command zone. The official guidance counts the commander as a card, though not every player does.',
+  },
+  [RuleEnum.ThreeCardComboWithLibraryCard]: {
+    title: 'Three-card combo with a card in the library',
+    description: 'A three-card combo that uses one of its pieces from the library.',
+  },
+  [RuleEnum.ContextualWinFromHand]: {
+    title: 'Contextual win from hand',
+    description:
+      'A combo that wins from hand only in some contexts: it needs a notable prerequisite, or what it produces matters only in some decks.',
+  },
+  [RuleEnum.WinFromOnePermanent]: {
+    title: 'Win from one permanent',
+    description: 'A combo that wins, in every context or only in some, once a single permanent is on the battlefield.',
+  },
+};
+
+function severity(reason: BracketReason): number {
+  return Math.max(0, ...reason.notAllowed) * 10 + Math.max(0, ...reason.judgementCall);
+}
+
+/* The reasons that rule out the most brackets come first. */
+export function sortReasons(reasons: BracketReason[]): BracketReason[] {
+  return [...reasons].sort((a, b) => severity(b) - severity(a));
 }

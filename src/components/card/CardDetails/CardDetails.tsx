@@ -4,6 +4,8 @@ import CardImage from 'components/card/CardImage/CardImage';
 import CardName from 'components/card/CardName/CardName';
 import TextWithMagicSymbol from 'components/symbols/TextWithMagicSymbol/TextWithMagicSymbol';
 import { FACE_SEPARATOR, getFaceNames } from 'lib/card/faces';
+import { formatList } from 'lib/seo';
+import { gameChangerCategoryNames } from 'lib/bracket/brackets';
 import sections from 'components/card/cardSections.module.scss';
 import styles from './cardDetails.module.scss';
 
@@ -44,6 +46,7 @@ function toManaSymbols(colors: string): string {
 }
 
 function getBadges(card: CardDetail) {
+  const categories = gameChangerCategoryNames(card.gameChangerCategories);
   return [
     { show: card.spoiler, label: 'Preview', title: 'Not released yet', className: sections.badgeHighlight },
     {
@@ -52,7 +55,13 @@ function getBadges(card: CardDetail) {
       title: 'Not legal in Commander',
       className: sections.badgeDanger,
     },
-    { show: card.gameChanger, label: 'Game Changer', title: 'On the Commander Game Changers list' },
+    {
+      show: card.gameChanger,
+      label: categories.length ? `Game Changer · ${categories.join(', ')}` : 'Game Changer',
+      title: categories.length
+        ? `On the Commander Game Changers list: ${formatList(categories)}`
+        : 'On the Commander Game Changers list',
+    },
     { show: card.tutor, label: 'Tutor', title: 'Searches the library for cards' },
     { show: card.massLandDenial, label: 'Mass Land Denial', title: 'Destroys or denies many lands' },
     { show: card.extraTurn, label: 'Extra Turn', title: 'Grants extra turns' },
@@ -63,7 +72,7 @@ function getBadges(card: CardDetail) {
 const CardDetails: React.FC<Props> = ({ card, summary }) => {
   const faces = getFaces(card);
   const badges = getBadges(card);
-  const keywords: string[] = Array.isArray(card.keywords) ? card.keywords : [];
+  const keywords = card.keywords;
   const powerToughness = card.power || card.toughness ? `${card.power}/${card.toughness}` : '';
   const producedMana = toManaSymbols(card.producedMana);
 

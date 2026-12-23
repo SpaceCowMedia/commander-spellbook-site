@@ -41,7 +41,7 @@ import Tab from 'components/layout/Tab/Tab';
 import DeckCombos from 'components/findMyCombos/DeckCombos/DeckCombos';
 import DeckBracket from 'components/bracket/DeckBracket/DeckBracket';
 import Loader from 'components/ui/Loader/Loader';
-import { BRACKET_RANGE_MAP } from 'lib/bracket/brackets';
+import { bracketHeadline } from 'lib/bracket/brackets';
 import useFoolsDay from 'lib/foolsDay';
 import { apiErrorMessage, httpErrorStatus, rateLimitRetryAfterSeconds } from 'lib/http/httpErrors';
 import SearchInput from 'components/search/SearchInput/SearchInput';
@@ -53,6 +53,11 @@ const LOCAL_STORAGE_QUERY_STORAGE_KEY = 'commander-spellbook-combo-finder-last-q
 // A term starts the query or follows whitespace, a parenthesis or a boolean operator alias, but not the
 // `-` that negates it: excluding Commander-legal combos is no reason to estimate a Commander bracket.
 const isCommanderLegalityQuery = (query: string) => /(?:^|[\s()&|])(?:legal|format):(?:commander|edh)\b/i.test(query);
+
+const estimateLabel = (estimate: EstimateBracketResult) => {
+  const { bracket } = bracketHeadline(estimate.verdicts);
+  return bracket ? `Est. Bracket ${bracket.bracket}` : 'No bracket';
+};
 
 export class Decklist {
   deck: Deck;
@@ -734,10 +739,10 @@ const FindMyCombos: React.FC = () => {
                   title: (
                     <>
                       Bracket Info&nbsp;
-                      {bracketInfo ? `(Est. ${BRACKET_RANGE_MAP[bracketInfo.bracketTag]})` : <Loader />}
+                      {bracketInfo ? `(${estimateLabel(bracketInfo)})` : <Loader />}
                     </>
                   ),
-                  content: <DeckBracket results={bracketInfo} />,
+                  content: <DeckBracket results={bracketInfo} deckCombos={results?.included} />,
                 },
               ]}
             />
