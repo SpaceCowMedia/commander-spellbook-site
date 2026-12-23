@@ -192,9 +192,9 @@ export const BRACKET_RULES: Record<RuleEnum, BracketRule> = {
     title: 'Mass land denial',
     description: 'Cards or combos that destroy, exile or lock down many lands.',
   },
-  [RuleEnum.PlaneswalkerMassLandDenial]: {
-    title: 'Mass land denial from a planeswalker',
-    description: "Mass land denial that only comes from a planeswalker's ultimate ability.",
+  [RuleEnum.UnlikelyMassLandDenial]: {
+    title: 'Unlikely mass land denial',
+    description: "Mass land denial that is unlikely to happen, such as one that only comes from a planeswalker's ultimate ability.",
   },
   [RuleEnum.TooManyGameChangers]: {
     title: 'Too many Game Changers',
@@ -220,9 +220,9 @@ export const BRACKET_RULES: Record<RuleEnum, BracketRule> = {
     title: 'Extra turn cards',
     description: 'Two or more copies of extra turn cards, a sign of planning to take multiple extra turns.',
   },
-  [RuleEnum.PlaneswalkerExtraTurns]: {
-    title: 'Extra turns from a planeswalker',
-    description: "Extra turns that only come from a planeswalker's ultimate ability.",
+  [RuleEnum.UnlikelyExtraTurns]: {
+    title: 'Unlikely extra turns generation',
+    description: "Extra turns that are unlikely to happen, such as ones that only come from a planeswalker's ultimate ability.",
   },
   [RuleEnum.InfiniteExtraTurns]: {
     title: 'Infinite extra turns',
@@ -259,20 +259,22 @@ export const BRACKET_RULES: Record<RuleEnum, BracketRule> = {
       'Two cards that win or end the game only in some contexts: they need a notable prerequisite, or what they produce matters only in some decks.',
   },
   [RuleEnum.ThreeCardComboWithCommander]: {
-    title: 'Three-card combo with a possible commander',
-    description: 'Two cards and a third one that can be the commander, always at hand in the command zone.',
+    title: 'Three-card combo with a commander',
+    description:
+      'Two cards and a third one that is or can be the commander, always at hand in the command zone. The official guidance counts the commander as a card, though not every player does.',
   },
   [RuleEnum.ThreeCardComboWithLibraryCard]: {
     title: 'Three-card combo with a card in the library',
     description: 'A three-card combo that uses one of its pieces from the library.',
   },
-  [RuleEnum.WinFromHandWithPrerequisites]: {
-    title: 'Win from hand with prerequisites',
-    description: 'A combo that wins from hand once a notable prerequisite is met.',
+  [RuleEnum.ContextualWinFromHand]: {
+    title: 'Contextual win from hand',
+    description:
+      'A combo that wins from hand only in some contexts: it needs a notable prerequisite, or what it produces matters only in some decks.',
   },
   [RuleEnum.WinFromOnePermanent]: {
     title: 'Win from one permanent',
-    description: 'A combo that wins once a single permanent is on the battlefield.',
+    description: 'A combo that wins, in every context or only in some, once a single permanent is on the battlefield.',
   },
 };
 

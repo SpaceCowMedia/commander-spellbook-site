@@ -44,14 +44,14 @@ const SUBJECTS = {
 const RULE_ICONS: Record<RuleEnum, SpellbookIcon> = {
   [RuleEnum.BannedCards]: 'ban',
   [RuleEnum.MassLandDenial]: 'explosion',
-  [RuleEnum.PlaneswalkerMassLandDenial]: 'volcano',
+  [RuleEnum.UnlikelyMassLandDenial]: 'volcano',
   [RuleEnum.TooManyGameChangers]: 'layerGroup',
   [RuleEnum.TooManyFastManaGameChangers]: 'gaugeHigh',
   [RuleEnum.FastManaGameChangers]: 'gem',
   [RuleEnum.ManyGameChangers]: 'copy',
   [RuleEnum.GameChangers]: 'wandSparkles',
   [RuleEnum.ExtraTurnCards]: 'rotateRight',
-  [RuleEnum.PlaneswalkerExtraTurns]: 'hourglassEnd',
+  [RuleEnum.UnlikelyExtraTurns]: 'hourglassEnd',
   [RuleEnum.InfiniteExtraTurns]: 'arrowsSpin',
   [RuleEnum.ControlAllOpponents]: 'brain',
   [RuleEnum.ControlSomeOpponents]: 'userSecret',
@@ -62,7 +62,7 @@ const RULE_ICONS: Record<RuleEnum, SpellbookIcon> = {
   [RuleEnum.ContextualTwoCardCombo]: 'scaleBalanced',
   [RuleEnum.ThreeCardComboWithCommander]: 'crown',
   [RuleEnum.ThreeCardComboWithLibraryCard]: 'book',
-  [RuleEnum.WinFromHandWithPrerequisites]: 'listCheck',
+  [RuleEnum.ContextualWinFromHand]: 'listCheck',
   [RuleEnum.WinFromOnePermanent]: 'chessRook',
 };
 
