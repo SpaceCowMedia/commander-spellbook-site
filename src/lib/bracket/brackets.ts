@@ -183,6 +183,10 @@ export interface BracketRule {
   description: string;
 }
 
+export function bracketGuidePath(rule: string): string {
+  return `/brackets/#${rule}`;
+}
+
 export const BRACKET_RULES: Record<RuleEnum, BracketRule> = {
   [RuleEnum.BannedCards]: {
     title: 'Banned cards',
@@ -194,18 +198,19 @@ export const BRACKET_RULES: Record<RuleEnum, BracketRule> = {
   },
   [RuleEnum.UnlikelyMassLandDenial]: {
     title: 'Unlikely mass land denial',
-    description: "Mass land denial that is unlikely to happen, such as one that only comes from a planeswalker's ultimate ability.",
+    description:
+      "Mass land denial that is unlikely to happen, such as one that only comes from a planeswalker's ultimate ability.",
   },
   [RuleEnum.TooManyGameChangers]: {
     title: 'Too many Game Changers',
     description: 'More cards from the official Game Changers list than most brackets allow.',
   },
   [RuleEnum.TooManyFastManaGameChangers]: {
-    title: 'Too many Permanent Fast Mana Game Changers',
+    title: 'Too many fast mana Game Changers',
     description: 'More Game Changers in the Permanent Fast Mana category than most brackets allow.',
   },
   [RuleEnum.FastManaGameChangers]: {
-    title: 'Permanent Fast Mana Game Changers',
+    title: 'Fast mana Game Changers',
     description: 'Game Changers in the Permanent Fast Mana category.',
   },
   [RuleEnum.ManyGameChangers]: {
@@ -221,19 +226,20 @@ export const BRACKET_RULES: Record<RuleEnum, BracketRule> = {
     description: 'Two or more copies of extra turn cards, a sign of planning to take multiple extra turns.',
   },
   [RuleEnum.UnlikelyExtraTurns]: {
-    title: 'Unlikely extra turns generation',
-    description: "Extra turns that are unlikely to happen, such as ones that only come from a planeswalker's ultimate ability.",
+    title: 'Unlikely extra turns',
+    description:
+      "Extra turns that are unlikely to happen, such as ones that only come from a planeswalker's ultimate ability.",
   },
   [RuleEnum.InfiniteExtraTurns]: {
-    title: 'Infinite extra turns',
+    title: 'Extra turns result',
     description: 'A combo that takes infinite extra turns.',
   },
   [RuleEnum.ControlAllOpponents]: {
-    title: 'Control of all opponents',
+    title: 'Control all opponents',
     description: 'A combo that lets you control all your opponents.',
   },
   [RuleEnum.ControlSomeOpponents]: {
-    title: 'Control of some opponents',
+    title: 'Control some opponents',
     description: 'A combo that lets you control some of your opponents.',
   },
   [RuleEnum.Lock]: {
@@ -241,7 +247,7 @@ export const BRACKET_RULES: Record<RuleEnum, BracketRule> = {
     description: 'A combo that stops your opponents from taking relevant game actions.',
   },
   [RuleEnum.SkipTurns]: {
-    title: 'Skipped turns',
+    title: 'Skips all turns',
     description: 'A combo that skips many turns.',
   },
   [RuleEnum.TwoCardCombo]: {
@@ -249,7 +255,7 @@ export const BRACKET_RULES: Record<RuleEnum, BracketRule> = {
     description: 'Two cards that win or end the game together.',
   },
   [RuleEnum.WinFromHand]: {
-    title: 'Win from hand',
+    title: 'Abrupt win',
     description:
       'A combo that wins with every piece in hand, in the command zone or in the library, without notable prerequisites.',
   },
@@ -259,16 +265,16 @@ export const BRACKET_RULES: Record<RuleEnum, BracketRule> = {
       'Two cards that win or end the game only in some contexts: they need a notable prerequisite, or what they produce matters only in some decks.',
   },
   [RuleEnum.ThreeCardComboWithCommander]: {
-    title: 'Three-card combo with a commander',
+    title: 'Three-card combo with commander',
     description:
       'Two cards and a third one that is or can be the commander, always at hand in the command zone. The official guidance counts the commander as a card, though not every player does.',
   },
   [RuleEnum.ThreeCardComboWithLibraryCard]: {
-    title: 'Three-card combo with a card in the library',
+    title: 'Three-card combo with card in library',
     description: 'A three-card combo that uses one of its pieces from the library.',
   },
   [RuleEnum.ContextualWinFromHand]: {
-    title: 'Contextual win from hand',
+    title: 'Contextual abrupt win',
     description:
       'A combo that wins from hand only in some contexts: it needs a notable prerequisite, or what it produces matters only in some decks.',
   },

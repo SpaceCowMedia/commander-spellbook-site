@@ -11,6 +11,7 @@ import {
   BRACKET_ARTICLE_URL,
   BRACKET_RULES,
   bracketDetails,
+  bracketGuidePath,
   bracketHeadline,
   bracketVerdictText,
   commanderBracket,
@@ -253,7 +254,7 @@ const BracketInfo: React.FC<Props> = ({
         {verdicts && <p className="sr-only">{summarizeVerdicts(verdicts)}</p>}
         <p className={styles.explanation}>{explanation}</p>
         <div className={styles.links}>
-          <Link href="/syntax-guide/#bracket-verdicts">How the verdicts work →</Link>
+          <Link href="/brackets/">How we classify brackets →</Link>
           <ExternalLink href={BRACKET_ARTICLE_URL}>Commander brackets ↗</ExternalLink>
         </div>
       </div>
@@ -287,7 +288,9 @@ const BracketInfo: React.FC<Props> = ({
                       <Icon name={ruleIcon(reason)} />
                     </span>
                     <div>
-                      <div className={styles.reasonTitle}>{ruleTitle(reason)}</div>
+                      <div className={styles.reasonTitle}>
+                        {rule ? <Link href={bracketGuidePath(reason.rule)}>{rule.title}</Link> : reason.rule}
+                      </div>
                       {rule && <div>{rule.description}</div>}
                       <div className={styles.reasonBrackets}>{reasonBracketsText(reason)}</div>
                       {shown !== undefined && verdictForShown && (

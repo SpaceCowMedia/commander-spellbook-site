@@ -85,6 +85,10 @@ const CARD_ARTS = {
     uid: '79b0e035-8716-469d-99ae-a530cd96ef09',
     artist: 'Eric Deschamps',
   },
+  'Rules Lawyer': {
+    uid: '6c02c575-5685-44f5-8b47-89d888529d1b',
+    artist: 'Sean Murray',
+  },
   'Smothering Tithe': {
     uid: 'f25a4bbe-2af0-4d4a-95d4-d52c5937c747',
     artist: 'Mark Behm',

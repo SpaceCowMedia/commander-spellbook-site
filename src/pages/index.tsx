@@ -91,6 +91,9 @@ const Home: React.FC<Props> = ({ featuredTabs, comboOfTheDay }) => {
                 <Link href="/find-my-combos/" className={`dark home-button button md:m-1`}>
                   Find My Combos
                 </Link>
+                <Link href="/brackets/" className={`dark home-button button md:m-1`}>
+                  Brackets
+                </Link>
               </div>
 
               <div className="button-links md:flex-row md:w-2/3 m-auto flex flex-col">

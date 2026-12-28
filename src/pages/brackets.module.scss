@@ -1,0 +1,15 @@
+@reference "../styles/globals.css";
+
+.bracketGuideContainer {
+  p {
+    @apply my-4;
+  }
+
+  ul {
+    @apply my-6 flex list-disc flex-col gap-4 pl-5;
+  }
+
+  li {
+    @apply scroll-mt-14;
+  }
+}

@@ -5,7 +5,7 @@ import { cardPath } from 'lib/cards';
 import { pagedSitemap, sendXml } from 'lib/sitemap';
 import { queryParameterAsString } from 'lib/http/queryParameters';
 
-const STATIC_PATHS = ['/', '/find-my-combos/', '/advanced-search/', '/syntax-guide/', '/about/'];
+const STATIC_PATHS = ['/', '/find-my-combos/', '/advanced-search/', '/syntax-guide/', '/brackets/', '/about/'];
 
 function SiteMap() {
   // getServerSideProps will do the heavy lifting

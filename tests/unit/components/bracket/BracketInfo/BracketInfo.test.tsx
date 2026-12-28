@@ -35,6 +35,18 @@ test('names each bar with its bracket and verdict', () => {
   expect(details()).toBeNull();
 });
 
+test('links each reason to its entry in the bracket guide', () => {
+  renderPanel();
+  expect(screen.getByRole('link', { name: 'Lock' })).toHaveAttribute(
+    'href',
+    expect.stringMatching(/^\/brackets\/?#lock$/),
+  );
+  expect(screen.getByRole('link', { name: /How we classify brackets/ })).toHaveAttribute(
+    'href',
+    expect.stringMatching(/^\/brackets\/?$/),
+  );
+});
+
 test('previews a bracket on hover with the reasons that decide it', async () => {
   const user = renderPanel();
   await user.hover(bar(3));

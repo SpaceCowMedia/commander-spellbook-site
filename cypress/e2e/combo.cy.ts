@@ -177,6 +177,19 @@ describe('Combo Bracket', () => {
     cy.get('@estimate.all').should('have.length', 0);
   });
 
+  it('opens the bracket guide at the rule behind a reason', () => {
+    cy.visit('/combo/1-2/');
+
+    cy.contains('#combo-bracket-reasons a', 'Contextual two-card combo').click();
+
+    cy.location('pathname').should('equal', '/brackets/');
+    cy.location('hash').should('equal', '#contextual_two_card_combo');
+    cy.get('#contextual_two_card_combo').should(($entry) => {
+      const { top } = $entry[0].getBoundingClientRect();
+      expect(top).to.be.within(0, Cypress.config('viewportHeight'));
+    });
+  });
+
   it('explains a bracket while its bar is hovered, and keeps it on a click', () => {
     cy.visit('/combo/1-2/');
 

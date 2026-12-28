@@ -32,6 +32,7 @@ const Footer: React.FC<Props> = ({ className, noMargin, comboOfTheDay }) => {
             <h3 className={styles.header}>Combos</h3>
             <Link href="/advanced-search/">Advanced Search</Link>
             <Link href="/syntax-guide/">Syntax Guide</Link>
+            <Link href="/brackets/">Bracket Guide</Link>
             <Link href="/random/">Random Combo</Link>
             <Link href="/find-my-combos/">Find My Combos</Link>
             <Link href="/search/?q=is:featured">Featured Combos</Link>

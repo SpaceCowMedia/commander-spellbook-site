@@ -6,7 +6,7 @@ import SearchGuide from 'components/search/SearchGuide/SearchGuide';
 import SpellbookHead from 'components/layout/SpellbookHead/SpellbookHead';
 import SyntaxMarkdown from 'components/search/SyntaxMarkdown/SyntaxMarkdown';
 import Icon, { SpellbookIcon } from 'components/ui/Icon/Icon';
-import { BRACKET_ARTICLE_URL, BRACKET_RULES, COMMANDER_BRACKETS } from 'lib/bracket/brackets';
+import { BRACKET_ARTICLE_URL, BRACKET_RULES, bracketGuidePath, COMMANDER_BRACKETS } from 'lib/bracket/brackets';
 
 interface SectionType {
   id: string;
@@ -1233,10 +1233,10 @@ Each bracket gets one of three verdicts:
 * **Judgement call**: the combo may or may not fit, depending on the deck and the table
 * **Not allowed**: something in the combo goes against the bracket
 
-A verdict is the worst one any reason gives the bracket. The page of each combo lists its reasons with the brackets each one rules out or leaves to a judgement call:
+A verdict is the worst one any reason gives the bracket. The page of each combo lists its reasons with the brackets each one rules out or leaves to a judgement call, and [How We Classify Brackets](/brackets/) explains each of them in full:
 
-${Object.values(BRACKET_RULES)
-  .map(({ title, description }) => `* **${title}**: ${description}`)
+${Object.entries(BRACKET_RULES)
+  .map(([rule, { title, description }]) => `* [**${title}**](${bracketGuidePath(rule)}): ${description}`)
   .join('\n')}
 
 > [!NOTE]
