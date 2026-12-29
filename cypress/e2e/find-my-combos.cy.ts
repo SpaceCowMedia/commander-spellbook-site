@@ -114,7 +114,7 @@ describe('Find My Combos', () => {
 
     cy.get('#combos-in-deck-grouping input[value="combo"]').should('be.checked');
     // Lotus Petal needs a color more, so the variants it counts among are only those in the deck or missing a card.
-    cy.get(COMBOS_IN_DECK).should('contain', '2 Combos Found').and('contain', '+ 1/2 variants in your deck');
+    cy.get(COMBOS_IN_DECK).should('contain', '2 Combos Found').and('contain', '2/3 variants in your deck');
     cy.get(`${COMBOS_IN_DECK} .card-name:contains("Basalt Monolith")`).should('have.length', 1);
     cy.get(`${COMBOS_IN_DECK} li`).should('have.length', 1).and('contain', 'Sol Ring');
 
@@ -145,6 +145,15 @@ describe('Find My Combos', () => {
       .and('match', /^\/combo\/1-2\/?$/);
   });
 
+  it('counts every variant of a combo found when the deck has them all', () => {
+    addVariants((results, variant) => {
+      results.included = [...results.included, variant('10', 'Sol Ring')];
+    });
+    cy.get('#parse-decklist-input').click();
+
+    cy.get(COMBOS_IN_DECK).should('contain', '2/2 variants in your deck');
+  });
+
   it('counts the variants of a combo needing more colors among all those found', () => {
     addVariants((results, variant) => {
       results.almostIncluded = [variant('11', 'Mana Vault')];
@@ -157,7 +166,7 @@ describe('Find My Combos', () => {
     const section = '#potential-combos-outside-color-identity-section';
 
     cy.contains(`${section} label`, 'By combo').click();
-    cy.get(section).should('contain', '+ 1/3 variants missing one card');
+    cy.get(section).should('contain', '2/4 variants missing one card');
     cy.contains(`${section} [role="button"]`, 'Lotus Petal').find('.result').click();
     // Its own section's variants come first, then the others in the order of their sections.
     cy.get('dialog[open]').should('contain', '4 variants of the same combo');
@@ -183,7 +192,7 @@ describe('Find My Combos', () => {
 
     cy.contains(`${section} label`, 'By combo').click();
     expectTransitionType('regroup');
-    cy.get(section).should('not.contain', 'missing-card clusters').and('contain', '+ 1/2 variants missing one card');
+    cy.get(section).should('not.contain', 'missing-card clusters').and('contain', '2/3 variants missing one card');
     cy.get(`${section} li`).should('have.length', 1).and('contain', 'Lotus Petal');
 
     cy.contains(`${section} label`, 'Ungrouped').click();
@@ -207,7 +216,7 @@ describe('Find My Combos', () => {
 
     cy.contains('#potential-combos-in-deck-section [role="button"]', 'Mana Vault').contains('Mana Vault').click();
     cy.get('dialog[open] input[value="combo"]').should('be.checked');
-    cy.get('dialog[open]').should('contain', '+ 1/2 variants missing one card');
+    cy.get('dialog[open]').should('contain', '2/3 variants missing one card');
 
     // A modal opened from another groups nothing, or each could open one more without end.
     cy.contains('dialog[open] [role="button"]', 'Mana Vault').find('.result').first().click();

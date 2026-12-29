@@ -191,7 +191,7 @@ const ComboVariantGroup: React.FC<Props> = ({ variants, categories, deck, viewTr
                 <ColorIdentity identity={combinedIdentity(variants)} size="small" />
               </>
             }
-            banner={`+ ${variants.length - 1}/${variantCount - 1} variants ${category.label}`}
+            banner={`${variants.length}/${variantCount} variants ${category.label}`}
             footer="Click to see the variants"
           >
             <div className="flex flex-col">
