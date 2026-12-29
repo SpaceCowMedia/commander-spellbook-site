@@ -170,11 +170,7 @@ const ComboResult: React.FC<Props> = ({
                   );
                 })}
                 {combo.requires.map((template) => (
-                  <TemplateTooltip
-                    template={template}
-                    key={template.template.id}
-                    caption="Open the combo to see all possible replacements"
-                  >
+                  <TemplateTooltip template={template} key={template.template.id} action="Open the combo">
                     <div className={`${styles.prerequisites} ${styles.cardName} pl-3 pr-3`}>
                       <span>
                         + {template.quantity > 1 ? `${template.quantity}x ` : ''}

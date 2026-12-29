@@ -85,7 +85,7 @@ const Piece: React.FC<{ piece: ComboPiece; decklist?: Map<string, number> }> = (
   }
   const { template, quantity } = piece.template;
   return (
-    <TemplateTooltip template={piece.template} caption="Open the combo to see all possible replacements">
+    <TemplateTooltip template={piece.template} action="Open the combo">
       <span className={classNames(styles.piece, styles.muted)}>
         + {quantity > 1 ? `${quantity}x ` : ''}
         <TextWithMagicSymbol text={getTemplateNameSummary(template.name) ?? template.name} />
