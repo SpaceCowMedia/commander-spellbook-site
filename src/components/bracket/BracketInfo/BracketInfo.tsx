@@ -1,12 +1,13 @@
 import React, { CSSProperties, useState } from 'react';
 import Link from 'next/link';
-import { BracketReason, BracketVerdict, Card, RuleEnum, VerdictEnum } from '@space-cow-media/spellbook-client';
-import Icon, { SpellbookIcon } from 'components/ui/Icon/Icon';
+import { BracketReason, BracketVerdict, Card, VerdictEnum } from '@space-cow-media/spellbook-client';
+import Icon from 'components/ui/Icon/Icon';
 import ExternalLink from 'components/layout/ExternalLink/ExternalLink';
 import PlaceholderText from 'components/ui/PlaceholderText/PlaceholderText';
 import CardTooltip from 'components/card/CardTooltip/CardTooltip';
 import CardName from 'components/card/CardName/CardName';
 import BracketScale from 'components/bracket/BracketScale/BracketScale';
+import { ruleIcon } from 'components/bracket/ruleIcons';
 import {
   BRACKET_ARTICLE_URL,
   BRACKET_RULES,
@@ -42,37 +43,11 @@ const SUBJECTS = {
   },
 };
 
-const RULE_ICONS: Record<RuleEnum, SpellbookIcon> = {
-  [RuleEnum.BannedCards]: 'ban',
-  [RuleEnum.MassLandDenial]: 'explosion',
-  [RuleEnum.UnlikelyMassLandDenial]: 'volcano',
-  [RuleEnum.TooManyGameChangers]: 'layerGroup',
-  [RuleEnum.TooManyFastManaGameChangers]: 'gaugeHigh',
-  [RuleEnum.FastManaGameChangers]: 'gem',
-  [RuleEnum.ManyGameChangers]: 'copy',
-  [RuleEnum.GameChangers]: 'wandSparkles',
-  [RuleEnum.ExtraTurnCards]: 'rotateRight',
-  [RuleEnum.UnlikelyExtraTurns]: 'hourglassEnd',
-  [RuleEnum.InfiniteExtraTurns]: 'arrowsSpin',
-  [RuleEnum.ControlAllOpponents]: 'brain',
-  [RuleEnum.ControlSomeOpponents]: 'userSecret',
-  [RuleEnum.Lock]: 'lock',
-  [RuleEnum.SkipTurns]: 'forward',
-  [RuleEnum.TwoCardCombo]: 'trophy',
-  [RuleEnum.WinFromHand]: 'openHand',
-  [RuleEnum.ContextualTwoCardCombo]: 'scaleBalanced',
-  [RuleEnum.ThreeCardComboWithCommander]: 'crown',
-  [RuleEnum.ThreeCardComboWithLibraryCard]: 'book',
-  [RuleEnum.ContextualWinFromHand]: 'listCheck',
-  [RuleEnum.WinFromOnePermanent]: 'chessRook',
-};
-
 const VERDICT_CLASSES: Partial<Record<VerdictEnum, string>> = {
   [VerdictEnum.NotAllowed]: styles.notAllowed,
   [VerdictEnum.JudgementCall]: styles.judgementCall,
 };
 
-const ruleIcon = (reason: BracketReason): SpellbookIcon => RULE_ICONS[reason.rule] ?? 'bracket';
 const ruleTitle = (reason: BracketReason): string => BRACKET_RULES[reason.rule]?.title ?? reason.rule;
 
 const BracketDetails: React.FC<{
@@ -107,7 +82,7 @@ const BracketDetails: React.FC<{
           {deciding.map((reason) => (
             <li key={reason.rule}>
               <span className={styles.detailsIcon}>
-                <Icon name={ruleIcon(reason)} />
+                <Icon name={ruleIcon(reason.rule)} />
               </span>
               {ruleTitle(reason)}
             </li>
@@ -285,7 +260,7 @@ const BracketInfo: React.FC<Props> = ({
                     data-shown-verdict={verdictForShown}
                   >
                     <span className={styles.factorIcon}>
-                      <Icon name={ruleIcon(reason)} />
+                      <Icon name={ruleIcon(reason.rule)} />
                     </span>
                     <div>
                       <div className={styles.reasonTitle}>

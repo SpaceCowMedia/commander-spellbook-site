@@ -1,3 +1,5 @@
+@use '../tones';
+
 @reference "../../../styles/globals.css";
 
 .scale {
@@ -18,7 +20,7 @@
 .bar {
   @apply relative flex flex-1 cursor-pointer items-end justify-center overflow-hidden rounded-md border-0 bg-gray-200 p-0 outline-2 outline-offset-2 outline-transparent dark:bg-gray-700;
 
-  --tone: color-mix(in oklab, var(--color-secondary) calc(var(--step) * 25%), var(--color-primary));
+  @include tones.tone;
 
   height: calc(2rem + var(--step) * 0.625rem);
   transition:
@@ -51,11 +53,7 @@
 }
 
 .judgementCall .fill {
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--tone) 0 0.3rem,
-    color-mix(in oklab, var(--tone) 40%, white) 0.3rem 0.6rem
-  );
+  @include tones.judgement-call(0.3rem);
 }
 
 .number {

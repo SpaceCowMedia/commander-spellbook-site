@@ -1,0 +1,12 @@
+/* The color of a bracket, from its --step (0 for bracket 1 to 4 for bracket 5). */
+@mixin tone {
+  --tone: color-mix(in oklab, var(--color-secondary) calc(var(--step) * 25%), var(--color-primary));
+}
+
+@mixin judgement-call($stripe) {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--tone) 0 $stripe,
+    color-mix(in oklab, var(--tone) 40%, white) $stripe calc(2 * $stripe)
+  );
+}

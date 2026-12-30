@@ -1,0 +1,25 @@
+@use '../tones';
+
+@reference "../../../styles/globals.css";
+
+.cells {
+  @apply flex gap-1;
+}
+
+.cell {
+  @include tones.tone;
+
+  @apply flex h-6 w-8 items-center justify-center rounded text-xs font-bold text-dark;
+}
+
+.allowed {
+  background: var(--tone);
+}
+
+.judgementCall {
+  @include tones.judgement-call(0.2rem);
+}
+
+.notAllowed {
+  @apply bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-300;
+}

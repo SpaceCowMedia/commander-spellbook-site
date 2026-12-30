@@ -110,7 +110,9 @@ export function summarizeVerdicts(verdicts: BracketVerdict[]): string {
   return `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}.`;
 }
 
-export function reasonBracketsText(reason: BracketReason): string {
+export type ReasonBrackets = Pick<BracketReason, 'notAllowed' | 'judgementCall'>;
+
+export function reasonBracketsText(reason: ReasonBrackets): string {
   return [
     reason.notAllowed.length ? `Not allowed in ${bracketList(reason.notAllowed)}` : '',
     reason.judgementCall.length
@@ -121,7 +123,7 @@ export function reasonBracketsText(reason: BracketReason): string {
     .join(', ');
 }
 
-export function reasonVerdict(reason: BracketReason, bracket: number): VerdictEnum {
+export function reasonVerdict(reason: ReasonBrackets, bracket: number): VerdictEnum {
   if (reason.notAllowed.includes(bracket)) {
     return VerdictEnum.NotAllowed;
   }

@@ -1,15 +1,61 @@
 @reference "../styles/globals.css";
 
-.bracketGuideContainer {
+.guide {
+  @apply max-w-4xl;
+}
+
+.intro {
+  @apply mt-4 flex max-w-3xl flex-col gap-4;
+}
+
+.jumps {
+  @apply mt-6 flex flex-wrap gap-2;
+
+  a {
+    @apply rounded-full border border-gray-300 px-3 py-1 text-sm font-semibold no-underline hover:border-primary dark:border-gray-600;
+  }
+}
+
+.key {
+  @apply mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm;
+}
+
+.keyEntry {
+  @apply flex items-center gap-2;
+}
+
+.group {
+  @apply mt-10 scroll-mt-14;
+}
+
+.groupTitle {
+  @apply mb-2 font-title text-2xl font-bold;
+}
+
+.rule {
+  @apply -mx-3 grid scroll-mt-14 gap-3 border-t border-gray-200 px-3 py-5 md:grid-cols-[17rem_1fr] md:gap-6 dark:border-gray-700;
+
   p {
-    @apply my-4;
+    @apply text-pretty;
   }
+}
 
-  ul {
-    @apply my-6 flex list-disc flex-col gap-4 pl-5;
-  }
+.target {
+  @apply bg-primary/15;
+}
 
-  li {
-    @apply scroll-mt-14;
-  }
+.ruleHeading {
+  @apply flex items-start gap-3;
+}
+
+.ruleIcon {
+  @apply flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/20 text-sm text-link dark:bg-primary/15 dark:text-primary;
+}
+
+.ruleTitle {
+  @apply pt-0.5 font-semibold;
+}
+
+.ruleBrackets {
+  @apply mt-1.5 text-xs text-gray-600 dark:text-gray-400;
 }
