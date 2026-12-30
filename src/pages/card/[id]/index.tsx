@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import pluralize from 'pluralize';
 import { GetStaticPaths, GetStaticProps } from 'next';
 import {
   CardDetail,
@@ -16,8 +17,8 @@ import TextWithMagicSymbol from 'components/symbols/TextWithMagicSymbol/TextWith
 import CardDetails from 'components/card/CardDetails/CardDetails';
 import CardPartners from 'components/card/CardPartners/CardPartners';
 import CardRoles from 'components/card/CardRoles/CardRoles';
-import CardComboExplorer from 'components/card/CardComboExplorer/CardComboExplorer';
 import CardSidebar from 'components/card/CardSidebar/CardSidebar';
+import ComboExplorer from 'components/search/ComboExplorer/ComboExplorer';
 import {
   cardCanonicalPath,
   cardDescription,
@@ -32,7 +33,7 @@ import { DEFAULT_ORDERING } from 'lib/constants';
 import { cardComboQuery, commanderFormatTerm, submitComboPath } from 'lib/cards';
 import { CardPartner, toListedVariant, topPartners } from 'lib/cardCombos';
 import { SpoilerContext } from 'lib/card/spoilers';
-import { absoluteUrl } from 'lib/seo';
+import { absoluteUrl, formatCount } from 'lib/seo';
 import styles from './card.module.scss';
 
 const REVALIDATE_SECONDS = 60 * 60 * 24;
@@ -57,6 +58,7 @@ export interface CardPageProps {
 const CardPage: React.FC<CardPageProps> = (props) => {
   const { card, formatTerm, combosCount, combos, partners, sampleSize, templates } = props;
   const legalButBannedCombos = card.legalities.commander && formatTerm !== 'legal:commander';
+  const query = cardComboQuery(card, formatTerm);
   return (
     <SpoilerContext value={card.spoiler}>
       <SpellbookHead
@@ -122,7 +124,19 @@ const CardPage: React.FC<CardPageProps> = (props) => {
       </div>
       {combosCount > 0 && (
         <div className="container">
-          <CardComboExplorer card={card} formatTerm={formatTerm} combosCount={combosCount} initialCombos={combos} />
+          <ComboExplorer
+            key={card.id}
+            id="card-combos"
+            title={`Combos with ${card.name}`}
+            note={(count) =>
+              `${formatCount(count)} ${pluralize('combo', count)} ${formatTerm === commanderFormatTerm(true) ? 'legal' : 'not legal'} in Commander.`
+            }
+            noun="combo"
+            filter={{ q: query }}
+            searchParameters={{ q: query }}
+            count={combosCount}
+            initialCombos={combos}
+          />
         </div>
       )}
     </SpoilerContext>

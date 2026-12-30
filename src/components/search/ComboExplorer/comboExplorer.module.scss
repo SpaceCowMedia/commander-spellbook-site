@@ -1,5 +1,17 @@
 @reference "../../../styles/globals.css";
 
+.section {
+  @apply my-6 w-full;
+}
+
+.title {
+  @apply font-bold text-xl mb-2;
+}
+
+.note {
+  @apply text-sm opacity-70 mb-3;
+}
+
 .sorting {
   @apply flex flex-wrap items-center gap-2 mb-4;
 }

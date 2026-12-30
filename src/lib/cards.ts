@@ -39,12 +39,8 @@ export function cardComboQuery(card: SearchableCard, formatTerm: string, ...term
   return [cardSearchTerm(card), formatTerm, ...terms].join(' ');
 }
 
-export function searchPath(query: string, parameters: Record<string, string> = {}): string {
-  return `/search/?${new URLSearchParams({ q: query, ...parameters })}`;
-}
-
-export function variantSearchPath(query: string, parameters: Record<string, string> = {}): string {
-  return searchPath(query, { ...parameters, groupByCombo: 'false' });
+export function searchPath(query: string): string {
+  return `/search/?${new URLSearchParams({ q: query })}`;
 }
 
 export function submitComboPath(cardName: string): string {

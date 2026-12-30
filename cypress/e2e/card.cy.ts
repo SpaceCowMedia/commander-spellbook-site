@@ -6,6 +6,7 @@ describe('Card Page', () => {
   it('shows the card and its combos', () => {
     cy.get('h1').should('contain', 'Basalt Monolith');
     cy.get('#card-combos').should('contain', '2 combos');
+    cy.contains('#card-combos a', 'View all 2').should('have.attr', 'href').and('include', 'groupByCombo=false');
     cy.get('#card-partners a[href="/card/2/"]').should('contain', 'Mesmeric Orb');
     cy.get('#card-partners a[href="/card/2/"] img').should('be.visible');
     cy.get('#card-partners a[href="/card/3/"]').should('contain', 'Forsaken Monument');

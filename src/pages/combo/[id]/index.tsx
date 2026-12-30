@@ -8,7 +8,8 @@ import styles from './combo.module.scss';
 import ComboSidebarLinks from 'components/combo/ComboSidebarLinks/ComboSidebarLinks';
 import { withApiErrorPage } from 'lib/http/apiErrorPage';
 import SpellbookHead from 'components/layout/SpellbookHead/SpellbookHead';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+import pluralize from 'pluralize';
 import PrerequisiteList from 'components/combo/PrerequisiteList/PrerequisiteList';
 import ComboWidget from 'components/combo/ComboWidget/ComboWidget';
 import { getPrerequisiteList } from 'lib/combo/prerequisitesProcessor';
@@ -28,12 +29,10 @@ import { findExplainedVariant } from 'lib/combo/explainedVariant';
 import { deckOf } from 'lib/findMyCombos/countDeckCards';
 import { apiConfiguration } from 'services/api.service';
 import BulkApiService from 'services/bulk-api.service';
-import Loader from 'components/ui/Loader/Loader';
-import ComboResults from 'components/search/ComboResults/ComboResults';
-import Link from 'next/link';
-import { DEFAULT_ORDERING } from 'lib/constants';
+import ComboExplorer from 'components/search/ComboExplorer/ComboExplorer';
 import { getNameWithUsedFace } from 'lib/card/faces';
 import { SpoilerContext } from 'lib/card/spoilers';
+import { formatCount } from 'lib/seo';
 import useFoolsDay, { bonusResult, explanationStep } from 'lib/foolsDay';
 import ComboMeta from 'components/combo/ComboMeta/ComboMeta';
 import LegalityTable from 'components/layout/LegalityTable/LegalityTable';
@@ -53,40 +52,8 @@ interface Props {
   alternatives?: Variant[];
 }
 
-const MAX_VARIANTS_COUNT = 50;
-
 const Combo: React.FC<Props> = ({ combo, explained, alternatives }) => {
-  const [variants, setVariants] = useState<Variant[]>();
-  const [variantCount, setVariantCount] = useState((combo?.variantCount ?? 1) - 1);
-  const configuration = apiConfiguration();
-  const variantsApi = new VariantsApi(configuration);
   const foolsDay = useFoolsDay();
-
-  const loadVariants = async (combo: Variant) => {
-    setVariants(undefined);
-    try {
-      const variants = await variantsApi.variantsList({
-        groupByCombo: false,
-        variant: combo.id,
-        limit: MAX_VARIANTS_COUNT,
-        ordering: DEFAULT_ORDERING,
-        q: `-sid:"${combo.id}"`,
-        count: true,
-      });
-      setVariantCount(variants.count || variantCount);
-      setVariants(variants.results);
-    } catch (err) {
-      console.error('Error fetching variants', err);
-    }
-  };
-
-  useEffect(() => {
-    setVariants(undefined);
-    setVariantCount((combo?.variantCount ?? 1) - 1);
-    if (combo && combo.variantCount > 1) {
-      loadVariants(combo);
-    }
-  }, [combo]);
 
   if (combo) {
     const cardNamesWithQuantities: ComboListItem[] = combo.uses.map((card) => ({
@@ -109,6 +76,7 @@ const Combo: React.FC<Props> = ({ combo, explained, alternatives }) => {
 
     const description = comboDescription(combo, results, stepCount);
     const isExample = combo.status === VariantStatusEnum.E;
+    const otherVariantCount = combo.variantCount - 1;
 
     return (
       <SpoilerContext value={combo.spoiler}>
@@ -233,43 +201,25 @@ const Combo: React.FC<Props> = ({ combo, explained, alternatives }) => {
             <LegalityTable legalities={combo.legalities} />
           </aside>
         </div>
-        <div className="container flex-row">
-          <div className="w-full">
-            {variantCount > 0 && (
-              <>
-                <ComboList
-                  title="Variants of this combo"
-                  id="combo-variants"
-                  iterations={
-                    variants === undefined
-                      ? []
-                      : [
-                          `Below you find ${variants.length == variantCount ? `all ${variants.length}` : `${variants.length} out of ${variantCount} total`} variants of this combo, with the alternative cards highlighted.`,
-                        ]
-                  }
-                />
-                {variants === undefined && <Loader />}
-                {variants && variants.length == 0 && <p>No other variants found</p>}
-              </>
-            )}
-          </div>
-          {variants && variants.length > 0 && (
-            <ComboResults
-              results={variants}
-              sort="popularity"
-              hideVariants={true}
-              decklistMessage=""
+        {otherVariantCount > 0 && (
+          <div className="container">
+            <ComboExplorer
+              key={combo.id}
+              id="combo-variants"
+              title="Variants of this combo"
+              note={(count) =>
+                `${formatCount(count)} other ${pluralize('variant', count)}, with the alternative cards highlighted.`
+              }
+              noun="variant"
+              filter={{ q: `-sid:"${combo.id}"`, variant: combo.id }}
+              searchParameters={{ variant: combo.id }}
+              searchCount={combo.variantCount}
+              count={otherVariantCount}
               deck={deckOf(combo)}
+              decklistMessage=""
             />
-          )}
-          {variants && variants.length > 0 && (
-            <div className="flex justify-center">
-              <Link href={`/search?variant=${combo.id}&groupByCombo=false`} className="button">
-                Show all {combo.variantCount} variants
-              </Link>
-            </div>
-          )}
-        </div>
+          </div>
+        )}
       </SpoilerContext>
     );
   } else if (alternatives) {
