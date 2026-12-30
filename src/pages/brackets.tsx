@@ -257,12 +257,12 @@ const RULE_GROUPS: RuleGroup[] = [
         judgementCall: [1, 2, 3],
         explanation: (
           <>
-            This combo requires three cards, but one of them might be your commander. If none of the cards are your
-            commander, ignore this tag. If it is your commander, consider discussing the combo with your playgroup
-            before playing it in brackets 1, 2, and 3. A Commander Format Panel member (in a livestream) has said a
-            commander always counts as a third card, but this is not a consensus opinion in all Commander communities.
-            Since you always have access to your commander, this combo may happen just as often as a true two-card
-            combo, especially if your commander is cheap or difficult to remove.
+            This combo requires three cards, but one of them might be your commander or companion. If none of the cards
+            are your commander or companion, ignore this tag. If one of them is, consider discussing the combo with your
+            playgroup before playing it in brackets 1, 2, and 3. A Commander Format Panel member (in a livestream) has
+            said a commander always counts as a third card, but this is not a consensus opinion in all Commander
+            communities. Since you always have access to your commander or companion, this combo may happen just as
+            often as a true two-card combo, especially if that card is cheap or difficult to remove.
           </>
         ),
       },
