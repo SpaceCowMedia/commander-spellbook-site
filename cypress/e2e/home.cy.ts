@@ -3,7 +3,6 @@ const buttons = [
   ['Syntax', '/syntax-guide/'],
   ['Random', '/combo/'],
   ['Find My Combos', '/find-my-combos/'],
-  ['Brackets', '/brackets/'],
 ];
 
 const SUGGESTIONS_SHOWN_KEY = 'commander-spellbook-suggestions-shown';
