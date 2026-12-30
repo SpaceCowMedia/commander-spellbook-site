@@ -3,6 +3,9 @@ import styles from './copyLinkButton.module.scss';
 import { Tooltip } from 'react-tooltip';
 import { event } from 'lib/googleAnalytics';
 
+// Matches the duration of the toast's animation.
+const NOTIFICATION_MS = 3000;
+
 interface Props {
   link: string;
   children: React.ReactNode;
@@ -40,7 +43,7 @@ const CopyLinkButton: React.FC<Props> = ({ link, children, className, subject, a
 
     setTimeout(() => {
       setShowCopyNotification(false);
-    }, 2000);
+    }, NOTIFICATION_MS);
 
     window.requestAnimationFrame(() => {
       buttonRef.current?.blur();
@@ -62,16 +65,15 @@ const CopyLinkButton: React.FC<Props> = ({ link, children, className, subject, a
         {children}
         <input ref={inputRef} aria-hidden type="hidden" className={styles.hiddenLinkInput} value={link} />
         {showCopyNotification && (
-          <div role="alert" className="sr-only">
-            {subject} link copied to your clipboard
-          </div>
+          <>
+            <div role="alert" className="sr-only">
+              {subject} link copied to your clipboard
+            </div>
+            <div aria-hidden className={`${styles.copyNotification} gradient w-full md:w-1/2`}>
+              <div className="bg-dark p-4">{subject} link copied to your clipboard!</div>
+            </div>
+          </>
         )}
-        <div
-          aria-hidden
-          className={`${styles.copyNotification} gradient w-full md:w-1/2 ${showCopyNotification && styles.show}`}
-        >
-          <div className="bg-dark p-4">{subject} link copied to your clipboard!</div>
-        </div>
       </button>
       <Tooltip id={`copy-${subjectId}-tooltip`} />
     </>

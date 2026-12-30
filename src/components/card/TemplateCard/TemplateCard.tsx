@@ -80,7 +80,7 @@ const TemplateCard: React.FC<Props> = ({ template, edible }) => {
                   morph={{ name: morphName, cardId: wheelCardId }}
                 />
               </div>
-              <img className="opacity-10" src={plainCardBack} alt="MTG Card Back" />
+              <img className="opacity-10" src={plainCardBack} width={350} height={488} alt="MTG Card Back" />
             </div>
           </div>
         }

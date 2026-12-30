@@ -104,6 +104,8 @@ const CardImage: React.FC<Props> = ({ card, usedFace, className, edible, linkToE
             className={`rounded-xl ${frontClassName}`}
             ref={frontImageRef}
             src={card.imageUriFrontNormal ?? plainCardBack}
+            width={488}
+            height={680}
             alt={`the front side of ${card.name}`}
             onLoad={() => setFrontLoaded(true)}
             onError={() => setFrontLoaded(false)}

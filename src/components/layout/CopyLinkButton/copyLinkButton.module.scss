@@ -6,13 +6,21 @@
   @apply fixed;
 }
 
+/* On the page only while it shows: parked below the window, page transitions could draw it. */
 .copyNotification {
-  /* Tailwind 2 class: -bottom-20 */
-  bottom: -5rem;
-  @apply transition-all duration-1000 fixed left-0 right-0 m-auto p-1 text-white z-50;
+  bottom: 1rem;
+  animation: copy-notification 3s cubic-bezier(0.4, 0, 0.2, 1) both;
+  @apply fixed left-0 right-0 m-auto p-1 text-white z-50;
 }
 
-.copyNotification.show {
-  /* Tailwind 2 class: bottom-4 */
-  bottom: 1rem;
+@keyframes copy-notification {
+  0%,
+  100% {
+    bottom: -5rem;
+  }
+
+  33%,
+  67% {
+    bottom: 1rem;
+  }
 }

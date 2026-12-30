@@ -46,7 +46,7 @@
     0.726 96%,
     1
   );
-  --search-dock-duration: 400ms;
+  --logo-dock-duration: 400ms;
   --dock-easing: cubic-bezier(0.3, 0.7, 0.2, 1);
   --slide-duration: 200ms;
   --tab-slide-duration: 350ms;
@@ -147,15 +147,9 @@
   animation: var(--crossfade-duration) ease-in-out both vt-fade-in;
 }
 
-::view-transition-group(.searchDock) {
-  z-index: 101;
-  animation-duration: var(--search-dock-duration);
-  animation-timing-function: var(--dock-easing);
-}
-
 ::view-transition-group(.logoDock) {
   z-index: 102;
-  animation-duration: var(--search-dock-duration);
+  animation-duration: var(--logo-dock-duration);
   animation-timing-function: var(--dock-easing);
 }
 
@@ -300,17 +294,6 @@
   100% {
     opacity: 0;
   }
-}
-
-::view-transition-image-pair(.searchDock) {
-  overflow: clip;
-  animation-name: dock-blur;
-}
-
-::view-transition-old(.searchDock),
-::view-transition-new(.searchDock) {
-  block-size: 100%;
-  object-fit: none;
 }
 
 ::view-transition-old(.slideToLeft) {
@@ -528,7 +511,8 @@
   animation-delay: var(--page-settle-duration);
 }
 
-/* Firefox keeps a new snapshot at the size it was captured, so a page growing as it turns would be squeezed into it. */
+/* Firefox keeps a new snapshot at the size it was captured, so a page that grows meanwhile would be squeezed into it. */
+::view-transition-new(.pageEnter),
 :root:active-view-transition-type(page-turn-forward, page-turn-back)::view-transition-new(.pageTurnEnter),
 ::view-transition-new(page-turn-sheet) {
   block-size: 100%;
@@ -587,12 +571,6 @@
 @keyframes vt-rise {
   from {
     translate: 0 12px;
-  }
-}
-
-@keyframes dock-blur {
-  50% {
-    filter: blur(2px);
   }
 }
 
@@ -671,8 +649,6 @@
     animation: 150ms ease-in both vt-fade-out;
   }
 
-  ::view-transition-group(.searchDock),
-  ::view-transition-image-pair(.searchDock),
   ::view-transition-group(.logoDock),
   ::view-transition-group(.tabUnderline),
   ::view-transition-group(.templateMorph),

@@ -8,9 +8,7 @@ import { VariantsApi } from '@space-cow-media/spellbook-client';
 import ThemeSelector from 'components/ui/ThemeSelector/ThemeSelector';
 import SearchInput from 'components/search/SearchInput/SearchInput';
 import CookieService from 'services/cookie.service';
-import { LOGO_DOCK, NO_ANIMATION, SITE_LOGO } from 'lib/viewTransitions';
-
-const SEARCH_DOCK = { [NO_ANIMATION]: 'none', default: 'searchDock' };
+import { LOGO_DOCK, SITE_LOGO } from 'lib/viewTransitions';
 
 interface Props {
   onHomepage?: boolean;
@@ -113,97 +111,95 @@ const SearchBar: React.FC<Props> = ({ onHomepage, className }) => {
   }, []);
 
   return (
-    <ViewTransition name="site-search" share={SEARCH_DOCK} default="none">
-      <div className={`${styles.outerContainer} ${className}`}>
-        <form onSubmit={handleSubmit} className={styles.mainSearchInputContainer}>
-          {!onHomepage && (
-            <Link href="/" className="block mr-2 shrink py-1">
-              <div className="mr-1">
-                <ViewTransition name={SITE_LOGO} share={LOGO_DOCK} default="none">
-                  <img src="/images/gear.svg" alt="Go to home page" className="w-8 inline-block" />
-                </ViewTransition>
-              </div>
-            </Link>
-          )}
-
-          <SearchInput
-            id="search-bar-input"
-            label="Combo Search"
-            value={inputValue}
-            ref={inputRef}
-            onChange={setInputValue}
-            placeholder={`Search ${variantCount === initialCount ? '+' : ''}${variantCount} EDH combos`}
-            inputClassName={`${styles.mainSearchInput} ${onHomepage ? `${styles.homepageInput} text-2xl text-center` : `${styles.navInput} pl-8 -ml-6`}`}
-            showSubmitButton={!onHomepage}
-            submitButtonClassName={styles.navSearchIcon}
-          />
-
-          {!onHomepage && (
-            <div className="flex flex-row-reverse md:flex-row items-center desktopMenu">
-              <button
-                id="search-bar-menu-button"
-                type="button"
-                className={styles.mobileMenuButton}
-                aria-expanded={mobileMenuIsOpen}
-                aria-controls="search-bar-mobile-menu"
-                onClick={() => setMobileMenuIsOpen(!mobileMenuIsOpen)}
-              >
-                <div className={`${styles.menuIcon} ${styles.linkIcon}`} aria-hidden="true" />
-                <div className="sr-only">Menu</div>
-              </button>
-
-              <span className={`text-white mr-2`}>
-                <ThemeSelector />
-              </span>
-              <Link href="/advanced-search/" className={`hidden md:flex ${styles.menuLink}`}>
-                <div className={`${styles.advancedSearchIcon} ${styles.linkIcon}`} aria-hidden="true" />
-                Advanced
-              </Link>
-              <Link href="/syntax-guide/" className={`hidden md:flex ${styles.menuLink}`}>
-                <div className={`${styles.syntaxGuideIcon} ${styles.linkIcon}`} aria-hidden="true" />
-                Syntax
-              </Link>
-              <Link href="/random" className={`hidden md:flex ${styles.menuLink}`}>
-                <div className={`${styles.randomIcon} ${styles.linkIcon}`} aria-hidden="true" />
-                Random
-              </Link>
-              <div className={styles.buttonContainer}>
-                <UserDropdown />
-              </div>
+    <div className={`${styles.outerContainer} ${className}`}>
+      <form onSubmit={handleSubmit} className={styles.mainSearchInputContainer}>
+        {!onHomepage && (
+          <Link href="/" className="block mr-2 shrink py-1">
+            <div className="mr-1">
+              <ViewTransition name={SITE_LOGO} share={LOGO_DOCK} default="none">
+                <img src="/images/gear.svg" alt="Go to home page" className="w-8 inline-block" />
+              </ViewTransition>
             </div>
-          )}
-        </form>
+          </Link>
+        )}
+
+        <SearchInput
+          id="search-bar-input"
+          label="Combo Search"
+          value={inputValue}
+          ref={inputRef}
+          onChange={setInputValue}
+          placeholder={`Search ${variantCount === initialCount ? '+' : ''}${variantCount} EDH combos`}
+          inputClassName={`${styles.mainSearchInput} ${onHomepage ? `${styles.homepageInput} text-2xl text-center` : `${styles.navInput} pl-8 -ml-6`}`}
+          showSubmitButton={!onHomepage}
+          submitButtonClassName={styles.navSearchIcon}
+        />
 
         {!onHomepage && (
-          // Stays mounted, so that it folds away as it unfolds.
-          <div
-            id="search-bar-mobile-menu"
-            inert={!mobileMenuIsOpen}
-            className={`${styles.mobileMenu} ${mobileMenuIsOpen ? styles.open : ''}`}
-          >
-            <div className="min-h-0 overflow-hidden">
-              <div
-                className="flex flex-wrap flex-row text-center mt-2 py-4 border-t border-light text-light"
-                onClick={() => setMobileMenuIsOpen(!mobileMenuIsOpen)}
-              >
-                <Link href="/advanced-search/" className={styles.mobileMenuButton}>
-                  <div className={`${styles.advancedSearchIcon} ${styles.linkIcon}`} aria-hidden="true" />
-                  Advanced
-                </Link>
-                <Link href="/syntax-guide/" className={styles.mobileMenuButton}>
-                  <div className={`${styles.syntaxGuideIcon} ${styles.linkIcon}`} aria-hidden="true" />
-                  Syntax
-                </Link>
-                <Link href="/random" className={styles.mobileMenuButton}>
-                  <div className={`${styles.randomIcon} ${styles.linkIcon}`} aria-hidden="true" />
-                  Random
-                </Link>
-              </div>
+          <div className="flex flex-row-reverse md:flex-row items-center desktopMenu">
+            <button
+              id="search-bar-menu-button"
+              type="button"
+              className={styles.mobileMenuButton}
+              aria-expanded={mobileMenuIsOpen}
+              aria-controls="search-bar-mobile-menu"
+              onClick={() => setMobileMenuIsOpen(!mobileMenuIsOpen)}
+            >
+              <div className={`${styles.menuIcon} ${styles.linkIcon}`} aria-hidden="true" />
+              <div className="sr-only">Menu</div>
+            </button>
+
+            <span className={`text-white mr-2`}>
+              <ThemeSelector />
+            </span>
+            <Link href="/advanced-search/" className={`hidden md:flex ${styles.menuLink}`}>
+              <div className={`${styles.advancedSearchIcon} ${styles.linkIcon}`} aria-hidden="true" />
+              Advanced
+            </Link>
+            <Link href="/syntax-guide/" className={`hidden md:flex ${styles.menuLink}`}>
+              <div className={`${styles.syntaxGuideIcon} ${styles.linkIcon}`} aria-hidden="true" />
+              Syntax
+            </Link>
+            <Link href="/random" className={`hidden md:flex ${styles.menuLink}`}>
+              <div className={`${styles.randomIcon} ${styles.linkIcon}`} aria-hidden="true" />
+              Random
+            </Link>
+            <div className={styles.buttonContainer}>
+              <UserDropdown />
             </div>
           </div>
         )}
-      </div>
-    </ViewTransition>
+      </form>
+
+      {!onHomepage && (
+        // Stays mounted, so that it folds away as it unfolds.
+        <div
+          id="search-bar-mobile-menu"
+          inert={!mobileMenuIsOpen}
+          className={`${styles.mobileMenu} ${mobileMenuIsOpen ? styles.open : ''}`}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div
+              className="flex flex-wrap flex-row text-center mt-2 py-4 border-t border-light text-light"
+              onClick={() => setMobileMenuIsOpen(!mobileMenuIsOpen)}
+            >
+              <Link href="/advanced-search/" className={styles.mobileMenuButton}>
+                <div className={`${styles.advancedSearchIcon} ${styles.linkIcon}`} aria-hidden="true" />
+                Advanced
+              </Link>
+              <Link href="/syntax-guide/" className={styles.mobileMenuButton}>
+                <div className={`${styles.syntaxGuideIcon} ${styles.linkIcon}`} aria-hidden="true" />
+                Syntax
+              </Link>
+              <Link href="/random" className={styles.mobileMenuButton}>
+                <div className={`${styles.randomIcon} ${styles.linkIcon}`} aria-hidden="true" />
+                Random
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 };
 

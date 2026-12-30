@@ -30,7 +30,7 @@ export const MODAL_SWITCH = { [MODAL_REGROUP]: 'modalSwitch', default: 'none' };
 
 export const variantTransitionName = (scope: string, variantId: string) => `${scope}-variant-${variantId}`;
 
-// The home page's logo shrinks into the header's gear as the search bar docks, and grows back out of it.
+// The home page's logo shrinks into the header's gear as the header fades in, and grows back out of it.
 export const SITE_LOGO = 'site-logo';
 export const LOGO_DOCK = { [NO_ANIMATION]: 'none', default: 'logoDock' };
 
