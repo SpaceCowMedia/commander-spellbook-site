@@ -21,7 +21,10 @@ function renderPanel() {
 }
 
 const bar = (bracket: number) => screen.getByRole('button', { name: new RegExp(`^Bracket ${bracket},`) });
-const details = () => document.getElementById('combo-bracket-scale-details');
+const details = () => {
+  const described = document.querySelector('#combo-bracket-scale [aria-describedby]');
+  return described && document.getElementById(described.getAttribute('aria-describedby')!);
+};
 const shownVerdicts = () =>
   [...document.querySelectorAll<HTMLElement>('#combo-bracket-reasons > li')].map((item) => [
     item.dataset.rule,
@@ -57,7 +60,7 @@ test('previews a bracket on hover with the reasons that decide it', async () => 
     'Lock',
     'Contextual two-card combo',
   ]);
-  expect(bar(3)).toHaveAttribute('aria-describedby', 'combo-bracket-scale-details');
+  expect(bar(3)).toHaveAttribute('aria-describedby', 'combo-bracket-scale-details-3');
   expect(shownVerdicts()).toEqual([
     [RuleEnum.GameChangers, VerdictEnum.Allowed],
     [RuleEnum.Lock, VerdictEnum.JudgementCall],

@@ -2,6 +2,7 @@ import React, { CSSProperties } from 'react';
 import { BracketVerdict, VerdictEnum } from '@space-cow-media/spellbook-client';
 import { COMMANDER_BRACKETS } from 'lib/bracket/brackets';
 import classNames from 'lib/react/classNames';
+import useSeen from 'lib/react/useSeen';
 import styles from './bracketScale.module.scss';
 
 interface Props {
@@ -12,7 +13,7 @@ interface Props {
   pinned?: number;
   onPreview?: (bracket?: number) => void;
   onPin?: (bracket?: number) => void;
-  details?: React.ReactNode;
+  details?: (bracket: number) => React.ReactNode;
 }
 
 const VERDICTS = {
@@ -24,22 +25,21 @@ const VERDICTS = {
 const BracketScale: React.FC<Props> = ({ verdicts, id, className, shown, pinned, onPreview, onPin, details }) => {
   const first = COMMANDER_BRACKETS[0];
   const last = COMMANDER_BRACKETS[COMMANDER_BRACKETS.length - 1];
-  const detailsId = `${id}-details`;
-  const showsDetails = shown !== undefined && details !== undefined;
+  const detailsId = (bracket: number) => `${id}-details-${bracket}`;
+  const [barsRef, seen] = useSeen<HTMLDivElement>();
   return (
     <div
       id={id}
       role="group"
       aria-label="Commander brackets"
       className={classNames(styles.scale, shown !== undefined && styles.showing, className)}
-      style={shown !== undefined ? ({ '--shown': shown - 1 } as CSSProperties) : undefined}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && pinned !== undefined) {
           onPin?.(undefined);
         }
       }}
     >
-      <div className={styles.bars}>
+      <div ref={barsRef} className={classNames(styles.bars, !seen && styles.unseen)}>
         {COMMANDER_BRACKETS.map(({ bracket, name }, index) => {
           const verdict = verdicts?.find((bracketVerdict) => bracketVerdict.bracket === bracket)?.verdict;
           const known = verdict && VERDICTS[verdict];
@@ -51,7 +51,7 @@ const BracketScale: React.FC<Props> = ({ verdicts, id, className, shown, pinned,
               style={{ '--step': index } as CSSProperties}
               aria-label={`Bracket ${bracket}, ${name}${known ? `: ${known.label}` : ''}`}
               aria-pressed={pinned === bracket}
-              aria-describedby={bracket === shown && showsDetails ? detailsId : undefined}
+              aria-describedby={bracket === shown && details ? detailsId(bracket) : undefined}
               disabled={!verdicts}
               data-bracket={bracket}
               data-verdict={verdict}
@@ -75,14 +75,19 @@ const BracketScale: React.FC<Props> = ({ verdicts, id, className, shown, pinned,
           {last.bracket} · {last.name}
         </span>
       </div>
-      {showsDetails && (
-        <>
-          <span className={styles.caret} aria-hidden="true" />
-          <div id={detailsId} className={styles.details}>
-            {details}
+      {details &&
+        COMMANDER_BRACKETS.map(({ bracket }, index) => (
+          <div
+            key={bracket}
+            className={classNames(styles.popover, bracket === shown && styles.open)}
+            style={{ '--step': index } as CSSProperties}
+          >
+            <div id={detailsId(bracket)} className={styles.details}>
+              {details(bracket)}
+            </div>
+            <span className={styles.caret} aria-hidden="true" />
           </div>
-        </>
-      )}
+        ))}
     </div>
   );
 };

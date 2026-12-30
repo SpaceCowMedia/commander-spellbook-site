@@ -69,15 +69,41 @@
 .factor {
   @apply flex items-start gap-3 text-sm;
 
-  transition: opacity 150ms ease-out;
+  transition: opacity 400ms ease-out;
 }
 
 .unaffected {
   @apply opacity-45;
 }
 
+.reasonVerdicts {
+  @apply grid;
+
+  grid-template-rows: 0fr;
+  transition: 400ms ease-in-out;
+  transition-property: grid-template-rows, margin-top;
+
+  > div {
+    @apply grid min-h-0 overflow-hidden;
+  }
+}
+
+.open {
+  @apply mt-1;
+
+  grid-template-rows: 1fr;
+}
+
+/* all in one cell, so one fades into the next */
 .reasonVerdict {
-  @apply mt-1 text-xs font-bold text-gray-500 dark:text-gray-400;
+  @apply invisible col-start-1 row-start-1 text-xs font-bold text-gray-500 opacity-0 dark:text-gray-400;
+
+  transition: 400ms ease-in-out;
+  transition-property: opacity, visibility;
+}
+
+.shown {
+  @apply visible opacity-100;
 }
 
 .notAllowed {
@@ -171,7 +197,9 @@
 @media (prefers-reduced-motion: reduce) {
   .pending > *,
   .placeholders,
-  .factor {
+  .factor,
+  .reasonVerdicts,
+  .reasonVerdict {
     transition: none;
   }
 }

@@ -11,6 +11,7 @@ import { ruleIcon } from 'components/bracket/ruleIcons';
 import {
   BRACKET_ARTICLE_URL,
   BRACKET_RULES,
+  COMMANDER_BRACKETS,
   bracketDetails,
   bracketGuidePath,
   bracketHeadline,
@@ -221,9 +222,14 @@ const BracketInfo: React.FC<Props> = ({
           onPin={setPinned}
           details={
             verdicts &&
-            shown !== undefined && (
-              <BracketDetails bracket={shown} verdicts={verdicts} reasons={reasons ?? []} pinned={shown === pinned} />
-            )
+            ((bracket) => (
+              <BracketDetails
+                bracket={bracket}
+                verdicts={verdicts}
+                reasons={reasons ?? []}
+                pinned={bracket === pinned}
+              />
+            ))
           }
         />
         {verdicts && <p className="sr-only">{summarizeVerdicts(verdicts)}</p>}
@@ -268,11 +274,22 @@ const BracketInfo: React.FC<Props> = ({
                       </div>
                       {rule && <div>{rule.description}</div>}
                       <div className={styles.reasonBrackets}>{reasonBracketsText(reason)}</div>
-                      {shown !== undefined && verdictForShown && (
-                        <div className={classNames(styles.reasonVerdict, VERDICT_CLASSES[verdictForShown])}>
-                          {reasonVerdictText(reason, shown)}
+                      <div className={classNames(styles.reasonVerdicts, shown !== undefined && styles.open)}>
+                        <div>
+                          {COMMANDER_BRACKETS.map(({ bracket }) => (
+                            <div
+                              key={bracket}
+                              className={classNames(
+                                styles.reasonVerdict,
+                                VERDICT_CLASSES[reasonVerdict(reason, bracket)],
+                                bracket === shown && styles.shown,
+                              )}
+                            >
+                              {reasonVerdictText(reason, bracket)}
+                            </div>
+                          ))}
                         </div>
-                      )}
+                      </div>
                       {reason.cards.length > 0 && <CardChips names={reason.cards} cards={cards} />}
                       {reasonSource?.(reason)}
                     </div>

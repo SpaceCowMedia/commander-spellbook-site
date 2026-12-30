@@ -194,18 +194,23 @@ describe('Combo Bracket', () => {
     cy.visit('/combo/1-2/');
 
     cy.get('#combo-bracket-scale [data-bracket="2"]').trigger('pointerover', { pointerType: 'mouse' });
-    cy.get('#combo-bracket-scale-details')
-      .should('contain', '2 · Battlecruiser')
+    cy.get('#combo-bracket-scale-details-2')
+      .should('be.visible')
+      .and('contain', '2 · Battlecruiser')
       .and('contain', 'A judgement call, because of')
       .and('contain', 'Contextual two-card combo');
-    cy.get('#combo-bracket-reasons > li').should('contain', 'A judgement call in bracket 2');
+    cy.contains('#combo-bracket-reasons div', /^A judgement call in bracket 2$/).should('be.visible');
     cy.get('#combo-bracket-scale [data-bracket="2"]').trigger('pointerout', { pointerType: 'mouse' });
-    cy.get('#combo-bracket-scale-details').should('not.exist');
+    cy.get('#combo-bracket-scale-details-2').should('not.be.visible');
+    cy.contains('#combo-bracket-reasons div', /^A judgement call in bracket 2$/).should('not.be.visible');
 
     cy.get('#combo-bracket-scale [data-bracket="5"]').click();
     cy.get('#combo-bracket-scale [data-bracket="5"]').should('have.attr', 'aria-pressed', 'true').blur();
-    cy.get('#combo-bracket-scale-details').should('contain', '5 · Unlimited').and('contain', 'Pinned');
-    cy.get('#combo-bracket-reasons > li').should('contain', 'No effect on bracket 5');
+    cy.get('#combo-bracket-scale-details-5')
+      .should('be.visible')
+      .and('contain', '5 · Unlimited')
+      .and('contain', 'Pinned');
+    cy.contains('#combo-bracket-reasons div', /^No effect on bracket 5$/).should('be.visible');
   });
 });
 
