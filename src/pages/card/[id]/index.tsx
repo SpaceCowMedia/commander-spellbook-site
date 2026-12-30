@@ -207,7 +207,7 @@ export const getStaticProps: GetStaticProps<CardPageProps, { id: string }> = asy
 
   return {
     props: {
-      card,
+      card: JSON.parse(JSON.stringify(card)),
       formatTerm: combos.formatTerm,
       combosCount: combos.combosCount,
       combos: combos.sample.slice(0, LISTED_COMBOS).map(toListedVariant),
