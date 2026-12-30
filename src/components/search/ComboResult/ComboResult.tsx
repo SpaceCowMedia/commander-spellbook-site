@@ -77,6 +77,11 @@ const ComboResult: React.FC<Props> = ({
         const colors = combo.identity === ColorEnum.C ? 0 : combo.identity.length;
         return colors ? `${colors} ${pluralize('color', colors)}` : 'Colorless';
       }
+      case 'bracket':
+        if (combo.bracket === undefined) {
+          break;
+        }
+        return combo.bracket === null ? 'No bracket' : `From bracket ${combo.bracket}`;
       case 'variant_count':
         return `${combo.variantCount} ${pluralize('variant', combo.variantCount)}`;
       case 'card_count': {
@@ -165,11 +170,7 @@ const ComboResult: React.FC<Props> = ({
                   );
                 })}
                 {combo.requires.map((template) => (
-                  <TemplateTooltip
-                    template={template}
-                    key={template.template.id}
-                    caption="Open the combo to see all possible replacements"
-                  >
+                  <TemplateTooltip template={template} key={template.template.id} action="Open the combo">
                     <div className={`${styles.prerequisites} ${styles.cardName} pl-3 pr-3`}>
                       <span>
                         + {template.quantity > 1 ? `${template.quantity}x ` : ''}

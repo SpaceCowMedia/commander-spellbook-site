@@ -1,7 +1,7 @@
 import React, { CSSProperties, useState } from 'react';
 import Link from 'next/link';
 import pluralize from 'pluralize';
-import { SaltVote, Variant, VariantStatusEnum } from '@space-cow-media/spellbook-client';
+import { SaltVote, VariantDetail, VariantStatusEnum } from '@space-cow-media/spellbook-client';
 import Icon, { SpellbookIcon } from 'components/ui/Icon/Icon';
 import ExternalLink from 'components/layout/ExternalLink/ExternalLink';
 import SaltMeter from 'components/salt/SaltMeter/SaltMeter';
@@ -13,7 +13,7 @@ import classNames from 'lib/react/classNames';
 import styles from './comboMeta.module.scss';
 
 interface Props {
-  combo: Variant;
+  combo: VariantDetail;
 }
 
 interface Badge {
@@ -46,7 +46,7 @@ const STATUS_BADGES: Partial<Record<VariantStatusEnum, Badge>> = {
   },
 };
 
-function getBadges(combo: Variant): Badge[] {
+function getBadges(combo: VariantDetail): Badge[] {
   const badges: Badge[] = [];
   if (combo.produces.some((feature) => feature.feature.name.toLowerCase() === 'lock')) {
     badges.push({
@@ -111,7 +111,7 @@ const ComboMeta: React.FC<Props> = ({ combo }) => {
         </ul>
       )}
 
-      {!!combo.bracketTag && <ComboBracket combo={combo} />}
+      {combo.bracket !== undefined && <ComboBracket combo={combo} />}
 
       <div className={styles.tiles}>
         <Tile

@@ -1,5 +1,6 @@
 import styles from './templateTooltip.module.scss';
 import React, { useEffect, useRef, useState } from 'react';
+import pluralize from 'pluralize';
 import cardBack from 'assets/images/card-back.png';
 import Loader from 'components/ui/Loader/Loader';
 import HoverPreview from 'components/layout/HoverPreview/HoverPreview';
@@ -11,12 +12,13 @@ import { TemplateInVariant } from '@space-cow-media/spellbook-client';
 import { ReplacementCard } from 'lib/card/replacements';
 import { cachedTemplateReplacements } from 'lib/card/templateReplacementsCache';
 import { useSpoilerFogged } from 'lib/card/spoilers';
+import { formatCount } from 'lib/seo';
 
 const ROTATION_MS = 2000;
 
 interface Props {
   template: TemplateInVariant;
-  caption?: string;
+  action?: string;
   children?: React.ReactNode;
 }
 
@@ -24,7 +26,7 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 }
 
-const TemplateTooltip: React.FC<Props> = ({ template, caption, children }) => {
+const TemplateTooltip: React.FC<Props> = ({ template, action = 'Click', children }) => {
   const requestedRef = useRef(false);
   /* Which replacements the browser already holds, so the rotation only ever moves onto a card that
      is ready to be drawn: a slow image delays its turn instead of flashing an empty frame. */
@@ -82,8 +84,7 @@ const TemplateTooltip: React.FC<Props> = ({ template, caption, children }) => {
     ? [...new Set([(index - 1 + replacements.length) % replacements.length, index, (index + 1) % replacements.length])]
     : [];
   const noReplacements = failed || (count !== undefined && replacements.length === 0);
-  const captionText =
-    caption ?? (count ? `Click to see all ${count} possible replacements` : 'Click to see all possible replacements');
+  const captionText = `${action} to see ${count ? formatCount(count) : 'all'} possible ${pluralize('replacement', count || undefined)}`;
 
   return (
     <HoverPreview

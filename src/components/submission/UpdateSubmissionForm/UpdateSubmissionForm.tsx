@@ -314,6 +314,15 @@ const UpdateSubmissionForm: React.FC<Props> = ({ submission, comboId }) => {
           <option value={KindEnum.Bc}>Bracket Classification</option>
           <option value={KindEnum.O}>Other</option>
         </select>
+        {kind === KindEnum.Bc && (
+          <p id="bracket-guide-hint" className="mt-2">
+            Before asking for another bracket, please read{' '}
+            <Link href="/brackets/" target="_blank">
+              how we classify brackets
+            </Link>
+            .
+          </p>
+        )}
       </section>
 
       <section className="submission-section">

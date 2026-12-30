@@ -67,6 +67,18 @@ import {
   faWindowRestore,
   faAddressBook,
   faDice,
+  faVolcano,
+  faLayerGroup,
+  faGaugeHigh,
+  faGem,
+  faHourglassEnd,
+  faArrowsSpin,
+  faUserSecret,
+  faHand,
+  faCrown,
+  faBook,
+  faChessRook,
+  faThumbtack,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import faSaltShaker from './saltShaker';
@@ -153,6 +165,18 @@ const SPELLBOOK_FA_ICONS = {
   windowRestore: faWindowRestore,
   addressBook: faAddressBook,
   dice: faDice,
+  volcano: faVolcano,
+  layerGroup: faLayerGroup,
+  gaugeHigh: faGaugeHigh,
+  gem: faGem,
+  hourglassEnd: faHourglassEnd,
+  arrowsSpin: faArrowsSpin,
+  userSecret: faUserSecret,
+  openHand: faHand,
+  crown: faCrown,
+  book: faBook,
+  chessRook: faChessRook,
+  thumbtack: faThumbtack,
 };
 
 /* a square narrowed into the portrait shape of a Magic card */

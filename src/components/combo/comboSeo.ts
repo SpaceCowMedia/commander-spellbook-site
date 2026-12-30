@@ -1,7 +1,7 @@
 import pluralize from 'pluralize';
-import { Variant } from '@space-cow-media/spellbook-client';
+import { Variant, VariantDetail } from '@space-cow-media/spellbook-client';
 import { comboTitleToText } from 'lib/comboTitle';
-import { BRACKET_NAME_MAP, BRACKET_RANGE_MAP } from 'lib/bracket/brackets';
+import { bracketHeadlineText } from 'lib/bracket/brackets';
 import { cardPath } from 'lib/cards';
 import { countNotablePrerequisites } from 'lib/combo/prerequisitesProcessor';
 import { absoluteUrl, formatList, truncateDescription, websiteJsonLd, withSiteName } from 'lib/seo';
@@ -22,7 +22,7 @@ export function comboTitle(combo: Variant): string {
   return withSiteName(comboName(combo));
 }
 
-export function comboDescription(combo: Variant, results: string[], stepCount: number): string {
+export function comboDescription(combo: VariantDetail, results: string[], stepCount: number): string {
   const cards = combo.uses.map(({ card }) => card.name);
   const generic = combo.requires.reduce((count, template) => count + template.quantity, 0);
   const ingredients = generic > 0 ? [...cards, pluralize('generic card', generic, true)] : cards;
@@ -35,7 +35,7 @@ export function comboDescription(combo: Variant, results: string[], stepCount: n
     stepCount > 0
       ? `${pluralize('step', stepCount, true)}, ${pluralize('notable prerequisite', prerequisites, true)}`
       : '',
-    combo.bracketTag ? `Bracket ${BRACKET_RANGE_MAP[combo.bracketTag]} (${BRACKET_NAME_MAP[combo.bracketTag]})` : '',
+    combo.legalities.commander && combo.bracket !== undefined ? bracketHeadlineText(combo.bracketVerdicts) : '',
   ];
   return truncateDescription(
     sentences

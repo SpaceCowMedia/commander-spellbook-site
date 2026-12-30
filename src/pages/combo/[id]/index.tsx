@@ -18,6 +18,7 @@ import {
   FindMyCombosApi,
   ResponseError,
   Variant,
+  VariantDetail,
   VariantAliasesApi,
   VariantsApi,
   VariantStatusEnum,
@@ -46,7 +47,7 @@ import {
 } from 'components/combo/comboSeo';
 
 interface Props {
-  combo?: Variant;
+  combo?: VariantDetail;
   /* the variant that explains an example combo, null when none was found */
   explained?: Variant | null;
   alternatives?: Variant[];

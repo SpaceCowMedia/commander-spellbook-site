@@ -1,19 +1,45 @@
 @reference "../../../styles/globals.css";
 
 .scale {
-  @apply w-full;
+  @apply relative w-full;
+
+  --gap: 0.375rem;
+
+  /* the middle of the shown bar, across five bars and four gaps */
+  --center: calc((var(--shown) + 0.5) * (100% + var(--gap)) / 5 - var(--gap) / 2);
 }
 
 .bars {
-  @apply flex items-end gap-1.5;
+  @apply flex items-end;
+
+  gap: var(--gap);
 }
 
 .bar {
-  @apply relative flex flex-1 items-end justify-center overflow-hidden rounded-md bg-gray-200 dark:bg-gray-700;
+  @apply relative flex flex-1 cursor-pointer items-end justify-center overflow-hidden rounded-md border-0 bg-gray-200 p-0 outline-2 outline-offset-2 outline-transparent dark:bg-gray-700;
 
   --tone: color-mix(in oklab, var(--color-secondary) calc(var(--step) * 25%), var(--color-primary));
 
   height: calc(2rem + var(--step) * 0.625rem);
+  transition:
+    opacity 150ms ease-out,
+    outline-color 150ms ease-out;
+
+  &:disabled {
+    @apply cursor-default;
+  }
+
+  &:focus-visible {
+    @apply outline-dark dark:outline-light;
+  }
+}
+
+.showing .bar:not(.shown) {
+  @apply opacity-55;
+}
+
+.bar.shown {
+  @apply outline-link dark:outline-primary;
 }
 
 .fill {
@@ -24,7 +50,7 @@
   animation-delay: calc(var(--step) * 110ms);
 }
 
-.borderline .fill {
+.judgementCall .fill {
   background: repeating-linear-gradient(
     -45deg,
     var(--tone) 0 0.3rem,
@@ -36,13 +62,44 @@
   @apply relative pb-0.5 text-xs font-bold text-gray-500 dark:text-gray-400;
 }
 
-.fits .number,
-.borderline .number {
+.allowed .number,
+.judgementCall .number {
   @apply text-dark;
 }
 
 .captions {
   @apply mt-1 flex justify-between text-xs text-gray-500 dark:text-gray-400;
+}
+
+.details,
+.caret {
+  @apply absolute border-gray-200 bg-white dark:border-gray-700 dark:bg-dark;
+
+  transition:
+    left 150ms ease-out,
+    opacity 150ms ease-out,
+    translate 150ms ease-out;
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 -0.25rem;
+  }
+}
+
+.details {
+  @apply z-10 rounded-lg border p-3 text-left shadow-lg;
+
+  top: calc(100% + 0.625rem);
+  width: min(16rem, 100%);
+  left: clamp(0px, calc(var(--center) - min(8rem, 50%)), calc(100% - min(16rem, 100%)));
+}
+
+/* above the popover, so its border hides the popover's own */
+.caret {
+  @apply z-20 size-2.5 rotate-45 border-t border-l;
+
+  top: calc(100% + 0.625rem - 0.3rem);
+  left: calc(var(--center) - 0.3rem);
 }
 
 @keyframes rise {
@@ -54,5 +111,11 @@
 @media (prefers-reduced-motion: reduce) {
   .fill {
     animation: none;
+  }
+
+  .bar,
+  .details,
+  .caret {
+    transition: none;
   }
 }

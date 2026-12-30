@@ -10,7 +10,6 @@ import { useRouter } from 'next/router';
 import SpellbookHead from 'components/layout/SpellbookHead/SpellbookHead';
 import { SpellbookIcon } from 'components/ui/Icon/Icon';
 import { LEGALITY_FORMATS } from 'lib/combo/legality';
-import normalizeStringInput from 'lib/text/normalizeStringInput';
 import { ExplainQueryApi } from '@space-cow-media/spellbook-client';
 import { apiConfiguration } from 'services/api.service';
 import { useDebounce } from 'use-debounce';
@@ -415,31 +414,24 @@ const LEGALITY_OPERATOR_OPTIONS: OperatorOption[] = [
   },
 ];
 
-const BRACKET_TAGS: readonly string[] = ['Ruthless', 'Spicy', 'Powerful', 'Oddball', 'Core', 'Exhibition'];
-
 const BRACKET_OPERATOR_OPTIONS: readonly OperatorOption[] = [
   {
     operator: '<=',
-    label: 'Could probably be included in bracket',
+    label: 'Fits bracket, at least as a judgement call',
     placeholder: 'ex: 3',
     numeric: true,
   },
   {
     operator: '>',
-    label: "Can't probably be included in bracket",
+    label: "Doesn't fit bracket",
     placeholder: 'ex: 3',
     numeric: true,
   },
   {
     operator: '=',
-    label: 'Is probably suitable starting from bracket',
+    label: 'Lowest bracket it fits is',
     placeholder: 'ex: 3',
     numeric: true,
-  },
-  {
-    operator: ':',
-    label: 'Bracket tag',
-    placeholder: `ex: ${BRACKET_TAGS.join(', ')}`,
   },
 ];
 
@@ -952,12 +944,6 @@ const AdvancedSearch: React.FC = () => {
             label="Bracket"
             labelIcon="bracket"
             operatorOptions={BRACKET_OPERATOR_OPTIONS}
-            autocompleteOptions={BRACKET_TAGS.map((tag) => ({
-              value: tag,
-              label: tag,
-              normalizedLabel: normalizeStringInput(tag),
-              normalizedValue: normalizeStringInput(tag),
-            }))}
           />
         </div>
 

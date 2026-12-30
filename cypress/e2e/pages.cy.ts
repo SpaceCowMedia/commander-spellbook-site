@@ -1,6 +1,7 @@
 const pages = [
   ['/about/', 'About Commander Spellbook'],
   ['/syntax-guide/', 'Syntax Guide'],
+  ['/brackets/', 'How We Classify Brackets'],
   ['/metrics/', 'Metrics'],
   ['/style-guide/', 'Style Guide'],
   ['/privacy-policy/', 'Privacy Policy'],
