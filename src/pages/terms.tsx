@@ -10,14 +10,14 @@ const Terms: React.FC = () => {
     <>
       <SpellbookHead
         title="Commander Spellbook: Terms of Use"
-        description="Terms of use of the Commander Spellbook website, API and bots."
+        description="Terms of use of the Commander Spellbook website, API, combo data and bots."
       />
       <div className={`static-page ${styles.termsContainer}`}>
         <ArtCircle cardName="Stet, Draconic Proofreader" className="m-auto md:block hidden" />
         <h1 className="heading-title text-center">Terms of Use</h1>
 
         <p>
-          <em>Last updated: December 11, 2026</em>
+          <em>Last updated: December 30, 2026</em>
         </p>
 
         <p>
@@ -43,8 +43,8 @@ const Terms: React.FC = () => {
         <h2 className="heading-subtitle">Using the Service</h2>
 
         <p>
-          Commander Spellbook is free for personal use. Its source code is open source under the MIT License, and is
-          available on GitHub for the{' '}
+          Commander Spellbook is free to use. Its source code is open source under the MIT License, and is available on
+          GitHub for the{' '}
           <ExternalLink href="https://github.com/SpaceCowMedia/commander-spellbook-site">website</ExternalLink> and the{' '}
           <ExternalLink href="https://github.com/SpaceCowMedia/commander-spellbook-backend">
             backend, API and bots
@@ -69,8 +69,62 @@ const Terms: React.FC = () => {
             Commander Spellbook API
           </ExternalLink>{' '}
           is public, and you are welcome to build on it. Please use it reasonably: cache what you can, avoid unnecessary
-          requests, and do not crawl the whole database through the website. We may limit or block traffic that puts an
-          undue load on our servers.
+          requests, and do not crawl the whole database through the website or the API: we publish all of it as a{' '}
+          <ExternalLink href="https://spacecowmedia.github.io/commander-spellbook-backend/api#bulk-data">
+            bulk file
+          </ExternalLink>{' '}
+          you can download instead. We may limit or block traffic that puts an undue load on our servers.
+        </p>
+
+        <h3 id="combo-data">Reusing our combo data</h3>
+
+        <p>
+          “Combo data” means the combos and the information about them that we and our contributors write or compute,
+          such as their cards, prerequisites, steps, results and brackets, whether you get it from the list and detail
+          endpoints of the API or from the bulk file. You may use, copy, adapt and redistribute it, in whole or in part,
+          in free and paid products alike and without asking us first, as long as you:
+        </p>
+        <ul>
+          <li>
+            credit Commander Spellbook wherever you show or redistribute the data, with a link to{' '}
+            <Link href="/">commanderspellbook.com</Link> or to the page of the combo; and
+          </li>
+          <li>do not sell the data itself, or charge just for access to it.</li>
+        </ul>
+
+        <p>
+          For example, a paid deckbuilding app may keep a copy of the data on its own servers to find the combos in its
+          users’ decks. Selling a copy of the database, or a subscription that offers little more than browsing it, is
+          not allowed.
+        </p>
+
+        <p>
+          We can only give permission for what is ours. The API and the bulk file also carry card names, type lines,
+          card images and prices, which belong to Wizards of the Coast and to third parties such as Scryfall, TCGplayer,
+          Card Kingdom and Cardmarket. Their own terms and policies apply to those parts.
+        </p>
+
+        <h3 id="tool-results">Using the results of our tools</h3>
+
+        <p>
+          Some endpoints of the API do not serve stored data, but run one of our tools on what you send, such as Find My
+          Combos and the bracket estimate of a decklist. Our servers compute their results at every request, so
+          different conditions apply to them. You may request them when one of your users asks for it, keep the result
+          with the deck it is about, and show it to that user and to anyone who views that deck, in free and paid
+          products alike, with the same credit as above. You may not:
+        </p>
+        <ul>
+          <li>run the tools in bulk, for example to build a dataset of their results; or</li>
+          <li>redistribute their results in any other way, sell them, or offer our endpoints as an API of your own.</li>
+        </ul>
+
+        <p>
+          For example, a deckbuilding site may show the bracket we estimated for a deck on the public page of that deck.
+        </p>
+
+        <p>
+          The combos listed in a result are still combo data, and you may reuse them as such. For heavier use, you can
+          run the tools on your own servers: their code is open source.
         </p>
 
         <h3>The bots</h3>
@@ -86,8 +140,14 @@ const Terms: React.FC = () => {
         <p>
           When you submit a combo, an update or any other content, you confirm that you have the right to share it, and
           you give us a worldwide, royalty-free, perpetual license to use, edit, combine, publish and distribute it as
-          part of Commander Spellbook. We review submissions, and may edit them to follow the{' '}
-          <Link href="/style-guide/">Combo Style Guide</Link>, or reject them.
+          part of Commander Spellbook, and to let others reuse it as part of our{' '}
+          <Link href="/terms/#combo-data">combo data</Link>. This license covers everything you have submitted to
+          Commander Spellbook, including before these terms were published or last updated.
+        </p>
+
+        <p>
+          We review submissions, and may edit them to follow the <Link href="/style-guide/">Combo Style Guide</Link>, or
+          reject them.
         </p>
 
         <p>If you send us feedback or suggestions, we may use them freely, without any obligation to you.</p>
