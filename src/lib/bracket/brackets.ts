@@ -272,8 +272,8 @@ export const BRACKET_RULES: Record<RuleEnum, BracketRule> = {
       'Two cards and a third one that is or can be the commander, always at hand in the command zone. The official guidance counts the commander as a card, though not every player does.',
   },
   [RuleEnum.ThreeCardComboWithLibraryCard]: {
-    title: 'Three-card combo with card in library',
-    description: 'A three-card combo that uses one of its pieces from the library.',
+    title: 'Two-card combo with cards in library',
+    description: 'Two cards and one or more others that can all start in the library.',
   },
   [RuleEnum.ContextualWinFromHand]: {
     title: 'Contextual abrupt win',

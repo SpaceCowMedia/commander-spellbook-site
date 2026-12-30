@@ -272,10 +272,10 @@ const RULE_GROUPS: RuleGroup[] = [
         judgementCall: [1, 2, 3],
         explanation: (
           <>
-            This combo requires three cards, but one of them can start in your library. Officially, this is acceptable
-            at all brackets, but we encourage you to check with your playgroups first in brackets 1, 2, and 3. Since you
-            do not have to draw the card in your library, this is essentially a two-card combo with a minor additional
-            deck-building requirement.
+            This combo requires two cards, plus one or more others that can all start in your library. Officially, this
+            is acceptable at all brackets, but we encourage you to check with your playgroups first in brackets 1, 2,
+            and 3. Since you do not have to draw the cards in your library, this is essentially a two-card combo with a
+            minor additional deck-building requirement.
           </>
         ),
       },
