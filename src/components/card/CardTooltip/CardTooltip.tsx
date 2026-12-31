@@ -11,6 +11,8 @@ import { revealAllSpoilers, useSpoilerFogged } from 'lib/card/spoilers';
 
 interface Props {
   card?: Card;
+  /* Called when the preview opens without a card, for a trigger that only knows its name. */
+  loadCard?: () => Promise<Card | undefined>;
   faceToShow?: number | null;
   images?: string[];
   disableTapPreview?: boolean;
@@ -40,10 +42,22 @@ function getFaceImages(card: Card, faceToShow?: number | null): { url: string; a
   return faces;
 }
 
-const CardTooltip: React.FC<Props> = ({ card, faceToShow, images, disableTapPreview, suppressClick, children }) => {
+const CardTooltip: React.FC<Props> = ({
+  card: givenCard,
+  loadCard,
+  faceToShow,
+  images,
+  disableTapPreview,
+  suppressClick,
+  children,
+}) => {
+  const [loadedCard, setLoadedCard] = useState<Card>();
+  const [unavailable, setUnavailable] = useState(false);
   const [hasHovered, setHasHovered] = useState(false);
   const [cards, setCards] = useState<CardImage[]>([]);
   const [shown, setShown] = useState<'hovered' | 'tapped'>();
+  const card = givenCard ?? loadedCard;
+  const awaitingCard = loadCard !== undefined && cards.length === 0 && !unavailable;
   const fogged = useSpoilerFogged(card);
 
   useEffect(() => {
@@ -66,7 +80,24 @@ const CardTooltip: React.FC<Props> = ({ card, faceToShow, images, disableTapPrev
     return cards.every((card) => card.isRequested);
   };
 
-  const cardsToShow = allImagesGotRequested() ? cards.filter((card) => card.isLoaded).length : cards.length;
+  const placeholderCount = awaitingCard ? 1 : allImagesGotRequested() ? 0 : cards.length;
+  const cardsToShow = placeholderCount || cards.filter((card) => card.isLoaded).length;
+
+  const requestCard = () => {
+    if (!loadCard || card) {
+      return;
+    }
+    setUnavailable(false);
+    loadCard()
+      .then((found) => {
+        setLoadedCard(found);
+        setUnavailable(!found?.imageUriFrontNormal);
+      })
+      .catch((error) => {
+        console.error('Error fetching the card to preview', error);
+        setUnavailable(true);
+      });
+  };
 
   const onImageLoaded = (imgIndex: number, wasSuccessful: boolean) => {
     setCards((previousCardsState) =>
@@ -87,21 +118,26 @@ const CardTooltip: React.FC<Props> = ({ card, faceToShow, images, disableTapPrev
   return (
     <HoverPreview
       previewCount={cardsToShow}
-      tapPreviewEnabled={!disableTapPreview && cards.length > 0}
+      tapPreviewEnabled={!disableTapPreview && (cards.length > 0 || loadCard !== undefined)}
       suppressClick={suppressClick}
       onFirstShow={() => setHasHovered(true)}
-      onVisibleChange={(visible, tapped) => setShown(visible ? (tapped ? 'tapped' : 'hovered') : undefined)}
+      onVisibleChange={(visible, tapped) => {
+        setShown(visible ? (tapped ? 'tapped' : 'hovered') : undefined);
+        if (visible) {
+          requestCard();
+        }
+      }}
       onPreviewTap={fogged ? revealAllSpoilers : undefined}
       preview={
         <div className="relative flex min-w-0">
-          {!allImagesGotRequested() && (
+          {placeholderCount > 0 && (
             <div className={styles.cardBack}>
-              {cards.map((_, i) => (
+              {Array.from({ length: placeholderCount }, (_, i) => (
                 <img key={i} src={cardBack.src} alt="Card Back" />
               ))}
             </div>
           )}
-          {!allImagesGotRequested() && <Loader centered />}
+          {placeholderCount > 0 && <Loader centered />}
           {hasHovered &&
             cards
               .filter((face) => !allImagesGotRequested() || face.isLoaded)

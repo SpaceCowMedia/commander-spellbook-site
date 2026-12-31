@@ -9,7 +9,6 @@ import { useRouter } from 'next/router';
 import {
   CardListFromTextApi,
   CardListFromUrlApi,
-  CardsApi,
   Deck,
   FindMyCombosApi,
   InvalidUrlResponse,
@@ -46,6 +45,7 @@ import useFoolsDay from 'lib/foolsDay';
 import { apiErrorMessage, httpErrorStatus, rateLimitRetryAfterSeconds } from 'lib/http/httpErrors';
 import SearchInput from 'components/search/SearchInput/SearchInput';
 import commanderCombosQuery, { COMMANDER_COMBOS_PAGE_SIZE } from 'lib/commanderCombosQuery';
+import cardByName from 'lib/card/cardByName';
 
 const LOCAL_STORAGE_DECK_STORAGE_KEY = 'commander-spellbook-combo-finder-last-decklist';
 const LOCAL_STORAGE_QUERY_STORAGE_KEY = 'commander-spellbook-combo-finder-last-query';
@@ -125,7 +125,6 @@ const FindMyCombos: React.FC = () => {
   const findMyCombosApi = new FindMyCombosApi(configuration);
   const estimateBracketApi = new EstimateBracketApi(configuration);
   const variantsApi = new VariantsApi(configuration);
-  const cardsApi = new CardsApi(configuration);
   const cardListFromUrlApi = new CardListFromUrlApi(configuration);
   const cardListFromTextApi = new CardListFromTextApi(configuration);
 
@@ -250,17 +249,11 @@ const FindMyCombos: React.FC = () => {
     setLookupInProgress(false);
   };
 
-  // Exact names come first, but a name matching no card still returns the cards that contain it.
-  const findCard = async (name: string) => {
-    const { results } = await cardsApi.cardsList({ q: name, limit: 1 });
-    return results.find((card) => normalizeStringInput(card.name) === normalizeStringInput(name));
-  };
-
   const lookupCommanderCombos = async (decklist: Decklist, queryValue: string): Promise<void> => {
     setCommanderCombos(undefined);
     let found: CommanderCombos | undefined;
     try {
-      const commanders = (await Promise.all(decklist.deck.commanders.map(({ card }) => findCard(card)))).filter(
+      const commanders = (await Promise.all(decklist.deck.commanders.map(({ card }) => cardByName(card)))).filter(
         (card) => card !== undefined,
       );
       if (commanders.length) {

@@ -24,6 +24,7 @@ import {
   sortReasons,
   summarizeVerdicts,
 } from 'lib/bracket/brackets';
+import cardByName from 'lib/card/cardByName';
 import { formatList } from 'lib/seo';
 import classNames from 'lib/react/classNames';
 import styles from './bracketInfo.module.scss';
@@ -111,15 +112,18 @@ interface Props {
 
 const CardChips: React.FC<{ names: string[]; cards?: Map<string, Card> }> = ({ names, cards }) => (
   <ul className={styles.cards}>
-    {names.map((name) => (
-      <li key={name}>
-        <CardTooltip card={cards?.get(name)}>
-          <span className={styles.card}>
-            <CardName name={name} />
-          </span>
-        </CardTooltip>
-      </li>
-    ))}
+    {names.map((name) => {
+      const card = cards?.get(name);
+      return (
+        <li key={name}>
+          <CardTooltip card={card} loadCard={card ? undefined : () => cardByName(name)}>
+            <span className={styles.card}>
+              <CardName name={name} />
+            </span>
+          </CardTooltip>
+        </li>
+      );
+    })}
   </ul>
 );
 
