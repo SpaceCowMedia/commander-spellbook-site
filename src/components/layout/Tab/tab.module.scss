@@ -30,6 +30,7 @@
   flex: 1;
   transition: background-color 0.25s ease;
   padding: 0;
+  @apply rounded-t-xl;
 
   &:hover {
     background-color: rgb(162 162 162 / 9%);

@@ -141,7 +141,7 @@ const UpdateSubmissionItem: React.FC<Props> = ({ submission: initialSubmission }
                       <button onClick={() => setModalOpen(false)} className="button">
                         Cancel
                       </button>
-                      <button onClick={handleDelete} className="button">
+                      <button onClick={handleDelete} className="button danger">
                         Delete
                       </button>
                     </>

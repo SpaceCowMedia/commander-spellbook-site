@@ -24,6 +24,23 @@ Every component has its own folder, named like the component, holding `Component
 
 A component never imports another component's stylesheet. When two components need the same look, one of them exposes it through a prop, like `<Loader centered />`. Good, bad, risky and neutral results share their colors through `components/ui/tones`: a tone's class only sets `--tone…` variables, which each component paints its own parts with, and every tone comes with an icon and a word so that color is never the only cue.
 
+## Buttons, fields and corners
+
+Buttons and fields take their look from `src/styles/globals.css`, and a module only adds what is its own, like a width:
+
+| Class | For |
+| --- | --- |
+| `button` | every button, and every link that looks like one |
+| `button main` | the one action a page or a dialog is for, solid purple: search, submit, vote, yes. At most one on the screen |
+| `button danger` | the button that deletes, in the dialog that asks first |
+| `button title` | a button in Josefin Sans. That font sits high in its line, so the class also centers it; `title-py-*` does it anywhere else |
+| `button tight` | a button whose parent sets the space around it |
+| `button home-button` | the home page, where buttons stay dark and sharp |
+| `button-group` | the parent of more than three buttons that stand together: their text is regular instead of bold |
+| `field-input` | a text field. `field-frame` is its frame alone, for a field made of several parts |
+
+Corners follow the size of what they round: 12px (`rounded-xl`) for buttons, fields, tiles, notices and lists that open, 16px (`rounded-2xl`) for dialogs, widgets and other big panels, and a full circle for buttons with just an icon and for tags. The home page buttons, its search box and the combos in the results keep 4px (`rounded-sm`), all three alike.
+
 ## Changes
 
 Nothing displayed changes suddenly: whatever appears, disappears, moves, resizes or changes look does it with a short CSS animation, and with a plain fade under reduced motion. `Reveal` opens and closes what is behind a condition, `Swap` crossfades between one thing and the next, or slides from one to the other, `LoadingLabel` turns the label of a button into a spinner and back, `FadingImage` fades in an image that arrives late, and `Checkbox` and `StyledSelect` stand in for the native controls, whose tick and text can't be animated. The whole policy, with which one to use when and how to review a page for it, is in `.claude/skills/smooth-changes/SKILL.md`.

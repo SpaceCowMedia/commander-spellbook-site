@@ -18,7 +18,7 @@
   transition:
     opacity 200ms ease-in-out,
     translate 200ms ease-in-out;
-  @apply bg-white dark:bg-dark rounded-lg;
+  @apply bg-white dark:bg-dark rounded-2xl;
 
   &[open]:not(.closing) {
     opacity: 1;
@@ -55,10 +55,13 @@
 .footer {
   width: 100%;
   padding: 1em 2em;
-  border-top: 1px solid #c5c5c5;
   display: flex;
   justify-content: flex-end;
-  gap: 5px;
+  @apply gap-2.5 border-t border-gray-200 dark:border-gray-700;
+
+  > button {
+    @apply m-0 min-w-20;
+  }
 }
 
 .small {

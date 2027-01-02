@@ -107,7 +107,7 @@ const SaltVoteControl: React.FC<Props> = ({ combo, vote, onVoteChange }) => {
       return (
         <div className={styles.login}>
           <p className={styles.note}>How unfun is this combo to play against? Log in to cast your vote.</p>
-          <Link id="salt-vote-login" href={loginLink} className={styles.voteButton}>
+          <Link id="salt-vote-login" href={loginLink} className="button main title tight">
             Log in to vote
           </Link>
         </div>
@@ -130,7 +130,7 @@ const SaltVoteControl: React.FC<Props> = ({ combo, vote, onVoteChange }) => {
               <button
                 id="salt-vote-submit"
                 type="button"
-                className={styles.voteButton}
+                className="button main title tight"
                 disabled={picked === null || pending}
                 onClick={cast}
               >

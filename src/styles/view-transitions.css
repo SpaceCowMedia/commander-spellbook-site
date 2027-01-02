@@ -282,7 +282,7 @@
  * their own would leave its edges, which clip them only on the page. Its box stays opaque all along.
  */
 ::view-transition-group(.modalResize) {
-  border-radius: var(--radius-lg, 0.5rem);
+  border-radius: var(--radius-2xl, 1rem);
   background: var(--color-white, white);
   animation-duration: var(--regroup-duration);
   animation-timing-function: var(--dock-easing);

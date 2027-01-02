@@ -29,7 +29,7 @@ const CardSidebar: React.FC<Props> = ({ card }) => {
     { id: 'card-gatherer-link', site: 'Gatherer', href: GathererService.getCardUrl(card.name) },
   ];
   return (
-    <div className="mt-4 mb-4 w-full rounded-sm overflow-hidden">
+    <div className="button-group mt-4 mb-4 w-full">
       <BuyButtons
         idSuffix="card"
         analyticsCategory="Card Page Actions"

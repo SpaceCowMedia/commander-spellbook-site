@@ -82,7 +82,7 @@ const TemplateReplacementsModal: React.FC<Props> = ({ template, textTrigger, ope
     <>
       {!textTrigger && (
         <button
-          className="button p-0! px-2! text-white! font-bold text-lg z-10 w-max whitespace-nowrap h-8 text-[14px]"
+          className="button z-10 h-8 w-max px-3! py-0! text-sm whitespace-nowrap dark:backdrop-brightness-25"
           onClick={() => setIsOpen(true)}
         >
           <Swap inline id={count}>

@@ -84,20 +84,12 @@
   @apply mt-3 flex flex-wrap items-center justify-center gap-2 sm:gap-3;
 }
 
-.voteButton {
-  @apply inline-flex cursor-pointer items-center justify-center rounded-xl bg-link px-6 py-2 sm:px-8 font-title text-lg font-semibold text-white no-underline shadow-md transition-all hover:bg-primary hover:text-dark disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-link disabled:hover:text-white dark:bg-primary dark:text-dark dark:hover:bg-secondary dark:disabled:hover:bg-primary;
-}
-
-.skipButton {
-  @apply cursor-pointer rounded-xl border-2 border-gray-300 px-4 py-1.5 sm:px-5 font-title text-lg font-semibold text-gray-700 transition-colors hover:border-primary hover:text-link disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:text-gray-200 dark:hover:text-primary;
-}
-
 .loginNote {
   @apply text-center text-sm text-gray-600 dark:text-gray-300;
 }
 
 .error {
-  @apply mt-2 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-center text-sm text-danger dark:text-secondary;
+  @apply mt-2 rounded-xl border border-danger/40 bg-danger/10 px-3 py-2 text-center text-sm text-danger dark:text-secondary;
 }
 
 .message {

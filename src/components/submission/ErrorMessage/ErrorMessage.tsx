@@ -106,7 +106,7 @@ const ErrorMessage: React.FC<Props> = ({ list, children }) => {
   return (
     <Reveal>
       {(stringList.length > 0 || children) && (
-        <div className="p-2 bg-red-100 border border-red-400 rounded-sm text-red-900 my-2">
+        <div className="px-3 py-2 bg-red-100 border border-red-400 rounded-xl text-red-900 my-2">
           <Swap id={[...stringList, typeof children === 'string' ? children : ''].join('\n')}>
             {stringList.length > 0 && (
               <ul className="list-disc list-inside">

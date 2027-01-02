@@ -677,7 +677,7 @@ const FindMyCombos: React.FC = () => {
                     <div className="flex flex-row gap-y-2">
                       <button
                         id="parse-decklist-input"
-                        className="button"
+                        className="button main"
                         aria-busy={lookupInProgress}
                         aria-disabled={lookupInProgress}
                         onClick={refreshDeckAnalysis}
@@ -744,7 +744,7 @@ const FindMyCombos: React.FC = () => {
                       {!!deckUrl && (
                         <button
                           id="submit-url-input"
-                          className="button"
+                          className="button main"
                           onClick={() =>
                             router.push({
                               pathname: '/find-my-combos/',

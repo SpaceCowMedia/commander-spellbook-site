@@ -311,7 +311,6 @@ const UpdateSubmissionForm: React.FC<Props> = ({ submission, comboId }) => {
               <StyledSelect
                 id="update-kind"
                 label="Update Kind"
-                selectBackgroundClassName="rounded-lg! border border-gray-300 transition-[border-color,box-shadow] *:rounded-lg *:outline-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 dark:border-gray-600"
                 value={kind}
                 options={[
                   { value: KindEnum.Nw, label: `Combo${variants.length != 1 ? 's' : ''} Not Working` },
@@ -394,7 +393,7 @@ const UpdateSubmissionForm: React.FC<Props> = ({ submission, comboId }) => {
             </section>
 
             <div className="flex justify-center pt-2">
-              <button disabled={submitting} className="submit-button" onClick={handleSubmit}>
+              <button disabled={submitting} className="button main title submit-button" onClick={handleSubmit}>
                 <LoadingLabel loading={submitting}>{submission ? 'Re-submit Update' : 'Submit Update'}</LoadingLabel>
               </button>
             </div>

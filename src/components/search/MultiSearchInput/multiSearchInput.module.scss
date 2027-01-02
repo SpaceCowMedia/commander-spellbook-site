@@ -4,6 +4,32 @@
   @apply font-semibold;
 }
 
+/* One field in parts: side by side, or one below the other on a phone. */
+.field {
+  @apply field-frame sm:flex;
+}
+
+.invalid {
+  @apply border-danger focus-within:border-danger focus-within:ring-danger/30;
+}
+
+.modifier {
+  @apply grow border-b border-gray-300 sm:w-1/2 sm:border-r sm:border-b-0 dark:border-gray-600;
+}
+
+.value {
+  @apply grow;
+}
+
+/* clipped to the corners inside the frame */
+.inputButtons {
+  @apply flex overflow-hidden rounded-b-[11px] sm:rounded-l-none sm:rounded-r-[11px];
+}
+
 .inputButton {
-  @apply px-2 text-white flex flex-row items-center text-3xl border grow justify-center transition-colors;
+  @apply flex min-w-11 grow items-center justify-center border-t border-gray-300 bg-primary/15 px-2 text-3xl text-link hover:bg-primary/30 sm:border-t-0 sm:border-l dark:border-gray-600 dark:text-primary;
+
+  .invalid & {
+    @apply border-danger bg-danger text-white;
+  }
 }

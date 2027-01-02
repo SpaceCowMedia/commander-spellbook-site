@@ -17,16 +17,16 @@
 }
 
 .chip {
-  @apply inline-flex items-center gap-1 rounded-full border-2 border-primary px-3 py-1 text-sm no-underline text-link dark:text-primary;
+  @apply inline-flex items-center gap-1 rounded-full border-[1.5px] border-primary px-3 py-1 text-sm no-underline text-link dark:text-primary;
 }
 
 a.chip:focus-visible {
-  @apply bg-link text-white border-link;
+  @apply bg-primary/15 border-link outline-3 outline-offset-2 outline-primary/50 dark:bg-primary/15 dark:border-primary;
 }
 
 @media (hover: hover) {
   a.chip:hover {
-    @apply bg-link text-white border-link;
+    @apply bg-primary/15 border-link dark:bg-primary/15 dark:border-primary;
   }
 }
 

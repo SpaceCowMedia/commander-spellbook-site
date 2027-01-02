@@ -1,6 +1,7 @@
 import React, { ChangeEvent, useEffect, useState } from 'react';
-import styles from './styledSelect.module.scss';
 import Swap from 'components/layout/Swap/Swap';
+import classNames from 'lib/react/classNames';
+import styles from './styledSelect.module.scss';
 
 export interface Option {
   value: string;
@@ -8,8 +9,8 @@ export interface Option {
 }
 
 interface Props {
-  selectBackgroundClassName?: string;
-  selectTextClassName?: string;
+  /* Takes the place of its frame, for one that is a part of a bigger field. */
+  className?: string;
   label: string;
   id: string;
   value?: string;
@@ -23,8 +24,7 @@ const StyledSelect: React.FC<Props> = ({
   id,
   value,
   options,
-  selectBackgroundClassName = 'border border-dark',
-  selectTextClassName = styles.selectOption,
+  className = styles.framed,
   onChange,
   disabled,
 }) => {
@@ -47,7 +47,7 @@ const StyledSelect: React.FC<Props> = ({
   );
 
   return (
-    <div className={`rounded-sm ${selectBackgroundClassName} relative`}>
+    <div className={classNames(styles.select, className)}>
       <label htmlFor={id} className="sr-only" aria-hidden="true">
         {label}
       </label>
@@ -56,10 +56,10 @@ const StyledSelect: React.FC<Props> = ({
         onChange={handleChange}
         id={id}
         value={localValue}
-        className={`${styles.operatorSelector} ${selectTextClassName} focus:shadow-outline`}
+        className={styles.operatorSelector}
       >
         {options.map((option, index) => (
-          <option key={`${label}-input-${index}-${option.label}`} value={option.value} className={styles.selectOption}>
+          <option key={`${label}-input-${index}-${option.label}`} value={option.value}>
             {option.label}
           </option>
         ))}

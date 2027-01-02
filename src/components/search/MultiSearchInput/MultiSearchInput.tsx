@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import styles from './multiSearchInput.module.scss';
 import Reveal from 'components/layout/Reveal/Reveal';
 import Swap from 'components/layout/Swap/Swap';
+import classNames from 'lib/react/classNames';
 import useRowKeys from 'lib/react/useRowKeys';
 import StyledSelect, { Option } from 'components/ui/StyledSelect/StyledSelect';
 import AutocompleteInput, { AutoCompleteOption } from 'components/search/AutocompleteInput/AutocompleteInput';
@@ -132,7 +133,7 @@ const MultiSearchInput: React.FC<Props> = ({
       <Reveal>
         {inputs.map((input, index) => (
           <div key={keys[index]} className={`mt-2 input-wrapper-${index}`}>
-            <div className="sm:flex">
+            <div className={classNames(styles.field, input.error && styles.invalid)}>
               <StyledSelect
                 label={`Modifier for ${label}`}
                 disabled={operatorOptions.length === 1}
@@ -149,10 +150,7 @@ const MultiSearchInput: React.FC<Props> = ({
                     (option.prefix ?? ''),
                   label: option.label,
                 }))}
-                selectTextClassName="sm:w-1/2 grow bg-transparent"
-                selectBackgroundClassName={`${
-                  input.error ? 'border-danger' : 'border-dark'
-                } border border-b-0 sm:border-b sm:border-r-0 sm:w-1/2 grow rounded-r-none transition-colors`}
+                className={styles.modifier}
               />
               <div className="w-full grow flex flex-col sm:flex-row">
                 {!selectOptions && (
@@ -160,7 +158,6 @@ const MultiSearchInput: React.FC<Props> = ({
                     value={input.value}
                     onChange={(value) => handleInputChange(index, value)}
                     label={inputLabel}
-                    inputClassName={styles.autocompleteInput}
                     autocompleteOptions={autocompleteOptions}
                     cardAutocomplete={cardAutocomplete}
                     templateAutocomplete={templateAutocomplete}
@@ -178,17 +175,15 @@ const MultiSearchInput: React.FC<Props> = ({
                     id={getInputId(index) + '-value'}
                     options={selectOptions}
                     onChange={(value) => handleInputChange(index, value)}
-                    selectBackgroundClassName="grow border-dark border rounded-r-none"
+                    className={styles.value}
                   />
                 )}
-                <div className="flex">
+                <div className={styles.inputButtons}>
                   <Reveal inline className="grow">
                     {inputs.length > 1 && (
                       <button
                         type="button"
-                        className={`minus-button ${styles.inputButton} ${
-                          input.error ? 'bg-danger border-danger' : 'bg-dark border-dark'
-                        } minus-button-${index}`}
+                        className={`minus-button minus-button-${index} ${styles.inputButton}`}
                         onClick={() => removeInput(index)}
                       >
                         –
@@ -201,9 +196,7 @@ const MultiSearchInput: React.FC<Props> = ({
                   </Reveal>
                   <button
                     type="button"
-                    className={`plus-button ${styles.inputButton} ${
-                      input.error ? 'bg-danger border-danger' : 'bg-dark border-dark'
-                    } plus-button-${index}`}
+                    className={`plus-button plus-button-${index} ${styles.inputButton}`}
                     onClick={() => addInput(index)}
                   >
                     +
@@ -217,7 +210,7 @@ const MultiSearchInput: React.FC<Props> = ({
             </div>
             <Swap id={input.error}>
               {input.error && (
-                <div className={`input-error text-danger w-full py-2 px-4 text-center rounded-b-sm`}>{input.error}</div>
+                <div className={`input-error text-danger w-full py-2 px-4 text-center`}>{input.error}</div>
               )}
             </Swap>
           </div>

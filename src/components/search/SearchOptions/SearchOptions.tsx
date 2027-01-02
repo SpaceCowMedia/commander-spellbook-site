@@ -36,7 +36,6 @@ const SearchOptions: React.FC<SearchOptionsProps> = ({
           value={sort}
           id={`${idPrefix}sort-combos-select`}
           onChange={onSortChange}
-          selectBackgroundClassName={styles.select}
           label="Change how combos are sorted"
           options={SORT_OPTIONS}
         />
@@ -47,7 +46,6 @@ const SearchOptions: React.FC<SearchOptionsProps> = ({
           id={`${idPrefix}order-combos-select`}
           value={order}
           onChange={onOrderChange}
-          selectBackgroundClassName={styles.select}
           label="Change sort direction, ascending or descending"
           options={ORDER_OPTIONS}
         />

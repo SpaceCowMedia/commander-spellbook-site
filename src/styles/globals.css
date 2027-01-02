@@ -11,8 +11,27 @@
   --color-danger: #c54329;
   --color-warning: #ffc580;
 
+  /* What is pointed at. Opaque, as it may sit on a picture. */
+  --color-tint: color-mix(in oklab, var(--color-primary) 15%, var(--color-white));
+
   --font-title: 'Josefin Sans', sans-serif;
   --font-body: Roboto, sans-serif;
+}
+
+/* The frame of a field, or around the parts that make one up. */
+@utility field-frame {
+  @apply rounded-xl border border-gray-300 bg-white transition-[color,background-color,border-color,box-shadow] outline-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 dark:border-gray-600 dark:bg-dark;
+}
+
+/* Vertical padding for Josefin Sans, which sits high in its line: brings the middle of its capitals to the middle. */
+@utility title-py-* {
+  --drop: 0.11em;
+
+  padding-block: calc(--spacing(--value(number)) + var(--drop)) calc(--spacing(--value(number)) - var(--drop));
+
+  & > svg {
+    translate: 0 calc(-1 * var(--drop));
+  }
 }
 
 /*
@@ -165,7 +184,29 @@ a {
 }
 
 .button {
-  @apply m-4 inline-block py-3 px-4 bg-transparent text-link border-2 border-primary rounded-xs no-underline dark:text-primary;
+  @apply m-4 inline-block content-center py-3 px-4 bg-white font-semibold text-link border-[1.5px] border-primary rounded-xl shadow-xs no-underline dark:bg-white/5 dark:text-primary;
+}
+
+/* The one action a page or a dialog is for. */
+.button.main {
+  @apply bg-link text-white border-transparent shadow-md dark:bg-primary dark:text-dark;
+}
+
+.button.danger {
+  @apply bg-danger text-white border-transparent;
+}
+
+.button.title {
+  @apply inline-flex h-11 items-center justify-center title-py-1 font-title text-lg sm:px-5;
+}
+
+.button.title.main {
+  @apply px-6 sm:px-8;
+}
+
+/* More than three buttons together have regular text. */
+.button-group .button {
+  @apply font-normal;
 }
 
 input,
@@ -174,15 +215,15 @@ select,
 option,
 .input,
 .inputControl {
-  @apply border-dark bg-white dark:bg-dark dark:text-light;
+  @apply border-gray-300 bg-white dark:border-gray-600 dark:bg-dark dark:text-light;
+}
+
+.inputControl {
+  @apply rounded-xl;
 }
 
 .button.tight {
   @apply m-0;
-}
-
-.button.dark {
-  @apply bg-dark text-white border-dark;
 }
 
 .button svg {
@@ -191,14 +232,7 @@ option,
 
 .button:disabled,
 .button.disabled {
-  @apply bg-light text-dark border-dark cursor-not-allowed;
-}
-
-.button:disabled:hover,
-.button:disabled:focus,
-.button.disabled:hover,
-.button.disabled:focus {
-  @apply bg-light text-dark border-dark;
+  @apply cursor-not-allowed opacity-50;
 }
 
 .button.w-full {
@@ -206,13 +240,29 @@ option,
 }
 
 .button:focus-visible {
-  @apply bg-link text-white border-link;
+  @apply bg-tint border-link outline-3 outline-offset-2 outline-primary/50 dark:bg-primary/15 dark:border-primary;
+}
+
+.button.main:focus-visible {
+  @apply bg-primary text-dark border-transparent dark:bg-secondary;
+}
+
+.button.danger:focus-visible {
+  @apply bg-danger border-transparent;
 }
 
 /* A tap leaves its button hovered until the next one. */
 @media (hover: hover) {
-  .button:hover {
-    @apply bg-link text-white border-link;
+  .button:not(:disabled, .disabled):hover {
+    @apply bg-tint border-link dark:bg-primary/15 dark:border-primary;
+  }
+
+  .button.main:not(:disabled):hover {
+    @apply bg-primary text-dark border-transparent dark:bg-secondary;
+  }
+
+  .button.danger:not(:disabled):hover {
+    @apply bg-[color-mix(in_oklab,var(--color-danger)_85%,var(--color-black))] border-transparent;
   }
 }
 
@@ -220,35 +270,29 @@ option,
   @apply flex flex-col items-center justify-center text-center m-auto;
 }
 
-.home-button {
-  @apply mx-0 mt-2 mb-0 grow;
-
-  border: 2px solid rgb(255 255 255 / 5%);
+/* Over the colors of the home page, as dark and sharp as the combos in the results. */
+.button.home-button {
+  @apply mx-0 mt-2 mb-0 grow rounded-sm border-2 border-dark bg-dark font-normal text-white shadow-none;
 }
 
-.home-button:hover {
-  @apply bg-transparent text-dark;
+.button.home-button:focus-visible {
+  @apply border-link bg-link;
+}
 
-  background: rgb(255 255 255 / 40%);
-  backdrop-filter: blur(5px);
+@media (hover: hover) {
+  .button.home-button:not(:disabled):hover {
+    @apply border-link bg-white/40 text-dark backdrop-blur-[5px];
+  }
 }
 
 @media (width >= 768px) {
-  .home-button {
+  .button.home-button:not(:first-child) {
     @apply ml-2;
-  }
-
-  .home-button:first-child {
-    @apply ml-0;
-  }
-
-  .home-button:last-child {
-    @apply mr-0;
   }
 }
 
 .input {
-  @apply border px-3 py-2 w-full appearance-none rounded-none;
+  @apply border-0 px-3 py-2 w-full appearance-none rounded-none outline-none;
 }
 
 .input[disabled] {
@@ -301,15 +345,15 @@ option,
 }
 
 .field-input {
-  @apply w-full rounded-lg border border-gray-300 px-3 py-2 transition-[color,background-color,border-color,box-shadow] focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 dark:border-gray-600;
+  @apply field-frame w-full px-3 py-2;
 }
 
 .add-button {
-  @apply flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary/50 py-3 font-title text-lg font-semibold text-link no-underline transition-colors hover:border-primary hover:bg-primary/10 dark:text-primary;
+  @apply flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary/70 title-py-3 font-title text-lg font-semibold text-link no-underline transition-colors hover:border-primary hover:bg-primary/15 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary/50 dark:text-primary;
 }
 
-.submit-button {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-link px-8 py-3 font-title text-xl font-semibold text-white no-underline shadow-md transition-all hover:bg-primary hover:text-dark hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 dark:bg-primary dark:text-dark dark:hover:bg-secondary;
+.button.submit-button {
+  @apply m-0 h-13 text-xl;
 }
 
 .submission-card {

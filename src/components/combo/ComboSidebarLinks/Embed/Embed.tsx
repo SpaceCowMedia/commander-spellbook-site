@@ -59,7 +59,7 @@ const Embed = ({ combo }: Props) => {
                 {imageMode ? 'As HTML/CSS/JS' : 'As image'}
               </Swap>
             </button>
-            <button onClick={handleCopy} className="button">
+            <button onClick={handleCopy} className="button main">
               <Swap inline id={String(copied)}>
                 {copied ? 'Copied!' : 'Copy to clipboard'}
               </Swap>

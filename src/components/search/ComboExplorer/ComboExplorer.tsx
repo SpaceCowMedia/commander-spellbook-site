@@ -120,7 +120,6 @@ const ComboExplorer: React.FC<Props> = ({
             id={`${id}-sort`}
             value={sort}
             onChange={selectSort}
-            selectBackgroundClassName="border-dark border-2"
             label={`Change how ${pluralize(noun)} are sorted`}
             options={SORT_OPTIONS}
           />
@@ -130,7 +129,6 @@ const ComboExplorer: React.FC<Props> = ({
             id={`${id}-order`}
             value={order}
             onChange={selectOrder}
-            selectBackgroundClassName="border-dark border-2"
             label="Change sort direction, ascending or descending"
             options={ORDER_OPTIONS}
           />

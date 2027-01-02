@@ -348,7 +348,7 @@ const SaltVoting: React.FC = () => {
                 <button
                   id="salt-voting-back"
                   type="button"
-                  className={styles.skipButton}
+                  className="button title tight"
                   disabled={!previous || pending}
                   onClick={goBack}
                 >
@@ -357,7 +357,7 @@ const SaltVoting: React.FC = () => {
                 <button
                   id="salt-voting-vote"
                   type="button"
-                  className={styles.voteButton}
+                  className="button main title tight"
                   disabled={score === null || pending}
                   onClick={vote}
                 >
@@ -366,7 +366,7 @@ const SaltVoting: React.FC = () => {
                 <button
                   id="salt-voting-skip"
                   type="button"
-                  className={styles.skipButton}
+                  className="button title tight"
                   disabled={pending}
                   onClick={skip}
                 >
@@ -383,7 +383,7 @@ const SaltVoting: React.FC = () => {
                 <button
                   id="salt-voting-back"
                   type="button"
-                  className={styles.skipButton}
+                  className="button title tight"
                   disabled={!previous}
                   onClick={goBack}
                 >
@@ -392,12 +392,12 @@ const SaltVoting: React.FC = () => {
                 <Link
                   id="salt-voting-login"
                   href="/login/?final=/salt/"
-                  className={styles.voteButton}
+                  className="button main title tight"
                   onClick={() => rememberComboToResume(combo)}
                 >
                   Log in to vote
                 </Link>
-                <button id="salt-voting-skip" type="button" className={styles.skipButton} onClick={skip}>
+                <button id="salt-voting-skip" type="button" className="button title tight" onClick={skip}>
                   Next combo →
                 </button>
               </div>

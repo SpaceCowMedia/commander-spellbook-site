@@ -121,7 +121,7 @@
 }
 
 .groupModalHeader {
-  @apply grid grid-cols-[5rem_minmax(0,1fr)] items-center gap-5 bg-dark p-5 text-light no-underline;
+  @apply grid grid-cols-[5rem_minmax(0,1fr)] items-center gap-5 rounded-xl bg-dark p-5 text-light no-underline;
 }
 
 .groupModalCopy {

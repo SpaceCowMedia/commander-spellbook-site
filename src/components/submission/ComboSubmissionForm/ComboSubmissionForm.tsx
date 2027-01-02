@@ -676,7 +676,7 @@ const CombSubmissionForm: React.FC<Props> = ({ submission, variant, card: prefil
                   value={manaCost}
                   onChange={(e) => setManaCost(normalizeQuotes(e.target.value))}
                 />
-                <div className="flex flex-1 items-center gap-2 rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-white/5">
+                <div className="flex flex-1 items-center gap-2 rounded-xl border border-gray-200 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-white/5">
                   <span className="text-sm text-gray-500 dark:text-gray-400">Preview:</span>
                   <TextWithMagicSymbol text={manaCost} />
                 </div>
@@ -826,7 +826,7 @@ const CombSubmissionForm: React.FC<Props> = ({ submission, variant, card: prefil
             </section>
 
             <div className="flex justify-center pt-2">
-              <button disabled={submitting} className="submit-button" onClick={handleSubmit}>
+              <button disabled={submitting} className="button main title submit-button" onClick={handleSubmit}>
                 <LoadingLabel loading={submitting}>{submission?.id ? 'Re-submit Combo' : 'Submit Combo'}</LoadingLabel>
               </button>
             </div>
@@ -844,9 +844,9 @@ const CombSubmissionForm: React.FC<Props> = ({ submission, variant, card: prefil
               open={freeCastingWarning}
               onClose={() => setFreeCastingWarning(false)}
               footer={
-                <div className="flex justify-center gap-4">
+                <>
                   <button
-                    className="button"
+                    className="button main"
                     onClick={() => {
                       setFreeCastingWarning(false);
                       checkDuplicatesAndSubmit();
@@ -857,7 +857,7 @@ const CombSubmissionForm: React.FC<Props> = ({ submission, variant, card: prefil
                   <button className="button" onClick={() => setFreeCastingWarning(false)}>
                     No
                   </button>
-                </div>
+                </>
               }
             >
               <p>
@@ -872,9 +872,9 @@ const CombSubmissionForm: React.FC<Props> = ({ submission, variant, card: prefil
               open={includedCombosOpen}
               onClose={() => setIncludedCombosOpen(false)}
               footer={
-                <div className="flex justify-center gap-4">
+                <>
                   <button
-                    className="button"
+                    className="button main"
                     onClick={() => {
                       setIncludedCombosOpen(false);
                       confirmSubmit();
@@ -885,7 +885,7 @@ const CombSubmissionForm: React.FC<Props> = ({ submission, variant, card: prefil
                   <button className="button" onClick={() => setIncludedCombosOpen(false)}>
                     No
                   </button>
-                </div>
+                </>
               }
             >
               <p>

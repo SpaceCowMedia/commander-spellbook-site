@@ -169,17 +169,12 @@ const HttpErrorPage: React.FC<Props> = ({ status, retryAfter }) => {
           </div>
         )}
         {status === 401 && (
-          <Link href={`/login?final=${encodeURIComponent(router.asPath)}`} className={`button ${styles.button}`}>
+          <Link href={`/login?final=${encodeURIComponent(router.asPath)}`} className="button">
             Log In
           </Link>
         )}
         {canRetry && (
-          <button
-            type="button"
-            className={`button ${styles.button} ${waiting ? 'disabled' : ''}`}
-            disabled={waiting}
-            onClick={() => router.reload()}
-          >
+          <button type="button" className="button" disabled={waiting} onClick={() => router.reload()}>
             Try Again
           </button>
         )}

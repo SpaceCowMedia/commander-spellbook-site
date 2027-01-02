@@ -982,8 +982,8 @@ const AdvancedSearch: React.FC = () => {
         ))}
 
         <div className={`${styles.container} container text-center pb-8`}>
-          <div className="flex flex-row items-center">
-            <button id="advanced-search-submit-button" type="submit" className={styles.submitButton}>
+          <div className={`${styles.search} flex flex-row items-stretch`}>
+            <button id="advanced-search-submit-button" type="submit" className={`button main ${styles.submitButton}`}>
               Search&nbsp;With&nbsp;Query
             </button>
 

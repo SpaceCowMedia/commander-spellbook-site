@@ -35,23 +35,15 @@
   }
 
   .decklistInput {
-    @apply h-80 w-full py-2 px-4 pb-6 mt-4 border-2 border-dark resize-none transition-colors;
+    @apply field-frame h-80 w-full py-2 px-4 pb-6 mt-4 resize-none;
   }
 
   input.decklistInput {
     @apply mb-4 h-20;
   }
 
-  .decklistInput:active {
-    @apply border-primary;
-  }
-
-  .decklistInput:focus {
-    @apply border-primary;
-  }
-
   .decklistCardCount {
-    @apply border-2 border-dark w-1/3 justify-self-center text-center py-2 -mt-4;
+    @apply border border-gray-300 rounded-b-xl text-dark dark:border-gray-600 w-1/3 justify-self-center text-center py-2 -mt-4;
   }
 
   .decklistHint {
@@ -72,7 +64,7 @@
   }
 
   .queryInputShell {
-    @apply w-full mt-6 mb-3 border-2 border-dark rounded-sm bg-white dark:bg-dark;
+    @apply field-frame w-full mt-6 mb-3 overflow-hidden;
 
     @media (width >= 768px) {
       @apply w-2/3;
@@ -80,11 +72,11 @@
   }
 
   .queryInputLabel {
-    @apply block px-4 py-2 text-sm font-bold border-b border-dark bg-dark text-white;
+    @apply block px-4 py-2 text-sm font-bold border-b border-gray-200 bg-primary/15 text-link dark:border-gray-700 dark:text-primary;
   }
 
   .queryInputForm {
-    @apply flex border-b border-dark;
+    @apply flex border-b border-gray-200 dark:border-gray-700;
   }
 
   .queryInput {
@@ -96,7 +88,7 @@
   }
 
   .queryInputSubmit {
-    @apply mx-2 bg-dark dark:bg-light;
+    @apply mx-1 bg-dark dark:bg-light;
   }
 
   .queryInputHint {

@@ -58,5 +58,5 @@
 }
 
 .add {
-  @apply inline-flex cursor-pointer items-center gap-2 rounded-xl border-2 border-dashed border-primary/60 px-4 py-2 text-sm font-semibold text-link transition-colors hover:border-primary hover:bg-primary/10 focus-visible:ring-3 focus-visible:ring-primary/50 focus-visible:outline-none dark:text-primary;
+  @apply inline-flex cursor-pointer items-center gap-2 rounded-xl border-2 border-dashed border-primary/70 px-4 py-2 text-sm font-semibold text-link transition-colors hover:border-primary hover:bg-primary/15 focus-visible:ring-3 focus-visible:ring-primary/50 focus-visible:outline-none dark:text-primary;
 }

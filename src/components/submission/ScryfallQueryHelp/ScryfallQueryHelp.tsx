@@ -49,7 +49,7 @@ const ScryfallQueryHelp: React.FC = () => {
   const [open, setOpen] = useState(false);
   const helpId = useId();
   return (
-    <div className="mt-2 rounded-lg border border-gray-200 bg-gray-50 text-sm dark:border-gray-700 dark:bg-white/5">
+    <div className="mt-2 rounded-xl border border-gray-200 bg-gray-50 text-sm dark:border-gray-700 dark:bg-white/5">
       <button
         type="button"
         className="flex w-full items-center gap-2 px-3 py-2 text-left font-bold"

@@ -1320,7 +1320,7 @@ const SyntaxGuide: React.FC = () => {
 
         <div className="border-b-2 border-gray-400 w-full">
           <div className="container pb-6">
-            <div className="flex flex-col md:flex-row md:flex-wrap">
+            <div className="button-group flex flex-col md:flex-row md:flex-wrap">
               {DATA.sections.map((section) => (
                 <Link key={section.id} href={`#${section.id}`} className="button grow text-center md:w-1/4">
                   <div>

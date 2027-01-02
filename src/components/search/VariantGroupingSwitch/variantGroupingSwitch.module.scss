@@ -8,7 +8,7 @@
   --options: 2;
   --selected: 0;
 
-  @apply relative my-2 inline-grid auto-cols-fr grid-flow-col rounded-sm border-2 border-dark p-0.5;
+  @apply relative my-2 inline-grid auto-cols-fr grid-flow-col rounded-xl bg-primary/15 p-[3px];
 
   &:has(> label:nth-of-type(3)) {
     --options: 3;
@@ -23,7 +23,7 @@
   }
 
   &:has(input:focus-visible) {
-    @apply outline-2 outline-offset-2 outline-primary;
+    @apply outline-3 outline-offset-2 outline-primary/50;
   }
 
   > .option {
@@ -46,11 +46,11 @@
 }
 
 .thumb {
-  @apply pointer-events-none absolute inset-0.5 grid auto-cols-fr grid-flow-col bg-link text-white dark:bg-primary dark:text-dark;
+  @apply pointer-events-none absolute inset-[3px] grid auto-cols-fr grid-flow-col bg-link text-white dark:bg-primary dark:text-dark;
 
   clip-path: inset(
     0 calc((var(--options) - var(--selected) - 1) * 100% / var(--options)) 0
-      calc(var(--selected) * 100% / var(--options)) round 0.125rem
+      calc(var(--selected) * 100% / var(--options)) round 9px
   );
   transition: clip-path var(--tab-slide-duration) var(--tab-slide-easing);
 }
@@ -62,6 +62,8 @@
   }
 
   .switch > .option {
+    @apply rounded-[9px];
+
     transition:
       color var(--crossfade-duration),
       background-color var(--crossfade-duration);

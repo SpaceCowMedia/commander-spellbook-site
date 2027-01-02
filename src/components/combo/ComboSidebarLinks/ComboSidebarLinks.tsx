@@ -29,7 +29,7 @@ const ComboSidebarLinks: React.FC<Props> = ({
 }) => {
   const [csbIsStaff] = useCookie('csbIsStaff');
   return (
-    <div className="mt-4 mb-4 w-full rounded-sm overflow-hidden">
+    <div className="button-group mt-4 mb-4 w-full">
       <BuyComboButtons cards={cards} tcgPlayerPrice={tcgPlayerPrice} cardKingdomPrice={cardKingdomPrice} />
       <div className="mt-1">
         {!!edhrecLink && <EdhrecLink link={edhrecLink} />}

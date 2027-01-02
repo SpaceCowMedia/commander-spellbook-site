@@ -311,7 +311,7 @@ const CardSubmission = ({
               value={templateInput}
               onChange={handleTemplateInputChange}
               label="Template Name"
-              inputClassName="border-dark"
+              inputClassName="field-input"
               templateAutocomplete={true}
               inputId={index.toString()}
               placeholder="Search for a template (ex: 'Creature with haste') or type in a new one..."
@@ -356,7 +356,7 @@ const CardSubmission = ({
               onChange={handleCardInputChange}
               onSelect={handleCardSelect}
               label="Card Name"
-              inputClassName="border-dark"
+              inputClassName="field-input"
               cardAutocomplete={true}
               inputId={index.toString()}
               placeholder="Search for a card..."
@@ -393,7 +393,7 @@ const CardSubmission = ({
                       return (
                         <button
                           key={cardGroup.key}
-                          className="flex items-center gap-2 rounded-lg border border-primary/50 px-3 py-1 text-sm font-bold text-link transition-colors hover:bg-primary/10 disabled:cursor-not-allowed disabled:border-gray-300 disabled:text-gray-400 disabled:hover:bg-transparent dark:text-primary dark:disabled:border-gray-600 dark:disabled:text-gray-500"
+                          className="flex items-center gap-2 rounded-xl border-[1.5px] border-primary bg-white px-3 py-1 text-sm font-semibold text-link transition-colors hover:border-link hover:bg-primary/15 disabled:cursor-not-allowed disabled:border-gray-300 disabled:text-gray-400 disabled:hover:bg-white dark:bg-white/5 dark:text-primary dark:hover:border-primary dark:hover:bg-primary/15 dark:disabled:hover:bg-white/5 dark:disabled:border-gray-600 dark:disabled:text-gray-500"
                           onClick={() => onReplaceWithTemplate(cardGroup)}
                           disabled={alreadySubmitted}
                           title={
@@ -499,7 +499,7 @@ const CardSubmission = ({
             Quantity
           </label>
           <input
-            className="w-16 cursor-pointer rounded-lg border border-gray-300 px-2 py-1 text-center dark:border-gray-600"
+            className="field-input w-16! cursor-pointer px-2! py-1! text-center"
             type="number"
             value={cardOrTemplate.quantity ?? 1}
             id={`quantity-input-${template ? 't' : 'c'}-${index}`}

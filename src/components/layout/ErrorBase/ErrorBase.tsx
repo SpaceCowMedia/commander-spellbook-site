@@ -35,7 +35,7 @@ const ErrorBase: React.FC<Props> = ({ children, artClassName, mainMessage, subMe
           {subMessage}
         </h2>
         {children}
-        <Link href="/" className={`button ${styles.button}`}>
+        <Link href="/" className="button">
           Go to Home Page
         </Link>
       </div>

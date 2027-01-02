@@ -98,7 +98,7 @@
 }
 
 .details {
-  @apply rounded-lg border p-3 text-left shadow-lg;
+  @apply rounded-xl border p-3 text-left shadow-lg;
 
   width: min(16rem, 100%);
   margin-left: clamp(0px, calc(var(--center) - min(8rem, 50%)), calc(100% - min(16rem, 100%)));

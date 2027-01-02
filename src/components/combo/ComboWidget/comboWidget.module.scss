@@ -27,7 +27,7 @@
 
 /* stops short of the reset button */
 .kicker {
-  @apply mb-2.5 inline-flex max-w-[calc(100%-4.5rem)] items-center gap-1.5 rounded-full bg-primary/15 px-3 py-1 text-xs font-bold tracking-wide text-link uppercase dark:bg-primary/20 dark:text-primary;
+  @apply mb-2.5 inline-flex max-w-[calc(100%-4.5rem)] items-center gap-1.5 rounded-full bg-primary/15 px-3 py-1 text-xs font-bold tracking-wide text-link uppercase dark:bg-primary/15 dark:text-primary;
 }
 
 /* a narrow widget has room for this word or for the reset button, not both */

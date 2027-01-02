@@ -76,19 +76,19 @@ const Home: React.FC<Props> = ({ featuredTabs, comboOfTheDay }) => {
                 The Search Engine for EDH Combos
               </h2>
 
-              <SearchBar onHomepage className="bg-white mt-4 mb-1 md:w-2/3 h-20" />
+              <SearchBar onHomepage className="bg-white mt-4 mb-1 md:w-2/3 h-20 rounded-sm" />
 
               <div className="button-links md:flex-row md:w-2/3 m-auto flex flex-col">
-                <Link href="/advanced-search/" className={`dark home-button button md:m-1`}>
+                <Link href="/advanced-search/" className="button home-button">
                   Advanced Search
                 </Link>
-                <Link href="/syntax-guide/" className={`dark home-button button md:m-1`}>
+                <Link href="/syntax-guide/" className="button home-button">
                   Syntax
                 </Link>
-                <RandomButton query={query} className={`random-button home-button dark button md:m-1`}>
+                <RandomButton query={query} className="button home-button random-button">
                   Random
                 </RandomButton>
-                <Link href="/find-my-combos/" className={`dark home-button button md:m-1`}>
+                <Link href="/find-my-combos/" className="button home-button">
                   Find My Combos
                 </Link>
               </div>
@@ -96,11 +96,7 @@ const Home: React.FC<Props> = ({ featuredTabs, comboOfTheDay }) => {
               <div className="button-links md:flex-row md:w-2/3 m-auto flex flex-col">
                 {featuredTabs.length > 0 &&
                   featuredTabs.map((tab) => (
-                    <Link
-                      key={tab.id}
-                      href={`/search/?q=is:featured-${tab.id}`}
-                      className="dark home-button button md:m-1"
-                    >
+                    <Link key={tab.id} href={`/search/?q=is:featured-${tab.id}`} className="button home-button">
                       {tab.title}
                     </Link>
                   ))}

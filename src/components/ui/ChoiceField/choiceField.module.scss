@@ -44,7 +44,7 @@
   }
 
   .radio:checked + & {
-    @apply border-link bg-primary/15 [--dot:var(--color-link)] dark:border-primary dark:bg-primary/20 dark:[--dot:var(--color-primary)];
+    @apply border-link bg-primary/15 [--dot:var(--color-link)] dark:border-primary dark:bg-primary/15 dark:[--dot:var(--color-primary)];
 
     /* bolder without getting wider, which would push the other options aside */
     -webkit-text-stroke-width: 0.05em;

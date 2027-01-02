@@ -81,7 +81,14 @@ const ZoneSelect: React.FC<Props> = ({ value, onChange }) => {
   );
 
   const styles: StylesConfig<ZoneOption, true> = {
-    control: (base) => ({ ...base, background: 'inherit' }),
+    control: (base, { isFocused }) => ({
+      ...base,
+      background: 'inherit',
+      borderColor: isFocused ? 'var(--color-primary)' : 'inherit',
+      borderRadius: 'var(--radius-xl)',
+      boxShadow: isFocused ? '0 0 0 2px color-mix(in oklab, var(--color-primary) 30%, transparent)' : 'none',
+      '&:hover': {},
+    }),
     valueContainer: (base) => ({ ...base, display: 'flex' }),
     placeholder: (base) => ({
       ...base,
@@ -96,6 +103,8 @@ const ZoneSelect: React.FC<Props> = ({ value, onChange }) => {
     menu: (base) => ({
       ...base,
       background: 'inherit',
+      borderRadius: 'var(--radius-xl)',
+      overflow: 'hidden',
       opacity: menu === 'open' ? 1 : 0,
       pointerEvents: menu === 'open' ? undefined : 'none',
       transition: 'opacity var(--crossfade-duration) ease-in-out',
@@ -110,9 +119,9 @@ const ZoneSelect: React.FC<Props> = ({ value, onChange }) => {
     option: (base, state) => ({
       ...base,
       background: undefined,
-      backgroundColor: state.isFocused ? '#888888' : 'transparent',
-      color: 'inherit',
-      transition: 'background-color 100ms ease-in-out',
+      backgroundColor: state.isFocused ? 'var(--color-link)' : 'transparent',
+      color: state.isFocused ? 'var(--color-white)' : 'inherit',
+      transition: 'color 100ms ease-in-out, background-color 100ms ease-in-out',
     }),
   };
 

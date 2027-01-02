@@ -1,8 +1,16 @@
 @reference "../../../styles/globals.css";
 
+.select {
+  @apply relative;
+}
+
+.framed {
+  @apply field-frame;
+}
+
 /* Its label is drawn by the reel, while its options keep their own colors in the list that opens. */
 .operatorSelector {
-  @apply w-full h-10 pl-3 pr-6 appearance-none cursor-pointer disabled:cursor-not-allowed;
+  @apply w-full h-10 pl-3 pr-6 appearance-none rounded-[inherit] bg-transparent outline-none cursor-pointer disabled:cursor-not-allowed;
 
   color: transparent;
 

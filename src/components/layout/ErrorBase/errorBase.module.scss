@@ -21,10 +21,6 @@
   @apply font-light text-4xl mt-5 mb-5;
 }
 
-.button {
-  @apply text-white;
-}
-
 @keyframes appear {
   0% {
     opacity: 0;

@@ -1,7 +1,7 @@
 @reference "../../../styles/globals.css";
 
 .userDropdownButton {
-  @apply flex flex-row items-center px-2 rounded-sm bg-indigo-600 text-white ml-2 mr-2;
+  @apply flex flex-row items-center px-3 rounded-lg bg-link text-white ml-2 mr-2;
 }
 
 .discordIcon {
@@ -18,7 +18,7 @@
 
 /* Hidden rather than undisplayed, so that it fades out in browsers that can't transition display, like Firefox. */
 .dropdownContent {
-  @apply absolute bg-black shadow-sm z-10 top-full right-0 w-full;
+  @apply absolute overflow-hidden rounded-xl bg-black shadow-sm z-10 top-full right-0 w-full;
 
   --dropdown-offset: -0.5rem;
 
@@ -37,7 +37,7 @@
 }
 
 .dropdownItem {
-  @apply block px-4 py-2 text-white hover:bg-indigo-600 w-full;
+  @apply block px-4 py-2 text-white hover:bg-link w-full;
 }
 
 .dropdown:focus-within .dropdownContent {

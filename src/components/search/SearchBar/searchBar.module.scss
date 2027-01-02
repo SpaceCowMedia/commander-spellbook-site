@@ -19,7 +19,7 @@
 /* typed text only ever has to contrast with the background, so it stays put
    across states; the placeholder is what shifts on focus */
 .homepageInput {
-  @apply bg-white text-gray-800;
+  @apply rounded-sm bg-white text-gray-800;
 }
 
 .homepageInput::placeholder {
@@ -120,7 +120,7 @@
 }
 
 .mobileMenuButton {
-  @apply flex flex-row grow items-center w-1/3 rounded-sm py-1 px-2 border border-light mx-2 md:hidden;
+  @apply flex flex-row grow items-center w-1/3 rounded-lg py-1 px-2 border border-light mx-2 md:hidden;
 }
 
 .mobileMenuButton:hover {
