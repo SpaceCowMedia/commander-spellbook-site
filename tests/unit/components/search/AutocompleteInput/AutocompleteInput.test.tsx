@@ -75,3 +75,12 @@ test('closes the list as soon as the focus leaves the input', async () => {
   await user.tab();
   expect(suggestions()).toEqual([]);
 });
+
+test('lets Tab leave the input while nothing is suggested', async () => {
+  const user = userEvent.setup();
+  const { input, onSelect } = renderInput();
+  await user.click(input);
+  await user.tab();
+  expect(input).not.toHaveFocus();
+  expect(onSelect).not.toHaveBeenCalled();
+});

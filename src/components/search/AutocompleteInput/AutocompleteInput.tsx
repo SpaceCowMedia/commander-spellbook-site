@@ -365,7 +365,7 @@ const AutocompleteInput: React.FC<Props> = ({
     if (selection) {
       e.preventDefault();
       handleSelect(selection);
-    } else if (arrowCounter === typedTextIndex) {
+    } else if (showTypedTextOption && arrowCounter === typedTextIndex) {
       e.preventDefault();
       handleTypedTextSelect();
     }
