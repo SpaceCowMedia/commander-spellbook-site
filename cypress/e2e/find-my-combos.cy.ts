@@ -72,6 +72,8 @@ describe('Find My Combos', () => {
     cy.get('#commander-variant-grouping input[value="ungrouped"]').should('be.checked');
 
     cy.get(`${COMMANDER_COMBOS} .forward-button`).first().click();
+    // React ignores the clicks between the start of a view transition and its update of the page.
+    cy.get(`${COMMANDER_COMBOS} .back-button`).first().should('be.visible');
     cy.contains('#commander-variant-grouping label', 'By combo').click();
     expectTransitionType('resort');
     cy.get(`${COMMANDER_COMBOS} .back-button`).should('not.be.visible');

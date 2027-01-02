@@ -161,7 +161,6 @@ const Search: TransitionPage<Props> = ({ combos, page, bannedCombos, error, feat
                 id="top-pagination"
                 currentPage={pageNumber}
                 hasNextPage={hasNextPage}
-                aria-hidden="true"
                 onGoForward={goForward}
                 onGoBack={goBack}
               />
@@ -179,9 +178,9 @@ const Search: TransitionPage<Props> = ({ combos, page, bannedCombos, error, feat
                 id="bottom-pagination"
                 currentPage={pageNumber}
                 hasNextPage={hasNextPage}
-                aria-hidden="true"
                 onGoForward={goForward}
                 onGoBack={goBack}
+                className="mt-3"
               />
             </div>
           ) : featured ? (

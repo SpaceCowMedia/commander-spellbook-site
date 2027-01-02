@@ -14,6 +14,8 @@ export interface SearchOptionsProps {
   onGroupByComboChange: (groupByCombo: boolean) => unknown;
   // Tells the selects apart from those of other results on the same page.
   idPrefix?: string;
+  // Within the sides of a page already, rather than across all of it.
+  nested?: boolean;
   // Follows the selects in the bar, like the buttons turning the pages.
   children?: React.ReactNode;
 }
@@ -26,10 +28,11 @@ const SearchOptions: React.FC<SearchOptionsProps> = ({
   onOrderChange,
   onGroupByComboChange,
   idPrefix = '',
+  nested = false,
   children,
 }) => (
   <div className="border-b border-light">
-    <div className={classNames('container', styles.bar)}>
+    <div className={classNames(!nested && 'container', styles.bar)}>
       <div className={styles.sort}>
         <div aria-hidden="true">Sorted by</div>
         <StyledSelect

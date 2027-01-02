@@ -11,7 +11,7 @@ interface Props {
   // Tells these results apart from others on the same page that turn on their own.
   owner?: string;
   // The bar of the search, which then holds the top buttons.
-  options?: Omit<SearchOptionsProps, 'children'>;
+  options?: Omit<SearchOptionsProps, 'children' | 'nested'>;
   onGoBack: () => unknown;
   onGoForward: () => unknown;
   children: React.ReactNode;
@@ -34,6 +34,7 @@ const PagedResults: React.FC<Props> = ({ id, page, hasNextPage, owner, options, 
           hasNextPage={hasNextPage}
           onGoBack={goBack}
           onGoForward={goForward}
+          className={position === 'top' && options ? undefined : 'mt-3'}
         />
       )}
     </Reveal>
@@ -43,7 +44,7 @@ const PagedResults: React.FC<Props> = ({ id, page, hasNextPage, owner, options, 
   return (
     <div ref={ref} className="w-full">
       {options ? (
-        <SearchOptions {...options}>
+        <SearchOptions {...options} nested>
           {/* Keeps the buttons on the right, on the row of the options or wrapped on one of their own. */}
           <div className="flex grow justify-end min-h-2">{topPagination}</div>
         </SearchOptions>

@@ -1,7 +1,8 @@
 @reference "../../../styles/globals.css";
 
+/* As tall as the selects and the switch it shares the bar of the search with. */
 .navButton {
-  @apply relative inline-flex items-center px-4 py-2 text-sm font-semibold rounded-xl text-link hover:bg-primary/15 focus-visible:outline-3 focus-visible:outline-primary/50 dark:text-primary dark:hover:bg-primary/15 cursor-pointer;
+  @apply relative inline-flex h-10.5 items-center px-3 font-semibold rounded-xl text-link hover:bg-primary/15 focus-visible:outline-3 focus-visible:outline-primary/50 dark:text-primary dark:hover:bg-primary/15 cursor-pointer;
 
   transition:
     opacity 150ms ease-in-out,
@@ -14,14 +15,6 @@
   transition:
     opacity 150ms ease-in-out,
     visibility 0s 150ms;
-}
-
-.navButton:first-child {
-  @apply ml-0;
-}
-
-.navButton:last-child {
-  @apply mr-0;
 }
 
 .navIcon {
