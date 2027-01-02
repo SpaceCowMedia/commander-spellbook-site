@@ -22,8 +22,19 @@ describe('splitSteps', () => {
     expect(splitSteps(description)).toEqual(STEPS);
   });
 
-  test('splits numbered steps that end without a full stop', () => {
-    expect(splitSteps('1. Cast Twiddle\n2. Repeat')).toEqual(['Cast Twiddle', 'Repeat']);
+  test.each(['1. Cast Twiddle\n2. Repeat', 'step 1: Cast Twiddle\nstep 2: Repeat', 'Cast Twiddle \r\n\r\n Repeat'])(
+    'splits steps that end without a full stop: %j',
+    (description) => {
+      expect(splitSteps(description)).toEqual(['Cast Twiddle', 'Repeat']);
+    },
+  );
+
+  test('splits before a line that starts with a symbol', () => {
+    expect(splitSteps('Untap all lands\n{T}: Add {G}')).toEqual(['Untap all lands', '{T}: Add {G}']);
+  });
+
+  test('splits after a full stop before a lowercase letter', () => {
+    expect(splitSteps('Cast Twiddle. \nrepeat.')).toEqual(['Cast Twiddle.', 'repeat.']);
   });
 
   test('splits after a full stop within parentheses or quotes', () => {
