@@ -44,6 +44,28 @@ describe('Combo Submission', () => {
       });
   });
 
+  it('splits a whole description pasted into a step', () => {
+    cy.login();
+    cy.visit('/submit-a-combo/');
+
+    cy.contains('button', 'Add Step').click();
+    cy.contains('button', 'Add Step').click();
+    cy.get('input[placeholder^="e.g. Cast"]').last().type('Win the game.');
+    cy.get('input[placeholder^="e.g. Cast"]')
+      .first()
+      .trigger('paste', {
+        clipboardData: { getData: () => '1. Tap Basalt Monolith.\n2. Untap it.\n3. Repeat.' },
+      });
+    cy.get('input[placeholder^="e.g. Cast"]').should(($steps) =>
+      expect($steps.toArray().map((step) => (step as HTMLInputElement).value)).to.deep.equal([
+        'Tap Basalt Monolith.',
+        'Untap it.',
+        'Repeat.',
+        'Win the game.',
+      ]),
+    );
+  });
+
   // The login page sends its destination through the backend and back to the login completion page,
   // which then opens it. Discord is skipped by logging in directly before following it.
   it('keeps the card to submit a combo with through the login', () => {

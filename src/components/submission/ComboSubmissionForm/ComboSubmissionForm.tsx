@@ -11,6 +11,7 @@ import ErrorMessage, { itemErrors, listLevelErrors } from 'components/submission
 import { ComboSubmissionErrorType } from 'lib/submission/submissions';
 import normalizeQuotes from 'lib/text/normalizeQuotes';
 import freeCastingCardName from 'lib/submission/freeCastingCardName';
+import splitSteps from 'lib/submission/splitSteps';
 import { formatDuration, httpErrorMessage, retryAfterSeconds } from 'lib/http/httpErrors';
 import Alert from 'components/layout/Alert/Alert';
 import ExternalLink from 'components/layout/ExternalLink/ExternalLink';
@@ -433,6 +434,20 @@ const CombSubmissionForm: React.FC<Props> = ({ submission, variant, card: prefil
     stepKeys.remove(index);
   };
 
+  // A whole description pasted into a step fills it with the first of its steps, and new ones with the others.
+  const handlePasteSteps = (event: React.ClipboardEvent<HTMLInputElement>, index: number) => {
+    const pasted = splitSteps(event.clipboardData.getData('text'));
+    if (pasted.length < 2) {
+      return;
+    }
+    event.preventDefault();
+    const { value, selectionStart, selectionEnd } = event.currentTarget;
+    pasted[0] = value.slice(0, selectionStart ?? value.length) + pasted[0];
+    pasted[pasted.length - 1] += value.slice(selectionEnd ?? value.length);
+    setSteps(steps.toSpliced(index, 1, ...pasted));
+    pasted.slice(1).forEach((_, added) => stepKeys.add(index + 1 + added));
+  };
+
   const confirmSubmit = async () => {
     setSubmitting(true);
     setErrorObj(undefined);
@@ -713,6 +728,7 @@ const CombSubmissionForm: React.FC<Props> = ({ submission, variant, card: prefil
                             ...steps.slice(index + 1),
                           ])
                         }
+                        onPaste={(event) => handlePasteSteps(event, index)}
                       />
                       <button
                         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-danger text-white transition hover:scale-110"
