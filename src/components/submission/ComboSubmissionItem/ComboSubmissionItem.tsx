@@ -53,7 +53,8 @@ const ComboSubmissionItem: React.FC<Props> = ({ submission: initialSubmission })
         alert(
           "An error occurred while deleting the submission. It is possible that you don't have the permission to delete it, maybe because an editor already took action on it.",
         );
-        refreshSubmission();
+        // It may have been deleted elsewhere, and then there is nothing to refresh
+        refreshSubmission().catch((err) => console.warn('Error refreshing the submission', err));
       });
   };
 

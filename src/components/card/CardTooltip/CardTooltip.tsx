@@ -95,7 +95,7 @@ const CardTooltip: React.FC<Props> = ({
         setUnavailable(!found?.imageUriFrontNormal);
       })
       .catch((error) => {
-        console.error('Error fetching the card to preview', error);
+        console.warn('Error fetching the card to preview', error);
         setUnavailable(true);
       });
   };

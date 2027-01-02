@@ -1,36 +1,29 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { EstimateBracketResult, Variant, VariantsApi } from '@space-cow-media/spellbook-client';
+import React, { useMemo } from 'react';
+import { EstimateBracketResult, Variant } from '@space-cow-media/spellbook-client';
 import Reveal from 'components/layout/Reveal/Reveal';
 import ComboResults from 'components/search/ComboResults/ComboResults';
+import ErrorMessage from 'components/submission/ErrorMessage/ErrorMessage';
 import BracketInfo, { BracketSection } from 'components/bracket/BracketInfo/BracketInfo';
-import { apiConfiguration } from 'services/api.service';
 import { BRACKET_RULES, sortReasons } from 'lib/bracket/brackets';
-import { fetchVariantsById, reasonVariantIds } from 'lib/bracket/reasonVariants';
+import { reasonVariantIds } from 'lib/bracket/reasonVariants';
+import useVariantsById from 'lib/bracket/useVariantsById';
 
 interface Props {
   results?: EstimateBracketResult;
+  /* Why there is no estimate. */
+  error?: string;
   deckCombos?: Variant[];
 }
 
 const NO_COMBOS: Variant[] = [];
 
-const DeckBracket = ({ results, deckCombos = NO_COMBOS }: Props) => {
+const DeckBracket = ({ results, error, deckCombos = NO_COMBOS }: Props) => {
   const known = useMemo(() => new Map(deckCombos.map((combo) => [combo.id, combo])), [deckCombos]);
   const missingIds = useMemo(
     () => (results ? reasonVariantIds(results.reasons).filter((id) => !known.has(id)) : []),
     [results, known],
   );
-  const [fetched, setFetched] = useState<Variant[]>([]);
-
-  useEffect(() => {
-    setFetched([]);
-    if (!missingIds.length) {
-      return;
-    }
-    fetchVariantsById(new VariantsApi(apiConfiguration()), missingIds)
-      .then(setFetched)
-      .catch((error) => console.error('Error fetching the combos of the bracket estimate', error));
-  }, [missingIds]);
+  const { variants: fetched = NO_COMBOS, error: fetchError } = useVariantsById(missingIds);
 
   const combos = useMemo(() => {
     const all = new Map(known);
@@ -45,7 +38,10 @@ const DeckBracket = ({ results, deckCombos = NO_COMBOS }: Props) => {
 
   return (
     <div className="py-4">
-      <BracketInfo subject="deck" verdicts={results?.verdicts} reasons={results?.reasons} cards={cards}>
+      <BracketInfo subject="deck" verdicts={results?.verdicts} reasons={results?.reasons} cards={cards} error={error}>
+        <ErrorMessage announced>
+          {fetchError && `Some of the combos behind these reasons could not be loaded. ${fetchError}`}
+        </ErrorMessage>
         <Reveal>
           {results &&
             sortReasons(results.reasons).map((reason) => {

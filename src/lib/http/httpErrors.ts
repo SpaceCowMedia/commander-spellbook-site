@@ -1,3 +1,5 @@
+import { FetchError } from '@space-cow-media/spellbook-client';
+
 const DEFAULT_RETRY_AFTER_SECONDS = 60;
 
 export function retryAfterSeconds(response?: Response, fallback: number = DEFAULT_RETRY_AFTER_SECONDS): number {
@@ -17,6 +19,10 @@ export function retryAfterSeconds(response?: Response, fallback: number = DEFAUL
 }
 
 export function httpErrorStatus(err: unknown): number | undefined {
+  // The API could not be reached at all
+  if (err instanceof FetchError) {
+    return 503;
+  }
   const response = (err as { response?: Response } | undefined)?.response;
   return response?.status ?? (err as { status?: number } | undefined)?.status;
 }
@@ -97,4 +103,20 @@ export function apiErrorMessage(status: number, retryAfter?: number): string {
     default:
       return 'Something went wrong. Please try again in a few minutes.';
   }
+}
+
+// The JSON the API explains an error with. What stands in front of the API can answer in its place, with any other body.
+export async function errorBody(err: unknown): Promise<Record<string, unknown>> {
+  try {
+    return { ...(await (err as { response: Response }).response.clone().json()) };
+  } catch {
+    return {};
+  }
+}
+
+// Why something could not be loaded: what is wrong with the query, when that was rejected, or what the status means
+export async function loadingErrorMessage(err: unknown): Promise<string> {
+  const status = httpErrorStatus(err) ?? 500;
+  const { q } = status === 400 ? await errorBody(err) : {};
+  return q ? [q].flat().join(' ') : apiErrorMessage(status, rateLimitRetryAfterSeconds(err));
 }

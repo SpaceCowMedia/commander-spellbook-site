@@ -9,7 +9,7 @@ import ComboResults from 'components/search/ComboResults/ComboResults';
 import NoCombosFound from 'components/search/NoCombosFound/NoCombosFound';
 import SpellbookHead from 'components/layout/SpellbookHead/SpellbookHead';
 import { withApiErrorPage } from 'lib/http/apiErrorPage';
-import { httpErrorStatus } from 'lib/http/httpErrors';
+import { httpErrorStatus, loadingErrorMessage } from 'lib/http/httpErrors';
 import ArtCircle from 'components/card/ArtCircle/ArtCircle';
 import { ExplainQueryApi, PropertiesApi, Variant, VariantsApi } from '@space-cow-media/spellbook-client';
 import { apiConfiguration } from 'services/api.service';
@@ -200,23 +200,15 @@ Search.transitionKey = queryTransitionKey('q');
 
 export default Search;
 
-interface ErrorWithResponse extends Error {
-  response: Response;
-}
-
-// The backend describes a rejected query in the body of its error response. A 400 can also come from
-// in front of it though — a proxy answering with an empty body — so a body that is not the expected
-// JSON leaves the generic message in place instead of throwing from here.
-const readQueryError = async (error: unknown): Promise<string | string[] | undefined> => {
-  const thrown = error as { q?: string | string[] } | ErrorWithResponse | null;
-  if (thrown && 'response' in thrown) {
-    try {
-      return ((await thrown.response.json()) as { q?: string | string[] }).q;
-    } catch {
-      return undefined;
-    }
+// The name of a tab of featured combos on the home page, which the results do without if it can't be loaded
+const featuredTitle = async (propertiesApi: PropertiesApi, tab: string): Promise<string | null> => {
+  try {
+    const { results } = await propertiesApi.propertiesList();
+    return results.find(({ key }) => key === `featured_combos_title_${Number(tab)}`)?.value || null;
+  } catch (error) {
+    console.error('Error fetching the title of the featured combos', error);
+    return '';
   }
-  return thrown?.q;
 };
 
 export const getServerSideProps = withApiErrorPage(async (context) => {
@@ -258,17 +250,8 @@ export const getServerSideProps = withApiErrorPage(async (context) => {
   let featured: string | null = null;
   const featuredMatch = query.match(/^is:featured(?:-(\d+))?$/);
   if (featuredMatch) {
-    const featuredNumber = featuredMatch[1] ? Number(featuredMatch[1]) : null;
-    if (featuredNumber) {
-      const propertiesApi = new PropertiesApi(configuration);
-      const res = await propertiesApi.propertiesList();
-      const property = res.results.find((data) => data.key === `featured_combos_title_${featuredNumber}`);
-      if (property && property.value) {
-        featured = property.value;
-      }
-    } else {
-      featured = '';
-    }
+    const tab = featuredMatch[1];
+    featured = Number(tab) ? await featuredTitle(new PropertiesApi(configuration), tab) : '';
   }
   const isQueryMissingFormat = usesDefaultFormat(query);
   if (isQueryMissingFormat) {
@@ -339,13 +322,11 @@ export const getServerSideProps = withApiErrorPage(async (context) => {
     if (httpErrorStatus(error) !== 400) {
       throw error;
     }
-    const q = await readQueryError(error);
-    const error_message = q ? (Array.isArray(q) ? q.join('. ') : q) : 'An error occurred while searching for combos.';
     return {
       props: {
         combos: [],
         page: context.query.page || 1,
-        error: error_message,
+        error: await loadingErrorMessage(error),
       },
     };
   }

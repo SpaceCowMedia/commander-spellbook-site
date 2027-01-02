@@ -1,7 +1,14 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { BracketReason, RuleEnum, Variant, VariantDetail, VerdictEnum } from '@space-cow-media/spellbook-client';
+import {
+  BracketReason,
+  ResponseError,
+  RuleEnum,
+  Variant,
+  VariantDetail,
+  VerdictEnum,
+} from '@space-cow-media/spellbook-client';
 import ComboBracket from 'components/bracket/ComboBracket/ComboBracket';
 
 const { fetchVariantsById } = vi.hoisted(() => ({ fetchVariantsById: vi.fn() }));
@@ -113,6 +120,23 @@ test('names the cards of a reason and fetches the other combos they make once', 
   expect(await screen.findByTestId('other-combos')).toHaveTextContent('1-3');
   expect(fetchVariantsById).toHaveBeenCalledTimes(1);
   expect(fetchVariantsById).toHaveBeenCalledWith(expect.anything(), ['1-3']);
+});
+
+test('says why the other combos could not be loaded', async () => {
+  const logged = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  fetchVariantsById.mockRejectedValue(new ResponseError(new Response('', { status: 503 })));
+  const reason = {
+    rule: RuleEnum.TwoCardCombo,
+    notAllowed: [1, 2, 3],
+    judgementCall: [],
+    cards: [],
+    variants: ['1-3'],
+  };
+  render(<ComboBracket combo={combo('1-2', [reason], 'NNNAA')} />);
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'These combos could not be loaded. The server is temporarily unavailable.',
+  );
+  logged.mockRestore();
 });
 
 test('says when no bracket allows the combo', () => {

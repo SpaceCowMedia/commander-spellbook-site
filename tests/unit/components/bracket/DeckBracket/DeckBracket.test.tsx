@@ -6,6 +6,7 @@ import {
   CardsApi,
   EstimateBracketResult,
   PaginatedCardDetailList,
+  ResponseError,
   RuleEnum,
   Variant,
   VerdictEnum,
@@ -76,6 +77,23 @@ test('makes no request when the deck results hold every combo', () => {
   expect(fetchVariantsById).not.toHaveBeenCalled();
 });
 
+test('lists the combos it has when the others could not be loaded, saying so', async () => {
+  const logged = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  fetchVariantsById.mockRejectedValue(new ResponseError(new Response('', { status: 503 })));
+  render(<DeckBracket results={estimate} deckCombos={[{ id: '1-2', uses: [] } as unknown as Variant]} />);
+  expect(await screen.findByRole('alert')).toHaveTextContent('The server is temporarily unavailable.');
+  expect(screen.getByText('1-2')).toBeInTheDocument();
+  logged.mockRestore();
+});
+
+test('says why there is no estimate instead of waiting for it', () => {
+  render(<DeckBracket error="The server took too long to answer." />);
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    'The estimate could not be loaded. The server took too long to answer.',
+  );
+  expect(fetchVariantsById).not.toHaveBeenCalled();
+});
+
 test('previews a game changer that is in none of the combos, fetching it on the first hover only', async () => {
   cardsList.mockResolvedValue(foundCards('Smothering Tithe'));
   render(<DeckBracket results={withGameChangers('Smothering Tithe')} />);
@@ -104,7 +122,7 @@ test('previews a game changer that is in none of the combos on tap', async () =>
 });
 
 test('asks again for a card that failed to load on the next hover', async () => {
-  const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const logged = vi.spyOn(console, 'warn').mockImplementation(() => {});
   cardsList.mockRejectedValueOnce(new Error('offline')).mockResolvedValue(foundCards('Ancient Tomb'));
   render(<DeckBracket results={withGameChangers('Ancient Tomb')} />);
 

@@ -111,7 +111,8 @@ interface Props {
   reasons?: BracketReason[];
   cards?: Map<string, Card>;
   reasonSource?: (reason: BracketReason) => React.ReactNode;
-  failed?: boolean;
+  /* Why the verdicts could not be loaded. */
+  error?: string;
   notice?: React.ReactNode;
   children?: React.ReactNode;
 }
@@ -150,16 +151,7 @@ export const BracketSection: React.FC<{ id?: string; title: React.ReactNode; chi
   </div>
 );
 
-const BracketInfo: React.FC<Props> = ({
-  subject,
-  verdicts,
-  reasons,
-  cards,
-  reasonSource,
-  failed = false,
-  notice,
-  children,
-}) => {
+const BracketInfo: React.FC<Props> = ({ subject, verdicts, reasons, cards, reasonSource, error, notice, children }) => {
   const [previewed, setPreviewed] = useState<number>();
   const [pinned, setPinned] = useState<number>();
   const shown = verdicts ? (previewed ?? pinned) : undefined;
@@ -185,7 +177,7 @@ const BracketInfo: React.FC<Props> = ({
       )}
     </div>
   ) : (
-    !failed && (
+    !error && (
       <Placeholders>
         <div className={styles.namePlaceholder}>
           <PlaceholderText maxLength={40} />
@@ -236,8 +228,8 @@ const BracketInfo: React.FC<Props> = ({
 
         <div className={styles.factors}>
           <h3 className={styles.label}>What raises the bracket</h3>
-          <Swap id={String(!!reasons || failed)}>
-            {reasons || failed ? (
+          <Swap id={String(!!reasons || !!error)}>
+            {reasons || error ? (
               <div className={styles.known}>
                 {notice}
                 {reasons && (
@@ -296,8 +288,10 @@ const BracketInfo: React.FC<Props> = ({
                     )}
                   </ul>
                 )}
-                {failed && (
-                  <p className={styles.note}>The estimate could not be loaded. Reload the page to try again.</p>
+                {error && (
+                  <p role="alert" className={styles.note}>
+                    The estimate could not be loaded. {error}
+                  </p>
                 )}
               </div>
             ) : (

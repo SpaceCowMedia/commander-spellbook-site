@@ -1,13 +1,13 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import pluralize from 'pluralize';
-import { BracketReason, Variant, VariantDetail, VariantsApi } from '@space-cow-media/spellbook-client';
+import { BracketReason, VariantDetail } from '@space-cow-media/spellbook-client';
 import Icon from 'components/ui/Icon/Icon';
 import Loader from 'components/ui/Loader/Loader';
 import Swap from 'components/layout/Swap/Swap';
 import ComboResults from 'components/search/ComboResults/ComboResults';
 import BracketInfo, { BracketSection } from 'components/bracket/BracketInfo/BracketInfo';
-import { apiConfiguration } from 'services/api.service';
-import { fetchVariantsById, reasonVariantIds } from 'lib/bracket/reasonVariants';
+import { reasonVariantIds } from 'lib/bracket/reasonVariants';
+import useVariantsById from 'lib/bracket/useVariantsById';
 import styles from './comboBracket.module.scss';
 
 interface Props {
@@ -20,22 +20,7 @@ function otherVariantCount(reason: BracketReason, comboId: string): number {
 
 const ComboBracket: React.FC<Props> = ({ combo }) => {
   const otherIds = useMemo(() => reasonVariantIds(combo.bracketReasons, combo.id), [combo]);
-  const [otherCombos, setOtherCombos] = useState<Variant[]>();
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    setOtherCombos(undefined);
-    setFailed(false);
-    if (!otherIds.length) {
-      return;
-    }
-    fetchVariantsById(new VariantsApi(apiConfiguration()), otherIds)
-      .then(setOtherCombos)
-      .catch((error) => {
-        console.error('Error fetching the combos made by the cards of this combo', error);
-        setFailed(true);
-      });
-  }, [otherIds]);
+  const { variants: otherCombos, error } = useVariantsById(otherIds);
 
   const cards = useMemo(() => new Map(combo.uses.map(({ card }) => [card.name, card])), [combo]);
 
@@ -70,11 +55,11 @@ const ComboBracket: React.FC<Props> = ({ combo }) => {
     >
       {otherIds.length > 0 && (
         <BracketSection id="combo-bracket-other-combos" title="Other combos in these cards">
-          <Swap id={otherCombos ? 'combos' : failed ? 'failed' : 'loading'}>
+          <Swap id={otherCombos ? 'combos' : error ? 'failed' : 'loading'}>
             {otherCombos ? (
               <ComboResults results={otherCombos} hideVariants />
-            ) : failed ? (
-              <p>These combos could not be loaded. Reload the page to try again.</p>
+            ) : error ? (
+              <p role="alert">These combos could not be loaded. {error}</p>
             ) : (
               <Loader />
             )}

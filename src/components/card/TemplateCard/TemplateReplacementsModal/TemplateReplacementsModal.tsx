@@ -8,6 +8,8 @@ import { ReplacementCard } from 'lib/card/replacements';
 import CardLink from 'components/card/CardLink/CardLink';
 import { cachedTemplateReplacements } from 'lib/card/templateReplacementsCache';
 import FadingImage from 'components/ui/FadingImage/FadingImage';
+import ErrorMessage from 'components/submission/ErrorMessage/ErrorMessage';
+import { loadingErrorMessage } from 'lib/http/httpErrors';
 import LoadMoreButton from 'components/ui/LoadMoreButton/LoadMoreButton';
 import Reveal from 'components/layout/Reveal/Reveal';
 import Swap from 'components/layout/Swap/Swap';
@@ -35,6 +37,7 @@ const TemplateReplacementsModal: React.FC<Props> = ({ template, textTrigger, ope
   const setIsOpen = onOpenChange ?? setLocalOpen;
   const [count, setCount] = useState<number | undefined>(undefined);
   const [nextPage, setNextPage] = useState<number | undefined>(0);
+  const [error, setError] = useState('');
   const [results, setResults] = useState<ReplacementCard[]>([]);
   // Only the last row moves when cards are added after it, and it is in the last page.
   const [pageStarts, setPageStarts] = useState<number[]>([]);
@@ -50,6 +53,7 @@ const TemplateReplacementsModal: React.FC<Props> = ({ template, textTrigger, ope
     try {
       const page = await cachedTemplateReplacements(template.template, nextPage);
       const show = () => {
+        setError('');
         setCount(page.count);
         setNextPage(page.nextPage);
         setPageStarts(pageStarts.concat(results.length));
@@ -64,11 +68,9 @@ const TemplateReplacementsModal: React.FC<Props> = ({ template, textTrigger, ope
       } else {
         show();
       }
-    } catch (error) {
-      console.error(error);
-      if (!more) {
-        setNextPage(undefined);
-      }
+    } catch (err) {
+      console.error(err);
+      setError(await loadingErrorMessage(err));
       setLoading(false);
     }
   };
@@ -155,14 +157,15 @@ const TemplateReplacementsModal: React.FC<Props> = ({ template, textTrigger, ope
             </div>
           )}
         </Swap>
+        <ErrorMessage announced>{error && `The cards could not be loaded. ${error}`}</ErrorMessage>
         <ViewTransition update={BUTTON_MOVE} default="none">
           <div className="replacementsFooter flex justify-center w-full mt-3">
             <LoadMoreButton
-              available={nextPage !== undefined && nextPage > 0}
+              available={nextPage !== undefined && (nextPage > 0 || !!error)}
               loading={loading}
-              onClick={() => fetchNextResults(true)}
+              onClick={() => fetchNextResults(results.length > 0)}
             >
-              Load More
+              {error ? 'Try again' : 'Load More'}
             </LoadMoreButton>
           </div>
         </ViewTransition>

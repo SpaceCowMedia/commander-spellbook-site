@@ -4,17 +4,16 @@ import styles from './find-my-combos.module.scss';
 import ArtCircle from 'components/card/ArtCircle/ArtCircle';
 import SpellbookHead from 'components/layout/SpellbookHead/SpellbookHead';
 import { isValidHttpUrl } from 'lib/http/urlCheck';
-import ErrorMessage from 'components/submission/ErrorMessage/ErrorMessage';
+import ErrorMessage, { errorLines } from 'components/submission/ErrorMessage/ErrorMessage';
+import { ErrorDetail } from 'lib/submission/submissions';
 import { useRouter } from 'next/router';
 import {
   CardListFromTextApi,
   CardListFromUrlApi,
   Deck,
   FindMyCombosApi,
-  InvalidUrlResponse,
   DeckToJSON,
   DeckFromJSON,
-  ResponseError,
   EstimateBracketApi,
   EstimateBracketResult,
   ExplainQueryApi,
@@ -45,7 +44,7 @@ import DeckBracket from 'components/bracket/DeckBracket/DeckBracket';
 import Loader from 'components/ui/Loader/Loader';
 import { bracketHeadline } from 'lib/bracket/brackets';
 import useFoolsDay from 'lib/foolsDay';
-import { apiErrorMessage, httpErrorStatus, rateLimitRetryAfterSeconds } from 'lib/http/httpErrors';
+import { errorBody, httpErrorStatus, loadingErrorMessage } from 'lib/http/httpErrors';
 import SearchInput from 'components/search/SearchInput/SearchInput';
 import commanderCombosQuery, { COMMANDER_COMBOS_PAGE_SIZE } from 'lib/commanderCombosQuery';
 import cardByName from 'lib/card/cardByName';
@@ -128,7 +127,9 @@ const FindMyCombos: React.FC = () => {
   const analysisCount = useRef(0);
   const [restored, setRestored] = useState(false);
   const [commanderCombos, setCommanderCombos] = useState<CommanderCombos>();
+  const [commanderCombosError, setCommanderCombosError] = useState('');
   const [bracketInfo, setBracketInfo] = useState<EstimateBracketResult>();
+  const [bracketError, setBracketError] = useState('');
   const foolsDay = useFoolsDay();
   // When restoring from cache, hold the target scroll position until `results` commits.
   // useLayoutEffect below applies it before paint so we never scroll into a still-empty page.
@@ -155,31 +156,10 @@ const FindMyCombos: React.FC = () => {
   };
 
   const handleFindMyCombosError = async (err: unknown) => {
-    const status = httpErrorStatus(err);
     // Only a rejected decklist comes with the reasons it was rejected
-    if (status !== 400) {
-      setDecklistErrors([apiErrorMessage(status ?? 500, rateLimitRetryAfterSeconds(err))]);
-      return;
-    }
-    const error = err as ResponseError;
-    const body = JSON.parse(await error.response.text());
-    const errorMessages: string[] = [];
-    if (Array.isArray(body.main)) {
-      body.main.forEach((message: string) => {
-        if (typeof message === 'string') {
-          errorMessages.push(message);
-        }
-      });
-    }
-    Object.keys(body.main).forEach((key) => {
-      if (body.main[key].card) {
-        errorMessages.push(`Card #${key}: ${body.main[key].card}`);
-      }
-      if (body.main[key].quantity) {
-        errorMessages.push(`Card #${key} quantity: ${body.main[key].quantity}`);
-      }
-    });
-    setDecklistErrors(errorMessages);
+    const { q, ...rejected } = httpErrorStatus(err) === 400 ? await errorBody(err) : {};
+    const reasons = q ? [] : errorLines(rejected as ErrorDetail);
+    setDecklistErrors(reasons.length > 0 ? reasons : [await loadingErrorMessage(err)]);
   };
 
   const parseDecklist = async (decklistRaw: string, commanderListRaw?: string): Promise<Decklist> => {
@@ -277,7 +257,9 @@ const FindMyCombos: React.FC = () => {
 
   const lookupCommanderCombos = async (decklist: Decklist, queryValue: string): Promise<void> => {
     setCommanderCombos(undefined);
+    setCommanderCombosError('');
     let found: CommanderCombos | undefined;
+    let failure = '';
     try {
       const commanders = (await Promise.all(decklist.deck.commanders.map(({ card }) => cardByName(card)))).filter(
         (card) => card !== undefined,
@@ -294,9 +276,11 @@ const FindMyCombos: React.FC = () => {
         found = { query, combos: page.results, count: page.count ?? page.results.length };
       }
     } catch (error) {
-      console.error('Failed to fetch the combos of the commanders', error);
+      console.warn('Failed to fetch the combos of the commanders', error);
+      failure = await loadingErrorMessage(error);
     }
     setCommanderCombos(found);
+    setCommanderCombosError(failure);
     mergeResultsCache({
       deckJson: JSON.stringify(DeckToJSON(decklist.deck)),
       commanderCombos: found,
@@ -305,6 +289,7 @@ const FindMyCombos: React.FC = () => {
 
   const lookupBracket = async (decklist: Decklist): Promise<void> => {
     setBracketInfo(undefined);
+    setBracketError('');
     try {
       const bracketInfo = await estimateBracketApi.estimateBracketCreate({
         deckRequest: decklist.deck,
@@ -315,7 +300,8 @@ const FindMyCombos: React.FC = () => {
         bracketInfo,
       });
     } catch (error) {
-      console.error('Failed to fetch bracket info', error);
+      console.warn('Failed to fetch bracket info', error);
+      setBracketError(await loadingErrorMessage(error));
     }
   };
 
@@ -327,7 +313,9 @@ const FindMyCombos: React.FC = () => {
     setDecklistErrors([]);
     setAnalysis(undefined);
     setCommanderCombos(undefined);
+    setCommanderCombosError('');
     setBracketInfo(undefined);
+    setBracketError('');
     setQuery(DEFAULT_FIND_MY_COMBOS_QUERY);
     setAnalyzedQuery(DEFAULT_FIND_MY_COMBOS_QUERY);
     localStorage.removeItem(LOCAL_STORAGE_DECK_STORAGE_KEY);
@@ -478,15 +466,9 @@ const FindMyCombos: React.FC = () => {
       setCurrentlyParsedDeck(decklist);
       analyzeDeck(decklist, query);
     } catch (err) {
-      const status = httpErrorStatus(err);
       // A URL the backend cannot read a deck from is explained in the body, other failures are not
-      if (status === undefined || status === 429 || status >= 500) {
-        setDeckUrlHint(apiErrorMessage(status ?? 500, rateLimitRetryAfterSeconds(err)));
-        return;
-      }
-      const error = err as ResponseError;
-      const body: InvalidUrlResponse = JSON.parse(await error.response.text());
-      setDeckUrlHint(body.detail);
+      const { detail } = httpErrorStatus(err) === 400 ? await errorBody(err) : {};
+      setDeckUrlHint(typeof detail === 'string' ? detail : await loadingErrorMessage(err));
     }
   };
 
@@ -558,6 +540,7 @@ const FindMyCombos: React.FC = () => {
         <DeckCombos
           results={results}
           commanderCombos={commanderCombos}
+          commanderCombosError={commanderCombosError}
           query={analyzedQuery}
           currentlyParsedDeck={analysis?.deck}
         />
@@ -804,12 +787,17 @@ const FindMyCombos: React.FC = () => {
                         title: (
                           <>
                             Bracket Info&nbsp;
-                            <Swap inline id={bracketInfo ? estimateLabel(bracketInfo) : 'loading'}>
-                              {bracketInfo ? `(${estimateLabel(bracketInfo)})` : <Loader />}
+                            <Swap
+                              inline
+                              id={bracketInfo ? estimateLabel(bracketInfo) : bracketError ? 'failed' : 'loading'}
+                            >
+                              {bracketInfo ? `(${estimateLabel(bracketInfo)})` : !bracketError && <Loader />}
                             </Swap>
                           </>
                         ),
-                        content: <DeckBracket results={bracketInfo} deckCombos={results?.included} />,
+                        content: (
+                          <DeckBracket results={bracketInfo} error={bracketError} deckCombos={results?.included} />
+                        ),
                       },
                     ]}
                   />

@@ -271,6 +271,36 @@ describe('Find My Combos', () => {
     cy.get('#combo-filter-query-explanation').should('have.text', explanation('ci:c'));
   });
 
+  it('explains what is wrong with the filter query, and searches again once it is right', () => {
+    cy.get('#combo-filter-query-input').clear();
+    cy.get('#combo-filter-query-input').type('foo:bar');
+    cy.get('#parse-decklist-input').click();
+    cy.contains('[role="alert"]', 'Invalid search query').should('be.visible');
+    cy.get('#parse-decklist-input').should('have.attr', 'aria-busy', 'false');
+
+    cy.get('#combo-filter-query-input').clear();
+    cy.get('#combo-filter-query-input').type('legal:commander');
+    cy.get('#parse-decklist-input').click();
+    cy.get(COMBOS_IN_DECK).should('contain', '1 Combo Found');
+    cy.contains('[role="alert"]', 'Invalid search query').should('not.exist');
+  });
+
+  it('says why the bracket and the combos using the commander could not be loaded', () => {
+    cy.intercept('POST', '**/estimate-bracket*', { statusCode: 503 });
+    cy.intercept('GET', '**/cards/*', { statusCode: 504 });
+    cy.get('#commander-input').type('Basalt Monolith');
+    cy.get('#parse-decklist-input').click();
+    cy.get(COMBOS_IN_DECK).should('contain', '1 Combo Found');
+    cy.contains('[role="alert"]', 'The combos using your commanders could not be loaded.')
+      .should('be.visible')
+      .and('contain', 'The server took too long to answer.');
+
+    cy.contains('[role="tab"]', 'Bracket Info').click();
+    cy.get('#deck-bracket')
+      .should('contain', 'The estimate could not be loaded.')
+      .and('contain', 'The server is temporarily unavailable.');
+  });
+
   it('turns the pages of the combos found', () => {
     // The test database is too small to fill a page, so the combo found is repeated over a page and a half, each
     // copy from a combo of its own so that they are not grouped together.

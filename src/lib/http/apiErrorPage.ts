@@ -1,5 +1,4 @@
 import { GetServerSideProps } from 'next';
-import { FetchError } from '@space-cow-media/spellbook-client';
 import { httpErrorStatus, retryAfterSeconds } from './httpErrors';
 
 export interface ApiErrorProps {
@@ -18,8 +17,7 @@ export function withApiErrorPage(getServerSideProps: GetServerSideProps): GetSer
     try {
       return await getServerSideProps(context);
     } catch (error) {
-      // The API could not be reached at all
-      const status = error instanceof FetchError ? 503 : httpErrorStatus(error);
+      const status = httpErrorStatus(error);
       if (status === undefined || status < 400) {
         throw error;
       }

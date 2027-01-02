@@ -9,6 +9,7 @@ import LoadingLabel from 'components/layout/LoadingLabel/LoadingLabel';
 import Reveal from 'components/layout/Reveal/Reveal';
 import Swap from 'components/layout/Swap/Swap';
 import { apiConfiguration } from 'services/api.service';
+import { loadingErrorMessage } from 'lib/http/httpErrors';
 import { DEFAULT_ORDER, DEFAULT_SORT } from 'lib/constants';
 import { ORDER_OPTIONS, SORT_OPTIONS, toApiOrdering } from 'lib/sorting';
 import { formatCount } from 'lib/seo';
@@ -55,7 +56,7 @@ const ComboExplorer: React.FC<Props> = ({
   const [outdated, setOutdated] = useState(false);
   const [count, setCount] = useState(initialCount);
   const [loading, setLoading] = useState(!initialCombos);
-  const [failed, setFailed] = useState(false);
+  const [error, setError] = useState('');
   const latestRequest = useRef(0);
   const { combos } = listing;
   const viewAllCount = searchCount ?? count;
@@ -77,12 +78,13 @@ const ComboExplorer: React.FC<Props> = ({
       }
       setListing({ id: request, sort: newSort, combos: page.results });
       setOutdated(false);
-      setFailed(false);
+      setError('');
       setCount((previous) => page.count ?? previous);
-    } catch (error) {
-      console.error(`Error fetching the ${pluralize(noun)}`, error);
+    } catch (err) {
+      console.warn(`Error fetching the ${pluralize(noun)}`, err);
+      const message = await loadingErrorMessage(err);
       if (request === latestRequest.current) {
-        setFailed(true);
+        setError(message);
       }
     } finally {
       if (request === latestRequest.current) {
@@ -134,21 +136,16 @@ const ComboExplorer: React.FC<Props> = ({
           />
         </span>
       </div>
-      <div aria-live="polite" aria-busy={loading}>
-        <Swap id={listing.id} className={classNames(styles.results, outdated && styles.outdated)}>
-          <ComboResults
-            results={combos}
-            sort={listing.sort}
-            hideVariants
-            deck={deck}
-            decklistMessage={decklistMessage}
-          />
-        </Swap>
+      <p role="status" className="sr-only">
+        {!loading && combos.length > 0 && `Showing ${combos.length} ${pluralize(noun, combos.length)}`}
+      </p>
+      <div aria-busy={loading}>
         <Reveal>
-          {loading && !failed && combos.length === 0 && <Loader key="loader" centered />}
-          {failed && (
-            <div key="failed" className="text-center">
-              <p className="text-danger">The {pluralize(noun)} could not be loaded.</p>
+          {error && (
+            <div className="text-center">
+              <p role="alert" className="text-danger dark:text-secondary">
+                The {pluralize(noun)} could not be loaded. {error}
+              </p>
               <button
                 type="button"
                 className="button"
@@ -160,7 +157,19 @@ const ComboExplorer: React.FC<Props> = ({
               </button>
             </div>
           )}
-          {!loading && !failed && combos.length === 0 && (
+        </Reveal>
+        <Swap id={listing.id} className={classNames(styles.results, outdated && styles.outdated)}>
+          <ComboResults
+            results={combos}
+            sort={listing.sort}
+            hideVariants
+            deck={deck}
+            decklistMessage={decklistMessage}
+          />
+        </Swap>
+        <Reveal>
+          {loading && !error && combos.length === 0 && <Loader key="loader" centered />}
+          {!loading && !error && combos.length === 0 && (
             <p key="none" className="text-center">
               No {pluralize(noun)} found.
             </p>

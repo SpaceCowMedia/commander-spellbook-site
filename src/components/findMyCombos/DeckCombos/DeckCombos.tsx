@@ -19,15 +19,19 @@ import useVariantGrouping from 'lib/search/useVariantGrouping';
 import MissingCardClusters, {
   groupByMissingCard,
 } from 'components/findMyCombos/MissingCardClusters/MissingCardClusters';
+import ErrorMessage from 'components/submission/ErrorMessage/ErrorMessage';
 import VariantGroupingSwitch from 'components/search/VariantGroupingSwitch/VariantGroupingSwitch';
 import { COMMANDER_COMBOS_PAGE_SIZE } from 'lib/commanderCombosQuery';
 import { apiConfiguration } from 'services/api.service';
+import { loadingErrorMessage } from 'lib/http/httpErrors';
 import { NewTabContext } from 'lib/newTab';
 
 interface Props {
   currentlyParsedDeck?: Decklist;
   results: ResultType | undefined;
   commanderCombos?: CommanderCombos;
+  /* Why the combos of the commanders are missing. */
+  commanderCombosError?: string;
   query: string;
 }
 
@@ -148,6 +152,7 @@ const CommanderSection: React.FC<{ commanderCombos: CommanderCombos; deck?: Deck
     count,
   });
   const [page, setPage] = useState(1);
+  const [error, setError] = useState('');
   // Only the last request lands, so that a slow one can't turn back to options or pages left since.
   const lastRequest = useRef(0);
   const pageCount = Math.ceil(listing.count / COMMANDER_COMBOS_PAGE_SIZE);
@@ -158,6 +163,7 @@ const CommanderSection: React.FC<{ commanderCombos: CommanderCombos; deck?: Deck
 
   const fetchPage = async (pageNumber: number, { sort, order, groupByCombo }: ResultOptions) => {
     const request = ++lastRequest.current;
+    const isLast = () => request === lastRequest.current;
     try {
       const results = await new VariantsApi(apiConfiguration()).variantsList({
         q: query,
@@ -167,9 +173,19 @@ const CommanderSection: React.FC<{ commanderCombos: CommanderCombos; deck?: Deck
         ordering: toApiOrdering(sort, order),
         count: pageNumber === 1,
       });
-      return request === lastRequest.current ? results : undefined;
-    } catch (error) {
-      console.error('Failed to fetch the combos of the commanders', error);
+      if (!isLast()) {
+        return undefined;
+      }
+      setError('');
+      return results;
+    } catch (err) {
+      console.warn('Failed to fetch the combos of the commanders', err);
+      const message = await loadingErrorMessage(err);
+      if (isLast()) {
+        setError(`These combos could not be loaded. ${message}`);
+        // Back to what is listed, from where the same change can be tried again.
+        setOptions(listing.options);
+      }
       return undefined;
     }
   };
@@ -228,6 +244,7 @@ const CommanderSection: React.FC<{ commanderCombos: CommanderCombos; deck?: Deck
           page={page}
           hasNextPage={page < pageCount}
           owner={owner}
+          error={error}
           options={{
             ...options,
             idPrefix: 'commander-',
@@ -256,7 +273,7 @@ const CommanderSection: React.FC<{ commanderCombos: CommanderCombos; deck?: Deck
   );
 };
 
-const DeckCombos = ({ results, commanderCombos, query, currentlyParsedDeck }: Props) => {
+const DeckCombos = ({ results, commanderCombos, commanderCombosError, query, currentlyParsedDeck }: Props) => {
   const deckCardCounts = useMemo(() => countDeckCards(currentlyParsedDeck?.deck), [currentlyParsedDeck]);
   const categories = useMemo(() => results && categorize(results), [results]);
   const [includedGrouping, regroupIncluded] = useVariantGrouping('combo');
@@ -370,6 +387,9 @@ const DeckCombos = ({ results, commanderCombos, query, currentlyParsedDeck }: Pr
             />
           )}
         </Reveal>
+        <ErrorMessage announced>
+          {commanderCombosError && `The combos using your commanders could not be loaded. ${commanderCombosError}`}
+        </ErrorMessage>
       </div>
     </NewTabContext>
   );

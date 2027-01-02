@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
-import { Variant, VariantsApi } from '@space-cow-media/spellbook-client';
+import { ResponseError, Variant, VariantsApi } from '@space-cow-media/spellbook-client';
 import ComboExplorer from 'components/search/ComboExplorer/ComboExplorer';
 
 vi.mock('components/search/ComboResults/ComboResults', () => ({
@@ -82,10 +82,13 @@ test('keeps the list shown until the one sorted otherwise arrives', async () => 
 });
 
 test('can be retried when it fails to load', async () => {
-  vi.spyOn(console, 'error').mockImplementation(() => {});
-  const variantsList = vi.spyOn(VariantsApi.prototype, 'variantsList').mockRejectedValueOnce(new Error('offline'));
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const throttled = new ResponseError(new Response('', { status: 429, headers: { 'Retry-After': '30' } }));
+  const variantsList = vi.spyOn(VariantsApi.prototype, 'variantsList').mockRejectedValueOnce(throttled);
   render(<ComboExplorer {...variantsOfCombo} count={3} />);
-  await screen.findByText('The variants could not be loaded.');
+  const alert = await screen.findByRole('alert');
+  expect(alert).toHaveTextContent('The variants could not be loaded.');
+  expect(alert).toHaveTextContent('Please wait 30 seconds and try again.');
 
   variantsList.mockResolvedValueOnce({ results: combos(3), next: null, previous: null, count: 3 });
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));

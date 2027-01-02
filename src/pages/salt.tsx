@@ -18,6 +18,7 @@ import SaltSlider from 'components/salt/SaltSlider/SaltSlider';
 import { comboTitleToText } from 'lib/comboTitle';
 import { getFaceImages } from 'lib/card/faces';
 import { apiConfiguration } from 'services/api.service';
+import { loadingErrorMessage } from 'lib/http/httpErrors';
 import useCookie from 'lib/react/useCookie';
 import { MAX_SALT, SaltVoteError, saltVoteError } from 'lib/salt/salt';
 import {
@@ -117,8 +118,8 @@ const SaltVoting: React.FC = () => {
       const fresh = await fetchFreshCombos(skip);
       setQueue((queued) => queued.concat(fresh));
       setCaughtUp(fresh.length === 0);
-    } catch {
-      setLoadError('The combos to vote on could not be loaded.');
+    } catch (error) {
+      setLoadError(`The combos to vote on could not be loaded. ${await loadingErrorMessage(error)}`);
     } finally {
       requesting.current = false;
       setFetching(false);

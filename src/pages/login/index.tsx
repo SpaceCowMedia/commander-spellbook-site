@@ -1,32 +1,16 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import ArtCircle from 'components/card/ArtCircle/ArtCircle';
 import styles from './login.module.scss';
 import SpellbookHead from 'components/layout/SpellbookHead/SpellbookHead';
-import TokenService from 'services/token.service';
-import CookieService from 'services/cookie.service';
 import Link from 'next/link';
 import ExternalLink from 'components/layout/ExternalLink/ExternalLink';
 import { useRouter } from 'next/router';
-import { apiConfiguration } from 'services/api.service';
-import { UsersApi } from '@space-cow-media/spellbook-client';
 import { queryParameterAsString } from 'lib/http/queryParameters';
 
 const Login: React.FC = () => {
   const router = useRouter();
   const final = queryParameterAsString(router.query.final);
   const completeUrl = `${process.env.NEXT_PUBLIC_CLIENT_URL}/login/complete/?${final ? new URLSearchParams({ final }) : ''}`;
-
-  useEffect(() => {
-    const decodedJwt = TokenService.decodeJwt(CookieService.get('csbJwt'));
-
-    if (decodedJwt) {
-      const configuration = apiConfiguration();
-      const usersApi = new UsersApi(configuration);
-      usersApi.usersRetrieve({ id: decodedJwt.user_id }).then((user) => {
-        console.log(user);
-      });
-    }
-  }, []);
 
   return (
     <>
