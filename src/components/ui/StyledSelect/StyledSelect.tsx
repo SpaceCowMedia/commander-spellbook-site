@@ -1,7 +1,12 @@
-import React, { ChangeEvent, useEffect, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import Reveal from 'components/layout/Reveal/Reveal';
 import Swap from 'components/layout/Swap/Swap';
 import classNames from 'lib/react/classNames';
 import styles from './styledSelect.module.scss';
+
+const LIST_HEIGHT_PX = 300;
+const TYPING_MS = 500;
+const OPENING_KEYS = ['Enter', ' ', 'F4', 'ArrowDown', 'ArrowUp'];
 
 export interface Option {
   value: string;
@@ -19,6 +24,10 @@ interface Props {
   disabled?: boolean;
 }
 
+/*
+ * A native select that unfolds a list of our own, as browsers open theirs at once. Touch screens keep theirs, which is
+ * made for fingers.
+ */
 const StyledSelect: React.FC<Props> = ({
   label,
   id,
@@ -30,10 +39,20 @@ const StyledSelect: React.FC<Props> = ({
 }) => {
   const [localValue, setLocalValue] = useState(value);
 
-  const handleChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    setLocalValue(event.target.value);
-    if (onChange) {
-      onChange(event.target.value);
+  // The option pointed at, while the list is open.
+  const [active, setActive] = useState<number>();
+  const [above, setAbove] = useState(false);
+  const selectRef = useRef<HTMLSelectElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const touched = useRef(false);
+  const typed = useRef({ text: '', at: -TYPING_MS });
+  const listId = useId();
+  const open = active !== undefined;
+
+  const handleChange = (newValue: string) => {
+    if (newValue !== localValue) {
+      setLocalValue(newValue);
+      onChange?.(newValue);
     }
   };
 
@@ -46,14 +65,112 @@ const StyledSelect: React.FC<Props> = ({
     options.findIndex((option) => option.value === localValue),
   );
 
+  const unfold = () => {
+    const { top, bottom } = selectRef.current!.getBoundingClientRect();
+    const below = window.innerHeight - bottom;
+    setAbove(below < LIST_HEIGHT_PX && top > below);
+    setActive(selectedIndex);
+  };
+
+  const fold = () => {
+    setActive(undefined);
+    selectRef.current?.focus({ preventScroll: true });
+  };
+
+  const choose = (index: number) => {
+    fold();
+    handleChange(options[index].value);
+  };
+
+  const pointAt = (index: number) => {
+    setActive(index);
+    listRef.current?.children[index].scrollIntoView({ block: 'nearest' });
+  };
+
+  // The list takes the focus, for screen readers to read the options.
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!open || !list) {
+      return;
+    }
+    list.focus({ preventScroll: true });
+    // Centered in the height that the list is about to have, as it is still folded.
+    const { offsetTop, offsetHeight } = list.children[selectedIndex] as HTMLElement;
+    const height = Math.min(list.scrollHeight, parseFloat(getComputedStyle(list).maxHeight));
+    list.scrollTo({ top: offsetTop - (height - offsetHeight) / 2, behavior: 'instant' });
+  }, [open]);
+
+  const findTyped = (text: string, from: number) => {
+    const start = text.length === 1 ? from + 1 : from;
+    return [...options.keys()]
+      .map((index) => (start + index) % options.length)
+      .find((index) => options[index].label.toLowerCase().startsWith(text));
+  };
+
+  const handleSelectKeyDown = (event: React.KeyboardEvent) => {
+    if (OPENING_KEYS.includes(event.key)) {
+      event.preventDefault();
+      unfold();
+    }
+  };
+
+  const handleListKeyDown = (event: React.KeyboardEvent, current: number) => {
+    const last = options.length - 1;
+    const isTyping = event.timeStamp - typed.current.at < TYPING_MS;
+    const destination = {
+      ArrowDown: Math.min(current + 1, last),
+      ArrowUp: Math.max(current - 1, 0),
+      Home: 0,
+      End: last,
+    }[event.key];
+    if (event.key === 'Tab') {
+      // On to the next field, from the select rather than from the list.
+      choose(current);
+      return;
+    }
+    if (destination !== undefined) {
+      pointAt(destination);
+    } else if (event.key === 'Enter' || (event.key === ' ' && !isTyping)) {
+      choose(current);
+    } else if (event.key === 'Escape') {
+      fold();
+    } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      const text = (isTyping ? typed.current.text : '') + event.key.toLowerCase();
+      typed.current = { text, at: event.timeStamp };
+      pointAt(findTyped(text, current) ?? current);
+    } else {
+      return;
+    }
+    event.preventDefault();
+  };
+
   return (
-    <div className={classNames(styles.select, className)}>
-      <label htmlFor={id} className="sr-only" aria-hidden="true">
+    <div className={classNames(styles.select, className)} data-popup={open ? (above ? 'above' : 'below') : undefined}>
+      <label htmlFor={id} className="sr-only">
         {label}
       </label>
       <select
+        ref={selectRef}
         disabled={disabled}
-        onChange={handleChange}
+        onChange={(event) => {
+          setActive(undefined);
+          handleChange(event.target.value);
+        }}
+        onPointerDown={(event) => {
+          touched.current = event.pointerType === 'touch';
+        }}
+        onMouseDown={(event) => {
+          if (disabled || touched.current || event.button !== 0) {
+            return;
+          }
+          event.preventDefault();
+          if (open) {
+            fold();
+          } else {
+            unfold();
+          }
+        }}
+        onKeyDown={handleSelectKeyDown}
         id={id}
         value={localValue}
         className={styles.operatorSelector}
@@ -83,6 +200,39 @@ const StyledSelect: React.FC<Props> = ({
           />
         </svg>
       </div>
+      <Reveal className={classNames(styles.popup, above && styles.above)}>
+        {open && (
+          <div className={styles.list}>
+            <ul
+              ref={listRef}
+              role="listbox"
+              tabIndex={-1}
+              aria-label={label}
+              aria-activedescendant={`${listId}${active}`}
+              onKeyDown={(event) => handleListKeyDown(event, active)}
+              onBlur={() => setActive(undefined)}
+            >
+              {options.map((option, index) => (
+                <li
+                  key={`${option.value}-${index}`}
+                  id={`${listId}${index}`}
+                  role="option"
+                  aria-selected={index === selectedIndex}
+                  className={classNames(
+                    styles.option,
+                    index === selectedIndex && styles.chosen,
+                    index === active && styles.active,
+                  )}
+                  onMouseMove={() => setActive(index)}
+                  onClick={() => choose(index)}
+                >
+                  {option.label}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </Reveal>
     </div>
   );
 };

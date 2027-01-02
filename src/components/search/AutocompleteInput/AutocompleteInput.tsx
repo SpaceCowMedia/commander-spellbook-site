@@ -18,7 +18,6 @@ import { formatDuration, rateLimitRetryAfterSeconds } from 'lib/http/httpErrors'
 
 const MAX_NUMBER_OF_MATCHING_RESULTS = 20;
 const AUTOCOMPLETE_DELAY = 500;
-const BLUR_CLOSE_DELAY = 900;
 const RATE_LIMIT_FALLBACK_SECONDS = 30;
 
 export interface AutoCompleteOption {
@@ -92,6 +91,8 @@ const AutocompleteInput: React.FC<Props> = ({
   const typedTextLabel = `Use "${localValue}"`;
   const total = matchingAutoCompleteOptions.length + (showTypedTextOption ? 1 : 0);
   const option = matchingAutoCompleteOptions[arrowCounter];
+  const expanded = !rateLimitVisible && total > 0;
+  const noticeVisible = rateLimitVisible && rateLimitSecondsLeft > 0;
   let screenReaderSelectionText = '';
   if (total !== 0 && value) {
     if (option) {
@@ -331,15 +332,6 @@ const AutocompleteInput: React.FC<Props> = ({
     lookupAutoComplete();
   }, [debouncedLocalValue, active, autocompleteOptions, rateLimitedUntil]);
 
-  const handleBlur = () => {
-    if (!active) {
-      return;
-    }
-    setTimeout(() => {
-      handleClose();
-    }, BLUR_CLOSE_DELAY);
-  };
-
   const handleAutocompleteItemHover = (index: number) => {
     setArrowCounter(index);
   };
@@ -442,6 +434,7 @@ const AutocompleteInput: React.FC<Props> = ({
         ref={inputRef}
         value={localValue}
         type="text"
+        data-popup={expanded || noticeVisible ? 'below' : undefined}
         // Another placeholder fades in with an input of its own.
         key={placeholder}
         placeholder={placeholder}
@@ -451,7 +444,7 @@ const AutocompleteInput: React.FC<Props> = ({
         autoCorrect="off"
         spellCheck="false"
         onChange={(e) => handleChange(e.target.value)}
-        onBlur={handleBlur}
+        onBlur={active ? handleClose : undefined}
         onKeyDown={handleKeydown}
         maxLength={maxLength}
       />
@@ -462,7 +455,7 @@ const AutocompleteInput: React.FC<Props> = ({
         {screenReaderSelectionText}
       </div>
       <Reveal className={styles.popup}>
-        {rateLimitVisible && rateLimitSecondsLeft > 0 && (
+        {noticeVisible && (
           <div key="notice" role="status" aria-live="polite" className={styles.autocompleteNotice}>
             Too many suggestion requests. Please wait{' '}
             <Swap inline id={rateLimitSecondsLeft}>
@@ -471,15 +464,16 @@ const AutocompleteInput: React.FC<Props> = ({
             before typing again.
           </div>
         )}
-        {!rateLimitVisible && total > 0 && (
-          <div key="results" className={styles.autocompleteResults}>
+        {expanded && (
+          // Pressing an option leaves the focus in the input, which closes the list once it loses it.
+          <div key="results" className={styles.autocompleteResults} onMouseDown={(event) => event.preventDefault()}>
             <div ref={resultsRef}>
               <Swap id={matchingAutoCompleteOptions.map(({ label }) => label).join('\n')}>
                 <ul>
                   {matchingAutoCompleteOptions.map((item, index) => (
                     <li
                       key={index}
-                      className={classNames(styles.autocompleteResult, index === arrowCounter && styles.isActive)}
+                      className={classNames(styles.autocompleteResult, index === arrowCounter && styles.active)}
                       onClick={() => handleClick(item)}
                       onMouseOver={() => handleAutocompleteItemHover(index)}
                     >
@@ -497,7 +491,7 @@ const AutocompleteInput: React.FC<Props> = ({
                       className={classNames(
                         styles.autocompleteResult,
                         styles.typedTextResult,
-                        typedTextIndex === arrowCounter && styles.isActive,
+                        typedTextIndex === arrowCounter && styles.active,
                       )}
                       onClick={handleTypedTextClick}
                       onMouseOver={() => handleAutocompleteItemHover(typedTextIndex)}

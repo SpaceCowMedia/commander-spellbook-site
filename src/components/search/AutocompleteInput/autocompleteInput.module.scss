@@ -4,30 +4,31 @@
   @apply relative grow;
 }
 
+/* As wide as the field with its borders, which are around the input or, where it is a part of a bigger one, outside. */
 .popup {
-  @apply absolute w-full z-10;
+  @apply absolute top-full -inset-x-px z-10;
+
+  [class~='field-input'] ~ & {
+    @apply top-[calc(100%-1px)] inset-x-0;
+  }
 }
 
 .autocompleteResults {
-  @apply overflow-hidden bg-white border border-light dark:bg-dark;
+  @apply option-list;
 
   > div {
-    @apply relative max-h-48 overflow-auto motion-safe:scroll-smooth;
+    @apply max-h-48;
   }
 }
 
 .autocompleteResult {
-  @apply text-left p-2 cursor-pointer transition-colors duration-100;
+  @apply list-option;
 }
 
 .typedTextResult:not(:first-child) {
-  @apply border-t border-light;
+  @apply border-t border-gray-300 dark:border-gray-600;
 }
 
 .autocompleteNotice {
-  @apply p-2 text-left text-sm bg-white border border-light dark:bg-dark;
-}
-
-.autocompleteResult.isActive {
-  @apply bg-link text-white;
+  @apply field-popup px-3 py-2 text-sm;
 }

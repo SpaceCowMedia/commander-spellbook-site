@@ -11,37 +11,35 @@
 }
 
 .dropdown {
-  @apply relative inline-block;
-
-  cursor: pointer;
+  @apply relative inline-block outline-none;
 }
 
 /* Hidden rather than undisplayed, so that it fades out in browsers that can't transition display, like Firefox. */
 .dropdownContent {
   @apply absolute overflow-hidden rounded-xl bg-black shadow-sm z-10 top-full right-0 w-full;
 
-  --dropdown-offset: -0.5rem;
+  --folded: 100%;
 
   min-width: 200px;
   visibility: hidden;
   opacity: 0;
-  translate: 0 var(--dropdown-offset);
+  clip-path: inset(0 -1rem var(--folded));
   transition:
-    opacity 150ms ease-out,
-    translate 150ms ease-out,
-    visibility 150ms;
+    opacity var(--crossfade-duration) ease-in-out,
+    clip-path var(--crossfade-duration) var(--tab-slide-easing),
+    visibility var(--crossfade-duration);
 
   @media (prefers-reduced-motion: reduce) {
-    --dropdown-offset: 0;
+    --folded: -1rem;
   }
 }
 
 .dropdownItem {
-  @apply block px-4 py-2 text-white hover:bg-link w-full;
+  @apply block px-4 py-2 text-center text-white no-underline hover:bg-link w-full;
 }
 
-.dropdown:focus-within .dropdownContent {
+.dropdown.open .dropdownContent {
   visibility: visible;
   opacity: 1;
-  translate: none;
+  clip-path: inset(0 -1rem -1rem);
 }

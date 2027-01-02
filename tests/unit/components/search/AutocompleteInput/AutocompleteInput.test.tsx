@@ -57,3 +57,21 @@ test('offers only the suggestions when the input takes nothing else', async () =
   await user.type(input, 'u');
   await waitFor(() => expect(suggestions()).toEqual(['Ruthless', 'Powerful']), LOOKUP_TIMEOUT);
 });
+
+test('keeps the focus in the input when an option is pressed', async () => {
+  const user = userEvent.setup();
+  const { input, onSelect } = renderInput();
+  await user.type(input, 'u');
+  await user.click(await screen.findByText('Powerful', undefined, LOOKUP_TIMEOUT));
+  expect(onSelect).toHaveBeenCalledWith('Powerful');
+  expect(input).toHaveFocus();
+});
+
+test('closes the list as soon as the focus leaves the input', async () => {
+  const user = userEvent.setup();
+  const { input } = renderInput();
+  await user.type(input, 'u');
+  await screen.findByText('Ruthless', undefined, LOOKUP_TIMEOUT);
+  await user.tab();
+  expect(suggestions()).toEqual([]);
+});

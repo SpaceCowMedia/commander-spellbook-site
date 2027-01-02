@@ -7,10 +7,21 @@
 /* One field in parts: side by side, or one below the other on a phone. */
 .field {
   @apply field-frame sm:flex;
+
+  &:has(> .modifier[data-popup='above']) {
+    @apply rounded-t-none sm:rounded-tr-xl;
+  }
+
+  &:has(> .modifier[data-popup='below']) {
+    @apply sm:rounded-bl-none;
+  }
 }
 
 .invalid {
-  @apply border-danger focus-within:border-danger focus-within:ring-danger/30;
+  --field-color: var(--color-danger);
+  --field-ring: color-mix(in srgb, var(--field-color) 30%, var(--page-background));
+
+  @apply border-danger;
 }
 
 .modifier {

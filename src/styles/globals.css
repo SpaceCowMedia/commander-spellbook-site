@@ -18,9 +18,61 @@
   --font-body: Roboto, sans-serif;
 }
 
-/* The frame of a field, or around the parts that make one up. */
+/* The frame of a field, or around the parts that make one up. The corners that a popup hangs from are square. */
 @utility field-frame {
-  @apply rounded-xl border border-gray-300 bg-white transition-[color,background-color,border-color,box-shadow] outline-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 dark:border-gray-600 dark:bg-dark;
+  @apply rounded-xl border border-gray-300 bg-white outline-none focus-within:border-(--field-color) focus-within:ring-2 focus-within:ring-(--field-ring) dark:border-gray-600 dark:bg-dark;
+
+  transition:
+    color 150ms ease-in-out,
+    background-color 150ms ease-in-out,
+    border-color 150ms ease-in-out,
+    box-shadow 150ms ease-in-out,
+    border-radius var(--crossfade-duration) var(--tab-slide-easing);
+
+  &[data-popup='below'] {
+    @apply rounded-b-none;
+  }
+
+  &[data-popup='above'] {
+    @apply rounded-t-none;
+  }
+}
+
+/*
+  What hangs from a focused field: its first border lies over the last one of the field, and the ring goes around both.
+  The clip leaves out the ring along that border, which the field may have more of on either side.
+*/
+@utility field-popup {
+  @apply rounded-b-xl border border-(--field-color) bg-white text-left shadow-lg ring-2 ring-(--field-ring) dark:bg-dark;
+
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 1px,
+    calc(100% + 1rem) 1px,
+    calc(100% + 1rem) calc(100% + 2rem),
+    -1rem calc(100% + 2rem),
+    -1rem 1px,
+    0 1px
+  );
+}
+
+/* The options of a field, which unfold, while what scrolls in them keeps its height. */
+@utility option-list {
+  @apply field-popup overflow-hidden;
+
+  & > * {
+    @apply relative max-h-72 overflow-auto outline-none motion-safe:scroll-smooth;
+  }
+}
+
+/* The outline shows where high contrast colors take the place of the background. */
+@utility list-option {
+  @apply cursor-pointer px-3 py-2 transition-colors duration-100;
+
+  &.active {
+    @apply bg-link text-white outline-2 -outline-offset-2 outline-transparent;
+  }
 }
 
 /* Vertical padding for Josefin Sans, which sits high in its line: brings the middle of its capitals to the middle. */
@@ -94,6 +146,10 @@
 
 html {
   --page-background: var(--color-white);
+
+  /* Of a field that has the focus. The ring is opaque, so that where two of them meet doesn't show. */
+  --field-color: var(--color-primary);
+  --field-ring: color-mix(in srgb, var(--field-color) 30%, var(--page-background));
   @apply bg-(--page-background) font-body dark:text-white;
 
   /* Pages stay where they are as their scrollbar comes and goes, with their length or a modal. */

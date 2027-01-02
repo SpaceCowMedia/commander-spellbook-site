@@ -76,9 +76,9 @@ describe('Home Page', () => {
     cy.visit('/');
 
     cy.env(['username']).then(({ username }) => {
-      cy.get('#user-dropdown').should('contain', username).focus();
+      cy.get('#user-dropdown').should('contain', username).click();
     });
-    cy.contains('button', 'My Submissions').click();
+    cy.contains('a', 'My Submissions').click();
 
     cy.url().should('include', '/my-submissions');
   });
@@ -87,8 +87,8 @@ describe('Home Page', () => {
     cy.login();
     cy.visit('/');
 
-    cy.get('#user-dropdown').focus();
-    cy.contains('button', 'Salt Voting').click();
+    cy.get('#user-dropdown').click();
+    cy.contains('a', 'Salt Voting').click();
 
     cy.url().should('include', '/salt/');
   });
@@ -172,7 +172,7 @@ describe('Home Page', () => {
     cy.login();
     cy.visit('/');
 
-    cy.get('#user-dropdown').focus();
+    cy.get('#user-dropdown').click();
     cy.contains('button', 'Sign out').click();
 
     cy.get('#user-dropdown').should('not.exist');

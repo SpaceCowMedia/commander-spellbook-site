@@ -84,12 +84,14 @@ const ZoneSelect: React.FC<Props> = ({ value, onChange }) => {
     control: (base, { isFocused }) => ({
       ...base,
       background: 'inherit',
-      borderColor: isFocused ? 'var(--color-primary)' : 'inherit',
-      borderRadius: 'var(--radius-xl)',
-      boxShadow: isFocused ? '0 0 0 2px color-mix(in oklab, var(--color-primary) 30%, transparent)' : 'none',
+      borderColor: isFocused ? 'var(--field-color)' : 'inherit',
+      borderRadius: menu === 'open' ? 'var(--radius-xl) var(--radius-xl) 0 0' : 'var(--radius-xl)',
+      boxShadow: isFocused ? '0 0 0 2px var(--field-ring)' : 'none',
+      transition:
+        'border-color 150ms ease-in-out, box-shadow 150ms ease-in-out, border-radius var(--crossfade-duration) var(--tab-slide-easing)',
       '&:hover': {},
     }),
-    valueContainer: (base) => ({ ...base, display: 'flex' }),
+    valueContainer: (base) => ({ ...base, display: 'flex', padding: '2px 10px' }),
     placeholder: (base) => ({
       ...base,
       position: 'absolute',
@@ -103,7 +105,10 @@ const ZoneSelect: React.FC<Props> = ({ value, onChange }) => {
     menu: (base) => ({
       ...base,
       background: 'inherit',
-      borderRadius: 'var(--radius-xl)',
+      border: '1px solid var(--field-color)',
+      borderRadius: '0 0 var(--radius-xl) var(--radius-xl)',
+      boxShadow: '0 0 0 2px var(--field-ring), var(--shadow-lg)',
+      marginTop: -1,
       overflow: 'hidden',
       opacity: menu === 'open' ? 1 : 0,
       pointerEvents: menu === 'open' ? undefined : 'none',
@@ -116,11 +121,14 @@ const ZoneSelect: React.FC<Props> = ({ value, onChange }) => {
         '@starting-style': { clipPath: 'inset(0 -1rem 100%)' },
       },
     }),
+    menuList: (base) => ({ ...base, padding: 0 }),
     option: (base, state) => ({
       ...base,
       background: undefined,
       backgroundColor: state.isFocused ? 'var(--color-link)' : 'transparent',
       color: state.isFocused ? 'var(--color-white)' : 'inherit',
+      outline: state.isFocused ? '2px solid transparent' : undefined,
+      outlineOffset: -2,
       transition: 'color 100ms ease-in-out, background-color 100ms ease-in-out',
     }),
   };

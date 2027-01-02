@@ -8,7 +8,7 @@
   @apply field-frame;
 }
 
-/* Its label is drawn by the reel, while its options keep their own colors in the list that opens. */
+/* Its label is drawn by the reel, while its options keep their own colors in the list that a touch screen opens. */
 .operatorSelector {
   @apply w-full h-10 pl-3 pr-6 appearance-none rounded-[inherit] bg-transparent outline-none cursor-pointer disabled:cursor-not-allowed;
 
@@ -32,6 +32,43 @@
 
 .operatorSelector:disabled + .reel {
   @apply text-gray-500;
+}
+
+/* As wide as the field with its borders, which are outside of what this is placed in. */
+.popup {
+  @apply absolute top-full -left-px z-10 w-max max-w-[calc(100vw-2rem)] min-w-[calc(100%+2px)];
+}
+
+/* Its box is taller than the list while it unfolds. */
+.popup.above {
+  @apply top-auto bottom-full content-end;
+}
+
+.list {
+  @apply option-list;
+
+  .above & {
+    @apply rounded-t-xl rounded-b-none;
+
+    clip-path: polygon(
+      0 100%,
+      100% 100%,
+      100% calc(100% - 1px),
+      calc(100% + 1rem) calc(100% - 1px),
+      calc(100% + 1rem) -1rem,
+      -1rem -1rem,
+      -1rem calc(100% - 1px),
+      0 calc(100% - 1px)
+    );
+  }
+}
+
+.option {
+  @apply list-option;
+
+  &.chosen:not(.active) {
+    @apply bg-primary/15;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
