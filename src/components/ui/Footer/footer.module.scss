@@ -8,6 +8,10 @@
   @apply no-underline text-secondary;
 }
 
+.footer p a {
+  @apply underline;
+}
+
 .linkCollection {
   @apply flex grow flex-col mb-4;
 }

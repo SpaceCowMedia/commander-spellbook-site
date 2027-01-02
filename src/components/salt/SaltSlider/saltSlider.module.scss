@@ -58,7 +58,7 @@
 }
 
 .track {
-  @apply absolute top-1/2 rounded-full;
+  @apply absolute top-1/2 rounded-full forced-color-adjust-none;
 
   left: calc(var(--knob) / 2);
   right: calc(var(--knob) / 2);

@@ -18,7 +18,7 @@
   }
 
   .linkIcon {
-    @apply bg-current h-6 w-6 m-auto;
+    @apply bg-current h-6 w-6 m-auto forced-color-adjust-none;
   }
 
   .blueskyIcon {

@@ -1021,7 +1021,7 @@ const AdvancedSearch: React.FC = () => {
             )}
           </Reveal>
 
-          <div id="advanced-search-validation-error" className="text-danger p-4">
+          <div id="advanced-search-validation-error" className="text-danger dark:text-secondary p-4">
             <Swap id={String(validationError)}>
               {validationError && 'Check for errors in your search terms before submitting.'}
             </Swap>

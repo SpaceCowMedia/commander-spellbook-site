@@ -4,7 +4,7 @@
   @apply border-red-500;
 
   .text {
-    @apply text-red-500;
+    @apply text-red-700 dark:text-red-400;
   }
 }
 
@@ -12,7 +12,7 @@
   @apply border-amber-500;
 
   .text {
-    @apply text-amber-500;
+    @apply text-amber-700 dark:text-amber-400;
   }
 }
 
@@ -20,7 +20,7 @@
   @apply border-green-500;
 
   .text {
-    @apply text-green-500;
+    @apply text-green-700 dark:text-green-400;
   }
 }
 
@@ -28,7 +28,7 @@
   @apply border-blue-500;
 
   .text {
-    @apply text-blue-500;
+    @apply text-blue-700 dark:text-blue-400;
   }
 }
 
@@ -36,6 +36,6 @@
   @apply border-purple-500;
 
   .text {
-    @apply text-purple-500;
+    @apply text-purple-700 dark:text-purple-400;
   }
 }

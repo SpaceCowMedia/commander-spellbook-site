@@ -46,7 +46,7 @@
 }
 
 .thumb {
-  @apply pointer-events-none absolute inset-[3px] grid auto-cols-fr grid-flow-col bg-link text-white dark:bg-primary dark:text-dark;
+  @apply pointer-events-none absolute inset-[3px] grid auto-cols-fr grid-flow-col bg-link text-white forced-color-adjust-none dark:bg-primary dark:text-dark;
 
   clip-path: inset(
     0 calc((var(--options) - var(--selected) - 1) * 100% / var(--options)) 0
@@ -69,7 +69,7 @@
       background-color var(--crossfade-duration);
 
     &:has(:checked) {
-      @apply bg-link text-white dark:bg-primary dark:text-dark;
+      @apply bg-link text-white forced-color-adjust-none dark:bg-primary dark:text-dark;
     }
   }
 }

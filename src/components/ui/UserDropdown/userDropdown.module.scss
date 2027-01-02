@@ -5,7 +5,7 @@
 }
 
 .discordIcon {
-  @apply bg-white h-4 w-4 my-1.5;
+  @apply bg-white h-4 w-4 my-1.5 forced-colors:forced-color-adjust-none forced-colors:bg-current!;
 
   mask: url('../../../assets/svgs/user-circle-solid.svg') no-repeat center;
 }

@@ -96,6 +96,7 @@ const ZoneSelect: React.FC<Props> = ({ id, 'aria-invalid': invalid, value, onCha
     valueContainer: (base) => ({ ...base, display: 'flex', padding: '2px 10px' }),
     placeholder: (base) => ({
       ...base,
+      color: 'color-mix(in oklab, currentcolor 60%, transparent)',
       position: 'absolute',
       top: '50%',
       translate: '0 -50%',

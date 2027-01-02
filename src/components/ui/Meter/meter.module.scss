@@ -5,7 +5,7 @@
 }
 
 .track {
-  @apply h-3 w-full overflow-hidden rounded-full bg-gray-200 shadow-inner dark:bg-white/10;
+  @apply h-3 w-full overflow-hidden rounded-full bg-gray-200 shadow-inner forced-color-adjust-none dark:bg-white/10;
 }
 
 .fill {

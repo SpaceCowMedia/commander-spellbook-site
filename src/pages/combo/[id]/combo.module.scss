@@ -9,7 +9,7 @@
 }
 
 .bannedWarning {
-  @apply text-danger font-semibold;
+  @apply text-danger font-semibold dark:text-secondary;
 }
 
 .previewedWarning {

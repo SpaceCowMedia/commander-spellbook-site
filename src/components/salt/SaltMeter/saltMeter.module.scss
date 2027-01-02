@@ -9,7 +9,7 @@
 }
 
 .segment {
-  @apply h-2.5 flex-1 overflow-hidden bg-gray-200 dark:bg-gray-700;
+  @apply h-2.5 flex-1 overflow-hidden bg-gray-200 forced-color-adjust-none dark:bg-gray-700;
 
   &:first-child {
     @apply rounded-l-full;

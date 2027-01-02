@@ -23,15 +23,15 @@
 }
 
 .homepageInput::placeholder {
-  @apply text-gray-500;
+  @apply text-gray-600;
 }
 
 .homepageInput:focus::placeholder {
-  @apply text-gray-400;
+  @apply text-gray-500;
 }
 
 .homepageInput:focus {
-  @apply outline-hidden bg-white;
+  @apply bg-white outline-3 outline-dark/60;
 }
 
 /* the nav bar behind this input is `bg-dark`, so blend into it until focused */
@@ -46,7 +46,7 @@
 /* focused: light theme lifts the field to white, dark theme keeps the nav bar's
    own color with a hint of the brand color mixed in */
 .navInput:focus {
-  @apply outline-hidden bg-white text-gray-800 placeholder:text-gray-400;
+  @apply inset-ring-2 inset-ring-primary outline-hidden bg-white text-gray-800 placeholder:text-gray-500;
   @apply dark:bg-[color-mix(in_oklab,var(--color-primary)_15%,var(--color-dark))] dark:text-gray-100 dark:placeholder:text-gray-100;
 }
 
@@ -56,7 +56,7 @@
 }
 
 .linkIcon {
-  @apply bg-white h-4 w-4 mr-2 transition-colors;
+  @apply bg-white h-4 w-4 mr-2 transition-colors forced-colors:forced-color-adjust-none forced-colors:bg-current!;
 }
 
 .menuIcon {

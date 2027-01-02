@@ -208,7 +208,9 @@ const MultiSearchInput: React.FC<Props> = ({
             </div>
             <Swap id={input.error}>
               {input.error && (
-                <div className={`input-error text-danger w-full py-2 px-4 text-center`}>{input.error}</div>
+                <div className={`input-error text-danger dark:text-secondary w-full py-2 px-4 text-center`}>
+                  {input.error}
+                </div>
               )}
             </Swap>
           </div>

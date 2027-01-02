@@ -109,6 +109,11 @@
     cursor: pointer;
   }
 
+  /* Darker than the half see-through one of Tailwind, which is hard to read on white. */
+  ::placeholder {
+    color: color-mix(in oklab, currentcolor 60%, transparent);
+  }
+
   /* What reacts to a pointer, the keyboard or its own state changes its look smoothly, unless it has its own transition. */
   a,
   button,

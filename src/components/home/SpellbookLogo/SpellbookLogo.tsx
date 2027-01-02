@@ -22,7 +22,7 @@ const SpellbookLogo: React.FC = () => {
           src="/images/title.svg"
           width="2042"
           height="598"
-          className="w-auto h-32 inline-block md:h-48 lg:h-56"
+          className="w-auto h-32 inline-block md:h-48 lg:h-56 forced-colors:[@media(prefers-color-scheme:dark)]:invert"
           alt="Commander Spellbook"
           aria-hidden="true"
         />

@@ -15,7 +15,7 @@
 }
 
 .bar {
-  @apply relative flex flex-1 cursor-pointer items-end justify-center overflow-hidden rounded-md border-0 bg-gray-200 p-0 outline-2 outline-offset-2 outline-transparent dark:bg-gray-700;
+  @apply relative flex flex-1 cursor-pointer items-end justify-center overflow-hidden rounded-md border-0 bg-gray-200 p-0 outline-2 outline-offset-2 outline-transparent forced-color-adjust-none dark:bg-gray-700;
 
   @include tones.tone;
 

@@ -282,7 +282,7 @@ button.more {
 
 /* a page of steps the keyboard reaches too */
 .paging {
-  @apply rounded-sm text-gray-700 focus-visible:ring-2 focus-visible:ring-link focus-visible:outline-none dark:text-gray-200 dark:focus-visible:ring-primary;
+  @apply -mx-0.5 w-6 rounded-sm text-gray-700 focus-visible:ring-2 focus-visible:ring-link focus-visible:outline-none dark:text-gray-200 dark:focus-visible:ring-primary;
 }
 
 .before {

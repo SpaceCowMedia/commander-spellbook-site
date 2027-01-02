@@ -1,7 +1,7 @@
 @reference "../../../styles/globals.css";
 
 .notice {
-  @apply font-semibold text-danger;
+  @apply font-semibold text-danger dark:text-secondary;
 }
 
 .empty {

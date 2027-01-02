@@ -104,7 +104,7 @@
   }
 
   .queryOutOfDateHint {
-    @apply m-0 px-4 pb-3 text-sm font-semibold text-danger;
+    @apply m-0 px-4 pb-3 text-sm font-semibold text-danger dark:text-secondary;
   }
 
   @media (width >= 768px) {

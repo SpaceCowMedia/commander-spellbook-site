@@ -1,6 +1,9 @@
 @reference "../../../styles/globals.css";
 
+/* bigger than the icon, for fingers, without taking more room */
 .iconButton {
+  @apply -mx-0.5 min-w-6;
+
   cursor: pointer;
   border: none;
   background: transparent;

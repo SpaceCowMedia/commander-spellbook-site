@@ -3,7 +3,7 @@
 @reference "../../../styles/globals.css";
 
 .cells {
-  @apply flex gap-1;
+  @apply flex gap-1 forced-color-adjust-none;
 }
 
 .cell {

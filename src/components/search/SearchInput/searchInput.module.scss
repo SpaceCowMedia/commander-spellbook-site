@@ -1,6 +1,8 @@
 @reference "../../../styles/globals.css";
 
 .submitIcon {
-  mask: url('../../../assets/svgs/search-solid.svg') no-repeat center;
-  @apply shrink-0 bg-light w-4 h-4 z-10 cursor-pointer;
+  mask: url('../../../assets/svgs/search-solid.svg') no-repeat center / 1rem;
+
+  /* bigger than the icon, for fingers, without taking more room */
+  @apply shrink-0 bg-light -m-1 size-6 z-10 cursor-pointer forced-colors:forced-color-adjust-none forced-colors:bg-current!;
 }
