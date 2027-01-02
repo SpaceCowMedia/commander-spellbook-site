@@ -16,7 +16,6 @@ import Reveal from 'components/layout/Reveal/Reveal';
 import Swap from 'components/layout/Swap/Swap';
 import SaltSlider from 'components/salt/SaltSlider/SaltSlider';
 import { comboTitleToText } from 'lib/comboTitle';
-import classNames from 'lib/react/classNames';
 import { getFaceImages } from 'lib/card/faces';
 import { apiConfiguration } from 'services/api.service';
 import useCookie from 'lib/react/useCookie';
@@ -248,70 +247,74 @@ const SaltVoting: React.FC = () => {
   const renderCombo = (combo: Variant) => {
     const results = combo.produces.filter((result) => result.feature.name.toLowerCase() !== 'lock');
     return (
-      <article key={combo.id} id="salt-voting-combo" className={classNames(styles.combo, wentBack && styles.dealtBack)}>
-        <header className={styles.comboHeader}>
-          <div className={styles.identity}>
-            <ColorIdentity identity={combo.identity} size="small" />
-          </div>
-          <h2 className={styles.comboTitle}>{comboTitleToText(combo.uses, combo.requires)}</h2>
-          <div className={styles.stats}>
-            <p id="salt-voting-popularity" className={styles.stat}>
-              <Icon name="arrowUpRightDots" />
-              {combo.popularity === null
-                ? 'No EDHREC data yet'
-                : `In ${combo.popularity.toLocaleString('en-US')} ${pluralize('deck', combo.popularity)} on EDHREC`}
-            </p>
-            <p id="salt-voting-vote-count" className={styles.stat}>
-              <Icon name="salt" />
-              {combo.saltVoteCount === 0
-                ? 'No salt votes in the last year'
-                : `${combo.saltVoteCount.toLocaleString('en-US')} salt ${pluralize('vote', combo.saltVoteCount)} in the last year`}
-            </p>
-          </div>
-        </header>
-        <div className={styles.cards}>
-          {combo.uses.map((use) => (
-            <div key={use.card.id} className={styles.card}>
-              <CardTooltip card={use.card} faceToShow={use.usedFace} disableTapPreview>
-                <CardImage
-                  card={use.card}
-                  usedFace={use.usedFace}
-                  faceUp={getFaceImages(use.card).every((face) => loadedFaces.current.has(face))}
-                />
-              </CardTooltip>
-              {use.quantity > 1 && <span className={styles.quantity}>×{use.quantity}</span>}
-              <CardZones card={use} className={styles.zones} />
+      <article id="salt-voting-combo" className={styles.panel}>
+        <Swap id={combo.id} slide={wentBack ? 'back' : 'forward'}>
+          <div className={styles.combo}>
+            <header className={styles.comboHeader}>
+              <div className={styles.identity}>
+                <ColorIdentity identity={combo.identity} size="small" />
+              </div>
+              <h2 className={styles.comboTitle}>{comboTitleToText(combo.uses, combo.requires)}</h2>
+              <div className={styles.stats}>
+                <p id="salt-voting-popularity" className={styles.stat}>
+                  <Icon name="arrowUpRightDots" />
+                  {combo.popularity === null
+                    ? 'No EDHREC data yet'
+                    : `In ${combo.popularity.toLocaleString('en-US')} ${pluralize('deck', combo.popularity)} on EDHREC`}
+                </p>
+                <p id="salt-voting-vote-count" className={styles.stat}>
+                  <Icon name="salt" />
+                  {combo.saltVoteCount === 0
+                    ? 'No salt votes in the last year'
+                    : `${combo.saltVoteCount.toLocaleString('en-US')} salt ${pluralize('vote', combo.saltVoteCount)} in the last year`}
+                </p>
+              </div>
+            </header>
+            <div className={styles.cards}>
+              {combo.uses.map((use) => (
+                <div key={use.card.id} className={styles.card}>
+                  <CardTooltip card={use.card} faceToShow={use.usedFace} disableTapPreview>
+                    <CardImage
+                      card={use.card}
+                      usedFace={use.usedFace}
+                      faceUp={getFaceImages(use.card).every((face) => loadedFaces.current.has(face))}
+                    />
+                  </CardTooltip>
+                  {use.quantity > 1 && <span className={styles.quantity}>×{use.quantity}</span>}
+                  <CardZones card={use} className={styles.zones} />
+                </div>
+              ))}
+              {combo.requires.map((template) => (
+                <div key={template.template.id} className={styles.card}>
+                  <TemplateCard template={template} />
+                  {template.quantity > 1 && <span className={styles.quantity}>×{template.quantity}</span>}
+                  <CardZones card={template} className={styles.zones} />
+                </div>
+              ))}
             </div>
-          ))}
-          {combo.requires.map((template) => (
-            <div key={template.template.id} className={styles.card}>
-              <TemplateCard template={template} />
-              {template.quantity > 1 && <span className={styles.quantity}>×{template.quantity}</span>}
-              <CardZones card={template} className={styles.zones} />
+            <div className={styles.results}>
+              <h3 className={styles.sectionLabel}>Results</h3>
+              <ul className={styles.resultList}>
+                {results.map((result) => (
+                  <li key={result.feature.id}>
+                    <TextWithMagicSymbol
+                      text={result.quantity > 1 ? `${result.quantity} ${result.feature.name}` : result.feature.name}
+                    />
+                  </li>
+                ))}
+              </ul>
+              <Link
+                id="salt-voting-open-combo"
+                href={`/combo/${combo.id}/`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.openCombo}
+              >
+                Open combo ↗
+              </Link>
             </div>
-          ))}
-        </div>
-        <div className={styles.results}>
-          <h3 className={styles.sectionLabel}>Results</h3>
-          <ul className={styles.resultList}>
-            {results.map((result) => (
-              <li key={result.feature.id}>
-                <TextWithMagicSymbol
-                  text={result.quantity > 1 ? `${result.quantity} ${result.feature.name}` : result.feature.name}
-                />
-              </li>
-            ))}
-          </ul>
-          <Link
-            id="salt-voting-open-combo"
-            href={`/combo/${combo.id}/`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.openCombo}
-          >
-            Open combo ↗
-          </Link>
-        </div>
+          </div>
+        </Swap>
         <div className={styles.voting}>
           {!cookieLoaded ? (
             <SaltSlider id="salt-voting-slider" label="Your salt vote" value={null} onChange={() => {}} disabled />

@@ -8,14 +8,14 @@
   @apply mx-auto -mt-4 mb-6 flex w-fit items-center gap-2 rounded-full bg-primary/20 px-4 py-1.5 text-center text-sm font-semibold text-link dark:bg-primary/15 dark:text-primary;
 }
 
-.combo {
-  @apply mx-auto max-w-3xl overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-white/5;
-
-  animation: deal-in 450ms cubic-bezier(0.22, 1, 0.36, 1);
+.panel {
+  @apply mx-auto max-w-3xl overflow-clip rounded-2xl border border-gray-200 shadow-lg dark:border-gray-700;
 }
 
-.dealtBack {
-  animation-name: deal-back;
+/* Opaque, as one combo may slide over another. */
+.panel,
+.combo {
+  @apply bg-white dark:bg-[color-mix(in_srgb,var(--color-white)_5%,var(--page-background))];
 }
 
 .comboHeader {
@@ -114,24 +114,4 @@
 
 .shortcuts {
   @apply hidden md:inline;
-}
-
-@keyframes deal-in {
-  from {
-    opacity: 0;
-    transform: translateX(2.5rem) rotate(1.5deg);
-  }
-}
-
-@keyframes deal-back {
-  from {
-    opacity: 0;
-    transform: translateX(-2.5rem) rotate(-1.5deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .combo {
-    animation: none;
-  }
 }
