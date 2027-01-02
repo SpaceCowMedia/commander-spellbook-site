@@ -7,12 +7,10 @@ import HoverPreview from 'components/layout/HoverPreview/HoverPreview';
 import PreviewCaption from 'components/ui/PreviewCaption/PreviewCaption';
 import Reveal from 'components/layout/Reveal/Reveal';
 import SpoilerFog from 'components/card/SpoilerFog/SpoilerFog';
-import SpoilerCaption from 'components/card/SpoilerCaption/SpoilerCaption';
 import TextWithMagicSymbol from 'components/symbols/TextWithMagicSymbol/TextWithMagicSymbol';
 import { TemplateInVariant } from '@space-cow-media/spellbook-client';
 import { ReplacementCard } from 'lib/card/replacements';
 import { cachedTemplateReplacements } from 'lib/card/templateReplacementsCache';
-import { useSpoilerFogged } from 'lib/card/spoilers';
 import { formatCount } from 'lib/seo';
 
 const ROTATION_MS = 2000;
@@ -38,9 +36,6 @@ const TemplateTooltip: React.FC<Props> = ({ template, action = 'Click', children
   const [failed, setFailed] = useState(false);
   const [index, setIndex] = useState(0);
   const [visible, setVisible] = useState(false);
-  const current = replacements[index] as ReplacementCard | undefined;
-  // the rotation waits on a fogged card until its countdown reveals it
-  const currentFogged = useSpoilerFogged(current) && loadedIds.has(current!.id);
 
   const loadReplacements = () => {
     if (requestedRef.current) {
@@ -67,7 +62,7 @@ const TemplateTooltip: React.FC<Props> = ({ template, action = 'Click', children
   }, [loadedIds]);
 
   useEffect(() => {
-    if (!visible || currentFogged || replacements.length < 2 || prefersReducedMotion()) {
+    if (!visible || replacements.length < 2 || prefersReducedMotion()) {
       return;
     }
     const rotation = setInterval(() => {
@@ -77,7 +72,7 @@ const TemplateTooltip: React.FC<Props> = ({ template, action = 'Click', children
       });
     }, ROTATION_MS);
     return () => clearInterval(rotation);
-  }, [visible, currentFogged, replacements]);
+  }, [visible, replacements]);
 
   /* Only the card being shown, the one it just replaced and the one coming next are mounted: a
      hover must not fire an image request for every one of a template's hundreds of replacements. */
@@ -121,24 +116,20 @@ const TemplateTooltip: React.FC<Props> = ({ template, action = 'Click', children
               </SpoilerFog>
             );
           })}
-          {visible && currentFogged ? (
-            <SpoilerCaption />
-          ) : (
-            <PreviewCaption
-              text={captionText}
-              progress={
-                replacements.length > 1
-                  ? {
-                      durationMs: ROTATION_MS,
-                      // remounted on every turn, and when the preview opens, so the bar fills in step
-                      // with the timer that is about to change the card
-                      key: `${visible}-${index}`,
-                      className: styles.rotationProgress,
-                    }
-                  : undefined
-              }
-            />
-          )}
+          <PreviewCaption
+            text={captionText}
+            progress={
+              replacements.length > 1
+                ? {
+                    durationMs: ROTATION_MS,
+                    // remounted on every turn, and when the preview opens, so the bar fills in step
+                    // with the timer that is about to change the card
+                    key: `${visible}-${index}`,
+                    className: styles.rotationProgress,
+                  }
+                : undefined
+            }
+          />
         </div>
       }
     >

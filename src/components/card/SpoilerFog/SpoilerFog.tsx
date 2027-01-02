@@ -10,7 +10,7 @@ const TOOLTIP_Z_INDEX = 10000000000;
 interface Props {
   name: string;
   spoiler: boolean;
-  /* Off in hover previews, which reveal spoilers as a whole. */
+  /* Off in hover previews, where the fog can't be clicked. */
   interactive?: boolean;
   blurContent?: boolean;
   className?: string;
