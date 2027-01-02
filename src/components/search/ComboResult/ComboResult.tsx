@@ -8,6 +8,7 @@ import CardName from 'components/card/CardName/CardName';
 import pluralize from 'pluralize';
 import { CardPrices, ColorEnum, Variant } from '@space-cow-media/spellbook-client';
 import React, { useContext } from 'react';
+import Reveal from 'components/layout/Reveal/Reveal';
 import { countNotablePrerequisites } from 'lib/combo/prerequisitesProcessor';
 import Icon from 'components/ui/Icon/Icon';
 import { IS_LOCK } from 'lib/constants';
@@ -197,7 +198,9 @@ const ComboResult: React.FC<Props> = ({
                   <TextWithMagicSymbol text={result.feature.name} />
                 </div>
               ))}
-              {foolsDay && results.length > 0 && <div className="result pl-3 pr-3">{bonusResult(combo.id)}</div>}
+              <Reveal>
+                {foolsDay && results.length > 0 && <div className="result pl-3 pr-3">{bonusResult(combo.id)}</div>}
+              </Reveal>
             </div>
           </div>
         </ComboResultFrame>

@@ -22,3 +22,12 @@
     }
   }
 }
+
+/* The box takes the place of its card in the row, which the card then fills. */
+.growing {
+  @apply w-full max-w-lg grow md:w-1/4;
+
+  a {
+    @apply w-full md:my-0;
+  }
+}

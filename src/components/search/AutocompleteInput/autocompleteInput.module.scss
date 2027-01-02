@@ -4,12 +4,20 @@
   @apply relative grow;
 }
 
+.popup {
+  @apply absolute w-full z-10;
+}
+
 .autocompleteResults {
-  @apply p-0 m-0 bg-white border border-light overflow-auto max-h-48 absolute w-full z-10 dark:bg-dark;
+  @apply overflow-hidden bg-white border border-light dark:bg-dark;
+
+  > div {
+    @apply relative max-h-48 overflow-auto motion-safe:scroll-smooth;
+  }
 }
 
 .autocompleteResult {
-  @apply text-left p-2 cursor-pointer;
+  @apply text-left p-2 cursor-pointer transition-colors duration-100;
 }
 
 .typedTextResult:not(:first-child) {
@@ -17,7 +25,7 @@
 }
 
 .autocompleteNotice {
-  @apply p-2 text-left text-sm bg-white border border-light absolute w-full z-10 dark:bg-dark;
+  @apply p-2 text-left text-sm bg-white border border-light dark:bg-dark;
 }
 
 .autocompleteResult.isActive {

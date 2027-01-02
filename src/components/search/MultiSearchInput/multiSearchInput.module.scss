@@ -5,5 +5,5 @@
 }
 
 .inputButton {
-  @apply px-2 text-white flex flex-row items-center text-3xl border grow justify-center;
+  @apply px-2 text-white flex flex-row items-center text-3xl border grow justify-center transition-colors;
 }

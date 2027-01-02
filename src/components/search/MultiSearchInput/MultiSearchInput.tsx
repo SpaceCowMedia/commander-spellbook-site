@@ -1,6 +1,9 @@
 import pluralize from 'pluralize';
 import React, { useState } from 'react';
 import styles from './multiSearchInput.module.scss';
+import Reveal from 'components/layout/Reveal/Reveal';
+import Swap from 'components/layout/Swap/Swap';
+import useRowKeys from 'lib/react/useRowKeys';
 import StyledSelect, { Option } from 'components/ui/StyledSelect/StyledSelect';
 import AutocompleteInput, { AutoCompleteOption } from 'components/search/AutocompleteInput/AutocompleteInput';
 import Icon, { SpellbookIcon } from 'components/ui/Icon/Icon';
@@ -58,14 +61,18 @@ const MultiSearchInput: React.FC<Props> = ({
   selectOptions,
 }: Props) => {
   const [inputs, setInputs] = useState<MultiSearchInputValue>(value);
+  const { keys, add, remove } = useRowKeys(value.length);
 
   const inputLabel = pluralLabel || pluralize(label, value.length);
 
-  const addInput = (index: number) =>
+  const addInput = (index: number) => {
+    add(index + 1);
     setInputs([...inputs.slice(0, index + 1), { ...operatorOptions[0], value: '' }, ...inputs.slice(index + 1)]);
+  };
 
   const removeInput = (index: number) => {
     const newInputs = [...inputs.slice(0, index), ...inputs.slice(index + 1)];
+    remove(index);
     setInputs(newInputs);
     if (onChange) {
       onChange(newInputs);
@@ -115,98 +122,107 @@ const MultiSearchInput: React.FC<Props> = ({
   };
 
   return (
-    <div>
+    <div className="mb-2">
       <label className={styles.inputLabel}>
-        {labelIcon && <Icon name={labelIcon} />} {inputLabel}
+        {labelIcon && <Icon name={labelIcon} />}{' '}
+        <Swap inline id={inputLabel}>
+          {inputLabel}
+        </Swap>
       </label>
-      {inputs.map((input, index) => (
-        <div key={`${label}-input-${index}`} className={`my-2 input-wrapper-${index}`}>
-          <div className="sm:flex">
-            <StyledSelect
-              label={`Modifier for ${label}`}
-              disabled={operatorOptions.length === 1}
-              onChange={(value) => handleSelectChange(index, value)}
-              id={getSelectId(index)}
-              options={operatorOptions.map((option) => ({
-                value:
-                  option.operator +
-                  '|' +
-                  (option.numeric ?? '') +
-                  '|' +
-                  (option.negate ?? '') +
-                  '|' +
-                  (option.prefix ?? ''),
-                label: option.label,
-              }))}
-              selectTextClassName="sm:w-1/2 grow bg-transparent"
-              selectBackgroundClassName={`${
-                input.error ? 'border-danger' : 'border-dark'
-              } border border-b-0 sm:border-b sm:border-r-0 sm:w-1/2 grow rounded-r-none`}
-            />
-            <div className="w-full grow flex flex-col sm:flex-row">
-              {!selectOptions && (
-                <AutocompleteInput
-                  value={input.value}
-                  onChange={(value) => handleInputChange(index, value)}
-                  label={inputLabel}
-                  inputClassName={styles.autocompleteInput}
-                  autocompleteOptions={autocompleteOptions}
-                  cardAutocomplete={cardAutocomplete}
-                  templateAutocomplete={templateAutocomplete}
-                  resultAutocomplete={resultAutocomplete}
-                  inputId={getInputId(index)}
-                  placeholder={getPlaceHolder(input)}
-                  hasError={!!input.error}
-                  useValueForInput={useValueForAutocompleteInput}
-                  acceptsAnyText={acceptsAnyText}
-                />
-              )}
-              {selectOptions && (
-                <StyledSelect
-                  label={inputLabel}
-                  id={getInputId(index) + '-value'}
-                  options={selectOptions}
-                  onChange={(value) => handleInputChange(index, value)}
-                  selectBackgroundClassName="grow border-dark border rounded-r-none"
-                />
-              )}
-              <div className="flex">
-                {inputs.length > 1 && (
+      <Reveal>
+        {inputs.map((input, index) => (
+          <div key={keys[index]} className={`mt-2 input-wrapper-${index}`}>
+            <div className="sm:flex">
+              <StyledSelect
+                label={`Modifier for ${label}`}
+                disabled={operatorOptions.length === 1}
+                onChange={(value) => handleSelectChange(index, value)}
+                id={getSelectId(index)}
+                options={operatorOptions.map((option) => ({
+                  value:
+                    option.operator +
+                    '|' +
+                    (option.numeric ?? '') +
+                    '|' +
+                    (option.negate ?? '') +
+                    '|' +
+                    (option.prefix ?? ''),
+                  label: option.label,
+                }))}
+                selectTextClassName="sm:w-1/2 grow bg-transparent"
+                selectBackgroundClassName={`${
+                  input.error ? 'border-danger' : 'border-dark'
+                } border border-b-0 sm:border-b sm:border-r-0 sm:w-1/2 grow rounded-r-none transition-colors`}
+              />
+              <div className="w-full grow flex flex-col sm:flex-row">
+                {!selectOptions && (
+                  <AutocompleteInput
+                    value={input.value}
+                    onChange={(value) => handleInputChange(index, value)}
+                    label={inputLabel}
+                    inputClassName={styles.autocompleteInput}
+                    autocompleteOptions={autocompleteOptions}
+                    cardAutocomplete={cardAutocomplete}
+                    templateAutocomplete={templateAutocomplete}
+                    resultAutocomplete={resultAutocomplete}
+                    inputId={getInputId(index)}
+                    placeholder={getPlaceHolder(input)}
+                    hasError={!!input.error}
+                    useValueForInput={useValueForAutocompleteInput}
+                    acceptsAnyText={acceptsAnyText}
+                  />
+                )}
+                {selectOptions && (
+                  <StyledSelect
+                    label={inputLabel}
+                    id={getInputId(index) + '-value'}
+                    options={selectOptions}
+                    onChange={(value) => handleInputChange(index, value)}
+                    selectBackgroundClassName="grow border-dark border rounded-r-none"
+                  />
+                )}
+                <div className="flex">
+                  <Reveal inline className="grow">
+                    {inputs.length > 1 && (
+                      <button
+                        type="button"
+                        className={`minus-button ${styles.inputButton} ${
+                          input.error ? 'bg-danger border-danger' : 'bg-dark border-dark'
+                        } minus-button-${index}`}
+                        onClick={() => removeInput(index)}
+                      >
+                        –
+                        <span className="sr-only">
+                          Remove {input.value} search query for {label}
+                        </span>
+                        <span aria-hidden="true" />
+                      </button>
+                    )}
+                  </Reveal>
                   <button
                     type="button"
-                    className={`minus-button ${styles.inputButton} ${
+                    className={`plus-button ${styles.inputButton} ${
                       input.error ? 'bg-danger border-danger' : 'bg-dark border-dark'
-                    } minus-button-${index}`}
-                    onClick={() => removeInput(index)}
+                    } plus-button-${index}`}
+                    onClick={() => addInput(index)}
                   >
-                    –
+                    +
                     <span className="sr-only">
                       Remove {input.value} search query for {label}
                     </span>
                     <span aria-hidden="true" />
                   </button>
-                )}
-                <button
-                  type="button"
-                  className={`plus-button ${styles.inputButton} ${
-                    input.error ? 'bg-danger border-danger' : 'bg-dark border-dark'
-                  } plus-button-${index}`}
-                  onClick={() => addInput(index)}
-                >
-                  +
-                  <span className="sr-only">
-                    Remove {input.value} search query for {label}
-                  </span>
-                  <span aria-hidden="true" />
-                </button>
+                </div>
               </div>
             </div>
+            <Swap id={input.error}>
+              {input.error && (
+                <div className={`input-error text-danger w-full py-2 px-4 text-center rounded-b-sm`}>{input.error}</div>
+              )}
+            </Swap>
           </div>
-          {input.error && (
-            <div className={`input-error text-danger w-full py-2 px-4 text-center rounded-b-sm`}>{input.error}</div>
-          )}
-        </div>
-      ))}
+        ))}
+      </Reveal>
     </div>
   );
 };

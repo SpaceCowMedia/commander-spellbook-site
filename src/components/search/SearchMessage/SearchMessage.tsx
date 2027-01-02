@@ -1,4 +1,5 @@
 import React from 'react';
+import Swap from 'components/layout/Swap/Swap';
 import styles from './searchMessage.module.scss';
 
 interface Props {
@@ -31,16 +32,20 @@ const SearchMessage: React.FC<Props> = ({
 
   return (
     <div>
-      {errors && (
-        <div className={styles.searchErrors}>
-          <div className="py-4 container">{errors}</div>
-        </div>
-      )}
-      {message && (
-        <div className={styles.searchDescription}>
-          <div className="py-4 container">{fullMessage}</div>
-        </div>
-      )}
+      <Swap id={errors}>
+        {errors && (
+          <div className={styles.searchErrors}>
+            <div className="py-4 container">{errors}</div>
+          </div>
+        )}
+      </Swap>
+      <Swap id={message && fullMessage}>
+        {message && (
+          <div className={styles.searchDescription}>
+            <div className="py-4 container">{fullMessage}</div>
+          </div>
+        )}
+      </Swap>
     </div>
   );
 };

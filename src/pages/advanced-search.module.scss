@@ -11,16 +11,20 @@
 .searchQuery {
   @apply w-full font-mono border border-gray-200 bg-gray-200 rounded-r-xs text-left p-4 truncate dark:bg-gray-800 dark:border-gray-800;
 
+  .terms {
+    @apply whitespace-pre;
+  }
+
   .suggestion {
     @apply text-gray-600 dark:text-gray-400;
   }
 }
 
 .searchQueryExplanation {
-  @apply w-full text-left pt-2 px-1 text-sm text-gray-600 dark:text-gray-400;
+  @apply w-full text-left pt-2 px-1 text-sm text-gray-600 transition-opacity dark:text-gray-400;
 
   &.pending {
-    @apply italic opacity-70;
+    @apply opacity-50;
   }
 }
 

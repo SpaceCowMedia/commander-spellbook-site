@@ -181,10 +181,13 @@ option,
   @apply inline-block mr-1 fill-current;
 }
 
+.button:disabled,
 .button.disabled {
   @apply bg-light text-dark border-dark cursor-not-allowed;
 }
 
+.button:disabled:hover,
+.button:disabled:focus,
 .button.disabled:hover,
 .button.disabled:focus {
   @apply bg-light text-dark border-dark;

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { EstimateBracketResult, Variant, VariantsApi } from '@space-cow-media/spellbook-client';
+import Reveal from 'components/layout/Reveal/Reveal';
 import ComboResults from 'components/search/ComboResults/ComboResults';
 import BracketInfo, { BracketSection } from 'components/bracket/BracketInfo/BracketInfo';
 import { apiConfiguration } from 'services/api.service';
@@ -45,22 +46,24 @@ const DeckBracket = ({ results, deckCombos = NO_COMBOS }: Props) => {
   return (
     <div className="py-4">
       <BracketInfo subject="deck" verdicts={results?.verdicts} reasons={results?.reasons} cards={cards}>
-        {results &&
-          sortReasons(results.reasons).map((reason) => {
-            const reasonCombos = reason.variants.map((id) => combos.get(id)).filter((combo) => combo !== undefined);
-            if (!reasonCombos.length) {
-              return null;
-            }
-            return (
-              <BracketSection
-                key={reason.rule}
-                id={`deck-bracket-${reason.rule}`}
-                title={`${BRACKET_RULES[reason.rule]?.title ?? reason.rule} (${reason.variants.length})`}
-              >
-                <ComboResults results={reasonCombos} hideVariants={true} />
-              </BracketSection>
-            );
-          })}
+        <Reveal>
+          {results &&
+            sortReasons(results.reasons).map((reason) => {
+              const reasonCombos = reason.variants.map((id) => combos.get(id)).filter((combo) => combo !== undefined);
+              if (!reasonCombos.length) {
+                return null;
+              }
+              return (
+                <BracketSection
+                  key={reason.rule}
+                  id={`deck-bracket-${reason.rule}`}
+                  title={`${BRACKET_RULES[reason.rule]?.title ?? reason.rule} (${reason.variants.length})`}
+                >
+                  <ComboResults results={reasonCombos} hideVariants={true} growing />
+                </BracketSection>
+              );
+            })}
+        </Reveal>
       </BracketInfo>
     </div>
   );

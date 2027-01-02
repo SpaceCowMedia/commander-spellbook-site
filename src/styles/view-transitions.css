@@ -255,6 +255,20 @@
   animation: none;
 }
 
+/* What is around the cards, and the sections after them, follow them live. */
+::view-transition-group(.regroupShift) {
+  animation-duration: var(--regroup-duration);
+  animation-timing-function: var(--dock-easing);
+}
+
+::view-transition-old(.regroupShift) {
+  display: none;
+}
+
+::view-transition-new(.regroupShift) {
+  animation: none;
+}
+
 ::view-transition-old(.regroupFade) {
   animation: var(--page-exit-duration) ease-in both vt-fade-out;
 }

@@ -56,7 +56,7 @@
 }
 
 .linkIcon {
-  @apply bg-white h-4 w-4 mr-2;
+  @apply bg-white h-4 w-4 mr-2 transition-colors;
 }
 
 .menuIcon {
@@ -115,7 +115,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    transition: none;
+    transition-property: opacity;
   }
 }
 

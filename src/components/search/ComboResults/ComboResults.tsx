@@ -3,6 +3,7 @@ import ComboResult from 'components/search/ComboResult/ComboResult';
 import ComboVariantGroup from 'components/search/ComboVariantGroup/ComboVariantGroup';
 import { Deck, Variant, VariantPrices } from '@space-cow-media/spellbook-client';
 import React, { useId, useMemo, useState } from 'react';
+import Reveal from 'components/layout/Reveal/Reveal';
 import PagedResults from 'components/search/PagedResults/PagedResults';
 import { turnOwnPage } from 'lib/viewTransitions';
 import countDeckCards from 'lib/findMyCombos/countDeckCards';
@@ -19,6 +20,8 @@ interface Props {
   /* Groups the variants of each combo, those of the first category, shown along with the others of that combo. */
   groupVariants?: VariantCategory[];
   viewTransitionScope?: string;
+  /* Combos added to the results open up among them. Leave it to view transitions where they change otherwise. */
+  growing?: boolean;
 }
 
 const ComboResults: React.FC<Props> = ({
@@ -30,6 +33,7 @@ const ComboResults: React.FC<Props> = ({
   localPageLimit,
   groupVariants,
   viewTransitionScope,
+  growing,
 }) => {
   const owner = useId();
   const grouped = groupVariants !== undefined;
@@ -48,35 +52,37 @@ const ComboResults: React.FC<Props> = ({
 
   const localItems = localPageLimit ? items.slice((page - 1) * localPageLimit, page * localPageLimit) : items;
 
+  const cards = localItems.map(({ generator, variants }) =>
+    groupVariants && variants.length > 1 ? (
+      <ComboVariantGroup
+        variants={variants}
+        categories={groupVariants.map((category) => ({
+          ...category,
+          variants:
+            category === groupVariants[0]
+              ? variants
+              : category.variants.filter((variant) => isOfCombo(variant, generator)),
+        }))}
+        deck={deck}
+        viewTransitionScope={viewTransitionScope}
+        key={variants[0].id}
+      />
+    ) : (
+      <ComboResult
+        combo={variants[0]}
+        decklist={decklist}
+        sort={sort}
+        key={variants[0].id}
+        hideVariants={hideVariants}
+        decklistMessage={decklistMessage}
+        viewTransitionScope={viewTransitionScope}
+      />
+    ),
+  );
+
   const list = (
     <div className={styles.comboResultsWrapper}>
-      {localItems.map(({ generator, variants }) =>
-        groupVariants && variants.length > 1 ? (
-          <ComboVariantGroup
-            variants={variants}
-            categories={groupVariants.map((category) => ({
-              ...category,
-              variants:
-                category === groupVariants[0]
-                  ? variants
-                  : category.variants.filter((variant) => isOfCombo(variant, generator)),
-            }))}
-            deck={deck}
-            viewTransitionScope={viewTransitionScope}
-            key={variants[0].id}
-          />
-        ) : (
-          <ComboResult
-            combo={variants[0]}
-            decklist={decklist}
-            sort={sort}
-            key={variants[0].id}
-            hideVariants={hideVariants}
-            decklistMessage={decklistMessage}
-            viewTransitionScope={viewTransitionScope}
-          />
-        ),
-      )}
+      {growing ? <Reveal className={styles.growing}>{cards}</Reveal> : cards}
     </div>
   );
 

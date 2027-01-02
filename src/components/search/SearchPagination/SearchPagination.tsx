@@ -31,7 +31,7 @@ const SearchPagination: React.FC<PaginationProps> = ({ id, currentPage, hasNextP
       <div className="flex-1 flex justify-between">
         <button
           id={backId}
-          className={`back-button ${styles.navButton} ${currentPage === 1 ? 'invisible' : ''}`}
+          className={`back-button ${styles.navButton} ${currentPage === 1 ? `invisible ${styles.unavailable}` : ''}`}
           onClick={navigateKeepingFocus(onGoBack, backId, forwardId)}
         >
           <svg
@@ -52,7 +52,7 @@ const SearchPagination: React.FC<PaginationProps> = ({ id, currentPage, hasNextP
 
         <button
           id={forwardId}
-          className={`forward-button ${styles.navButton} ${!hasNextPage ? 'invisible' : ''}`}
+          className={`forward-button ${styles.navButton} ${!hasNextPage ? `invisible ${styles.unavailable}` : ''}`}
           onClick={navigateKeepingFocus(onGoForward, forwardId, backId)}
         >
           Next <span className="sr-only">78 combos</span>

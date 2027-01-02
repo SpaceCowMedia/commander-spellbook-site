@@ -9,7 +9,10 @@ export default function useRowKeys(initialCount: number) {
   const [keys, setKeys] = useState(() => newKeys(initialCount));
   return {
     keys,
-    add: () => setKeys((current) => current.concat(newKeys(1))),
+    add: (index?: number) => {
+      const [key] = newKeys(1);
+      setKeys((current) => current.toSpliced(index ?? current.length, 0, key));
+    },
     remove: (index: number) => setKeys((current) => current.filter((_, i) => i !== index)),
     reset: (count: number) => setKeys(newKeys(count)),
   };

@@ -22,6 +22,7 @@ export const LOAD_MORE = 'load-more';
 export const REGROUP = 'regroup';
 export const REGROUP_MOVE = { [REGROUP]: 'regroupMove', default: 'none' };
 export const REGROUP_GATHER = { [REGROUP]: 'regroupGather', default: 'none' };
+export const REGROUP_SHIFT = { [REGROUP]: 'regroupShift', default: 'none' };
 export const REGROUP_FADE = { [REGROUP]: 'regroupFade', default: 'none' };
 // Regrouping inside a modal leaves the cards on the page behind it alone.
 export const MODAL_REGROUP = 'modal-regroup';

@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import PageTurn from 'components/layout/PageTurn/PageTurn';
+import Reveal from 'components/layout/Reveal/Reveal';
 import SearchPagination from 'components/search/SearchPagination/SearchPagination';
 import SearchOptions, { SearchOptionsProps } from 'components/search/SearchOptions/SearchOptions';
 
@@ -24,16 +25,19 @@ const PagedResults: React.FC<Props> = ({ id, page, hasNextPage, owner, options, 
     ref.current?.scrollIntoView();
     return go();
   };
-  const pagination = (position: string, goBack: () => unknown, goForward: () => unknown) =>
-    (page > 1 || hasNextPage) && (
-      <SearchPagination
-        id={`${position}-${id}`}
-        currentPage={page}
-        hasNextPage={hasNextPage}
-        onGoBack={goBack}
-        onGoForward={goForward}
-      />
-    );
+  const pagination = (position: string, goBack: () => unknown, goForward: () => unknown) => (
+    <Reveal>
+      {(page > 1 || hasNextPage) && (
+        <SearchPagination
+          id={`${position}-${id}`}
+          currentPage={page}
+          hasNextPage={hasNextPage}
+          onGoBack={goBack}
+          onGoForward={goForward}
+        />
+      )}
+    </Reveal>
+  );
   const topPagination = pagination('top', onGoBack, onGoForward);
 
   return (

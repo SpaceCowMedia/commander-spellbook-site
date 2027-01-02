@@ -1,5 +1,5 @@
 import ComboResults from 'components/search/ComboResults/ComboResults';
-import React, { addTransitionType, startTransition, useId, useMemo, useRef, useState } from 'react';
+import React, { addTransitionType, startTransition, useId, useMemo, useRef, useState, ViewTransition } from 'react';
 import Link from 'next/link';
 import { Decklist } from 'pages/find-my-combos';
 import { CommanderCombos, ResultType } from 'lib/findMyCombos/findMyCombosResultsCache';
@@ -9,9 +9,11 @@ import styles from './deckCombos.module.scss';
 import { DEFAULT_ORDER, DEFAULT_SORT } from 'lib/constants';
 import { toApiOrdering } from 'lib/sorting';
 import countDeckCards from 'lib/findMyCombos/countDeckCards';
+import Reveal from 'components/layout/Reveal/Reveal';
+import Swap from 'components/layout/Swap/Swap';
 import PagedResults from 'components/search/PagedResults/PagedResults';
 import { SearchOptionsProps } from 'components/search/SearchOptions/SearchOptions';
-import { RESORT, turnOwnPage } from 'lib/viewTransitions';
+import { REGROUP_FADE, REGROUP_SHIFT, RESORT, turnOwnPage } from 'lib/viewTransitions';
 import { VariantCategory } from 'lib/search/variantGroups';
 import useVariantGrouping from 'lib/search/useVariantGrouping';
 import MissingCardClusters, {
@@ -81,42 +83,46 @@ const MissingCardSection: React.FC<MissingCardSectionProps> = ({
   const byCard = grouping === 'card' && groups.length > 0;
 
   return (
-    <section id={id}>
-      <h2 className="heading-subtitle">{title}</h2>
-      <p>
-        {description}{' '}
+    <ViewTransition update={REGROUP_SHIFT} default="none">
+      <section id={id}>
+        <h2 className="heading-subtitle">{title}</h2>
+        <p>{description}</p>
+        <VariantGroupingSwitch
+          id={`${id}-grouping`}
+          value={grouping}
+          onChange={regroup}
+          groupings={['card', 'combo', 'ungrouped']}
+        />
         {byCard && (
-          <strong>
-            Grouped into {groups.length} missing-card {pluralize('cluster', groups.length)}. Select one to inspect its
-            variants.
-          </strong>
+          <ViewTransition enter={REGROUP_FADE} exit={REGROUP_FADE} default="none">
+            <p>
+              <strong>
+                Grouped into {groups.length} missing-card {pluralize('cluster', groups.length)}. Select one to inspect
+                its variants.
+              </strong>
+            </p>
+          </ViewTransition>
         )}
-      </p>
-      <VariantGroupingSwitch
-        id={`${id}-grouping`}
-        value={grouping}
-        onChange={regroup}
-        groupings={['card', 'combo', 'ungrouped']}
-      />
-      {byCard ? (
-        <MissingCardClusters
-          groups={groups}
-          categories={categories}
-          deck={deck}
-          viewTransitionScope={viewTransitionScope}
-        />
-      ) : (
-        <ComboResults
-          results={combos}
-          deck={deck}
-          sort={DEFAULT_SORT}
-          hideVariants={true}
-          localPageLimit={100}
-          groupVariants={grouping === 'combo' ? categories : undefined}
-          viewTransitionScope={viewTransitionScope}
-        />
-      )}
-    </section>
+        {byCard ? (
+          <MissingCardClusters
+            groups={groups}
+            categories={categories}
+            deck={deck}
+            viewTransitionScope={viewTransitionScope}
+          />
+        ) : (
+          <ComboResults
+            results={combos}
+            deck={deck}
+            sort={DEFAULT_SORT}
+            hideVariants={true}
+            localPageLimit={100}
+            groupVariants={grouping === 'combo' ? categories : undefined}
+            viewTransitionScope={viewTransitionScope}
+          />
+        )}
+      </section>
+    </ViewTransition>
   );
 };
 
@@ -205,41 +211,48 @@ const CommanderSection: React.FC<{ commanderCombos: CommanderCombos; deck?: Deck
   });
 
   return (
-    <section id="commander-combos-section">
-      <h2 className="heading-subtitle">
-        {listing.count} {pluralize('Combo', listing.count)} Found Using Your{' '}
-        {pluralize('Commander', numberOfCommanders)}
-      </h2>
-      <p>
-        List of the combos using {numberOfCommanders > 1 ? 'any of your commanders' : 'your commander'} within your
-        color identity, however many combo pieces your decklist is missing.
-      </p>
-      <PagedResults
-        id="commander-combos-pagination"
-        page={page}
-        hasNextPage={page < pageCount}
-        owner={owner}
-        options={{
-          ...options,
-          idPrefix: 'commander-',
-          onSortChange: (sort) => changeOptions({ sort }),
-          onOrderChange: (order) => changeOptions({ order }),
-          onGroupByComboChange: (groupByCombo) => changeOptions({ groupByCombo }),
-        }}
-        onGoBack={() => turnTo(page - 1)}
-        onGoForward={() => turnTo(page + 1)}
-      >
-        <ComboResults
-          results={listing.pages[page - 1]}
-          deck={deck}
-          sort={listing.options.sort}
-          hideVariants={!listing.options.groupByCombo}
-        />
-      </PagedResults>
-      <Link href={`/search/?${searchParameters}`} className="button">
-        Show all {listing.count} {pluralize('combo', listing.count)}
-      </Link>
-    </section>
+    <ViewTransition update={REGROUP_SHIFT} default="none">
+      <section id="commander-combos-section">
+        <h2 className="heading-subtitle">
+          <Swap inline id={listing.count}>
+            {pluralize('Combo', listing.count, true)}
+          </Swap>{' '}
+          Found Using Your {pluralize('Commander', numberOfCommanders)}
+        </h2>
+        <p>
+          List of the combos using {numberOfCommanders > 1 ? 'any of your commanders' : 'your commander'} within your
+          color identity, however many combo pieces your decklist is missing.
+        </p>
+        <PagedResults
+          id="commander-combos-pagination"
+          page={page}
+          hasNextPage={page < pageCount}
+          owner={owner}
+          options={{
+            ...options,
+            idPrefix: 'commander-',
+            onSortChange: (sort) => changeOptions({ sort }),
+            onOrderChange: (order) => changeOptions({ order }),
+            onGroupByComboChange: (groupByCombo) => changeOptions({ groupByCombo }),
+          }}
+          onGoBack={() => turnTo(page - 1)}
+          onGoForward={() => turnTo(page + 1)}
+        >
+          <ComboResults
+            results={listing.pages[page - 1]}
+            deck={deck}
+            sort={listing.options.sort}
+            hideVariants={!listing.options.groupByCombo}
+          />
+        </PagedResults>
+        <Link href={`/search/?${searchParameters}`} className="button">
+          Show all{' '}
+          <Swap inline id={listing.count}>
+            {pluralize('combo', listing.count, true)}
+          </Swap>
+        </Link>
+      </section>
+    </ViewTransition>
   );
 };
 
@@ -277,21 +290,25 @@ const DeckCombos = ({ results, commanderCombos, query, currentlyParsedDeck }: Pr
     // The combos open in a new tab, leaving the deck and what was found for it where they are.
     <NewTabContext value>
       <div className={`${styles.deckCombos} py-4`}>
-        <section id="combos-in-deck-section">
-          <h2 className="heading-subtitle">{combosInDeckHeadingText}</h2>
-          {numOfCombos > 0 && (
-            <VariantGroupingSwitch id="combos-in-deck-grouping" value={includedGrouping} onChange={regroupIncluded} />
-          )}
-          <ComboResults
-            results={results.included}
-            sort={DEFAULT_SORT}
-            hideVariants={true}
-            localPageLimit={100}
-            groupVariants={includedGrouping === 'combo' ? [categories.included, categories.almostIncluded] : undefined}
-            deck={currentlyParsedDeck?.deck}
-            viewTransitionScope={includedScope}
-          />
-        </section>
+        <ViewTransition update={REGROUP_SHIFT} default="none">
+          <section id="combos-in-deck-section">
+            <h2 className="heading-subtitle">{combosInDeckHeadingText}</h2>
+            {numOfCombos > 0 && (
+              <VariantGroupingSwitch id="combos-in-deck-grouping" value={includedGrouping} onChange={regroupIncluded} />
+            )}
+            <ComboResults
+              results={results.included}
+              sort={DEFAULT_SORT}
+              hideVariants={true}
+              localPageLimit={100}
+              groupVariants={
+                includedGrouping === 'combo' ? [categories.included, categories.almostIncluded] : undefined
+              }
+              deck={currentlyParsedDeck?.deck}
+              viewTransitionScope={includedScope}
+            />
+          </section>
+        </ViewTransition>
 
         <MissingCardSection
           id="potential-combos-in-deck-section"
@@ -344,13 +361,15 @@ const DeckCombos = ({ results, commanderCombos, query, currentlyParsedDeck }: Pr
           deck={currentlyParsedDeck?.deck}
           deckCardCounts={deckCardCounts}
         />
-        {commanderCombos && (
-          <CommanderSection
-            key={commanderCombos.query}
-            commanderCombos={commanderCombos}
-            deck={currentlyParsedDeck?.deck}
-          />
-        )}
+        <Reveal>
+          {commanderCombos && (
+            <CommanderSection
+              key={commanderCombos.query}
+              commanderCombos={commanderCombos}
+              deck={currentlyParsedDeck?.deck}
+            />
+          )}
+        </Reveal>
       </div>
     </NewTabContext>
   );

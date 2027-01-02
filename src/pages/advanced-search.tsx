@@ -2,6 +2,8 @@ import ArtCircle from 'components/card/ArtCircle/ArtCircle';
 import Link from 'next/link';
 import MultiSearchInput, { InputData, OperatorOption } from 'components/search/MultiSearchInput/MultiSearchInput';
 import ChoiceField from 'components/ui/ChoiceField/ChoiceField';
+import Reveal from 'components/layout/Reveal/Reveal';
+import Swap from 'components/layout/Swap/Swap';
 import { DEFAULT_VENDOR } from 'lib/constants';
 import React, { useEffect, useState } from 'react';
 import COLOR_AUTOCOMPLETES from 'lib/search/colorAutocompletes';
@@ -462,6 +464,13 @@ interface Data {
   validationError: boolean;
 }
 
+/* A term of the query, with the start of it that only changes along with what is asked of the value typed. */
+interface QueryTerm {
+  key: string;
+  start: string;
+  text: string;
+}
+
 const AdvancedSearch: React.FC = () => {
   const router = useRouter();
   const [formState, setFormStateHook] = useState<Data>({
@@ -585,11 +594,11 @@ const AdvancedSearch: React.FC = () => {
     bracket,
   ]);
 
-  const getQuery = () => {
-    let query = '';
+  const getQueryTerms = () => {
+    const terms: QueryTerm[] = [];
 
-    function makeQueryFunction(key: string): (_input: InputData) => void {
-      return (input: InputData) => {
+    function makeQueryFunction(key: string, field = key): (_input: InputData, _index: number) => void {
+      return (input: InputData, index: number) => {
         let value = input.value.trim();
         const negated = input.negate ?? false;
         const numeric = input.numeric ?? false;
@@ -640,22 +649,22 @@ const AdvancedSearch: React.FC = () => {
           keyInQuery = `-${keyInQuery}`;
         }
 
-        query += ` ${keyInQuery}${operator}${quotes}${value}${quotes}`;
+        const start = `${keyInQuery}${operator}`;
+        terms.push({ key: `${field}-${index}`, start, text: `${start}${quotes}${value}${quotes}` });
       };
     }
 
     function makeQueryFunctionForTags(): (_tag: SelectedTag) => void {
       return (tag: SelectedTag) => {
-        if (tag.selected === true) {
-          query += ` is:${tag.name}`;
-        } else if (tag.selected === false) {
-          query += ` -is:${tag.name}`;
+        if (tag.selected !== undefined) {
+          const text = `${tag.selected ? '' : '-'}is:${tag.name}`;
+          terms.push({ key: tag.name, start: text, text });
         }
       };
     }
     cards.forEach(makeQueryFunction('card'));
     templates.forEach(makeQueryFunction('template'));
-    cardAmounts.forEach(makeQueryFunction('card'));
+    cardAmounts.forEach(makeQueryFunction('card', 'cards'));
     cardTypes.forEach(makeQueryFunction('type'));
     oracleText.forEach(makeQueryFunction('oracle'));
     cardKeywords.forEach(makeQueryFunction('keyword'));
@@ -672,12 +681,11 @@ const AdvancedSearch: React.FC = () => {
     format.forEach(makeQueryFunction('legal'));
     bracket.forEach(makeQueryFunction('bracket'));
 
-    query = query.trim();
-
-    return query;
+    return terms;
   };
 
-  const query = getQuery();
+  const queryTerms = getQueryTerms();
+  const query = queryTerms.map(({ text }) => text).join(' ');
 
   const [debouncedQuery] = useDebounce(query, EXPLANATION_DELAY);
   // Kept together with the query it describes, so an explanation is never presented as the meaning
@@ -914,17 +922,19 @@ const AdvancedSearch: React.FC = () => {
           />
         </div>
 
-        {hasPriceInQuery && (
-          <div id="vendor" className={`${styles.container} container`}>
-            <ChoiceField
-              label="Card Vendor"
-              icon="cartShopping"
-              options={PRICE_VENDORS}
-              value={vendor}
-              onChange={(vendor) => setFormState({ vendor })}
-            />
-          </div>
-        )}
+        <Reveal>
+          {hasPriceInQuery && (
+            <div id="vendor" className={`${styles.container} container`}>
+              <ChoiceField
+                label="Card Vendor"
+                icon="cartShopping"
+                options={PRICE_VENDORS}
+                value={vendor}
+                onChange={(vendor) => setFormState({ vendor })}
+              />
+            </div>
+          )}
+        </Reveal>
 
         <div id="format" className={`${styles.container} container`}>
           <MultiSearchInput
@@ -978,27 +988,43 @@ const AdvancedSearch: React.FC = () => {
             </button>
 
             <div id="search-query" className={styles.searchQuery} aria-hidden="true">
-              {query ? (
-                <span>{query}</span>
-              ) : (
-                <span className={styles.suggestion}>
-                  (your query will populate here when you've entered any search terms)
-                </span>
-              )}
+              <Swap id={query ? 'query' : 'suggestion'}>
+                {query ? (
+                  <span className={styles.terms}>
+                    <Reveal inline>
+                      {queryTerms.map(({ key, start, text }) => (
+                        <Swap key={key} inline id={start}>
+                          {`${text} `}
+                        </Swap>
+                      ))}
+                    </Reveal>
+                  </span>
+                ) : (
+                  <span className={styles.suggestion}>
+                    (your query will populate here when you've entered any search terms)
+                  </span>
+                )}
+              </Swap>
             </div>
           </div>
 
-          {query && (
-            <div
-              id="search-query-explanation"
-              className={classNames(styles.searchQueryExplanation, explanation?.query !== query && styles.pending)}
-            >
-              {explanation ? explanation.text : 'Working out what this query means…'}
-            </div>
-          )}
+          <Reveal>
+            {query && (
+              <div
+                id="search-query-explanation"
+                className={classNames(styles.searchQueryExplanation, explanation?.query !== query && styles.pending)}
+              >
+                <Swap id={explanation?.text}>
+                  {explanation ? explanation.text : 'Working out what this query means…'}
+                </Swap>
+              </div>
+            )}
+          </Reveal>
 
           <div id="advanced-search-validation-error" className="text-danger p-4">
-            {validationError && 'Check for errors in your search terms before submitting.'}
+            <Swap id={String(validationError)}>
+              {validationError && 'Check for errors in your search terms before submitting.'}
+            </Swap>
           </div>
         </div>
       </form>

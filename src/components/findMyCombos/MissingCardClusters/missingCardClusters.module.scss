@@ -148,12 +148,14 @@
 }
 
 .groupModalCardName {
+  @apply underline decoration-transparent transition-[text-decoration-color];
+
   overflow-wrap: anywhere;
 }
 
 .groupModalHeader:hover .groupModalCardName,
 .groupModalHeader:focus-visible .groupModalCardName {
-  @apply underline;
+  @apply decoration-current;
 }
 
 .groupModalDescription {

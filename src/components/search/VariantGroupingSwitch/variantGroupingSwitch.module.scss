@@ -55,8 +55,19 @@
   transition: clip-path var(--tab-slide-duration) var(--tab-slide-easing);
 }
 
+/* The options change color where they are instead, with no thumb to pass over them. */
 @media (prefers-reduced-motion: reduce) {
   .thumb {
-    transition: none;
+    @apply hidden;
+  }
+
+  .switch > .option {
+    transition:
+      color var(--crossfade-duration),
+      background-color var(--crossfade-duration);
+
+    &:has(:checked) {
+      @apply bg-link text-white dark:bg-primary dark:text-dark;
+    }
   }
 }

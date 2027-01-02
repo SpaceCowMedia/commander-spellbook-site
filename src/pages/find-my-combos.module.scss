@@ -12,12 +12,30 @@
     }
   }
 
+  .step {
+    --reveal-bleed: 3rem;
+
+    @apply w-full;
+  }
+
+  .stepContent {
+    @apply flex flex-col items-center;
+  }
+
+  .results {
+    @apply transition-opacity;
+  }
+
+  .outdated {
+    @apply opacity-50;
+  }
+
   p.or {
     @apply uppercase;
   }
 
   .decklistInput {
-    @apply h-80 w-full py-2 px-4 pb-6 mt-4 border-2 border-dark resize-none;
+    @apply h-80 w-full py-2 px-4 pb-6 mt-4 border-2 border-dark resize-none transition-colors;
   }
 
   input.decklistInput {
@@ -32,16 +50,8 @@
     @apply border-primary;
   }
 
-  .clearDecklistInput {
-    @apply cursor-pointer;
-  }
-
-  .exportCombosInput {
-    @apply cursor-pointer;
-  }
-
   .decklistCardCount {
-    @apply border-2 border-dark w-1/3 text-center py-2 -mt-4;
+    @apply border-2 border-dark w-1/3 justify-self-center text-center py-2 -mt-4;
   }
 
   .decklistHint {
@@ -98,7 +108,7 @@
   }
 
   .queryExplanation {
-    @apply font-medium text-dark dark:text-light;
+    @apply m-0 px-4 pb-2 text-sm font-medium text-dark dark:text-light;
   }
 
   .queryOutOfDateHint {

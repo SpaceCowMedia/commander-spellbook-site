@@ -2,6 +2,16 @@
 
 .navButton {
   @apply relative inline-flex items-center px-4 py-2 text-sm font-medium rounded-md text-dark dark:text-light cursor-pointer;
+
+  transition: opacity 150ms ease-in-out;
+}
+
+/* Shown at once, so that it can take the focus, but hidden only once it has faded out. */
+.unavailable {
+  opacity: 0;
+  transition:
+    opacity 150ms ease-in-out,
+    visibility 0s 150ms;
 }
 
 .navButton:first-child {

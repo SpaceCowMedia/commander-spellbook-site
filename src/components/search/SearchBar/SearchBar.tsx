@@ -7,6 +7,8 @@ import { apiConfiguration } from 'services/api.service';
 import { VariantsApi } from '@space-cow-media/spellbook-client';
 import ThemeSelector from 'components/ui/ThemeSelector/ThemeSelector';
 import SearchInput from 'components/search/SearchInput/SearchInput';
+import classNames from 'lib/react/classNames';
+import filledText from 'lib/react/filledText';
 import CookieService from 'services/cookie.service';
 import { LOGO_DOCK, SITE_LOGO } from 'lib/viewTransitions';
 
@@ -47,6 +49,7 @@ const SearchBar: React.FC<Props> = ({ onHomepage, className }) => {
 
   const [mobileMenuIsOpen, setMobileMenuIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState(getQueryFromRouter(router));
+  const [fills, setFills] = useState(0);
   const [variantCount, setVariantCount] = useState<number>(initialCount);
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -79,7 +82,11 @@ const SearchBar: React.FC<Props> = ({ onHomepage, className }) => {
     if (router.query.q === undefined) {
       return;
     }
-    setInputValue(getQueryFromRouter(router));
+    const query = getQueryFromRouter(router);
+    if (query !== inputValue) {
+      setInputValue(query);
+      setFills(fills + 1);
+    }
     // A combo page carries `q` only as a hand-off from the redirect that picked the combo: it is
     // consumed here and then dropped from the address bar, so the search survives in the bar while
     // the URL stays the plain combo link worth sharing.
@@ -117,7 +124,7 @@ const SearchBar: React.FC<Props> = ({ onHomepage, className }) => {
           <Link href="/" className="block mr-2 shrink py-1">
             <div className="mr-1">
               <ViewTransition name={SITE_LOGO} share={LOGO_DOCK} default="none">
-                <img src="/images/gear.svg" alt="Go to home page" className="w-8 inline-block" />
+                <img src="/images/gear.svg" width="32" height="32" alt="Go to home page" className="w-8 inline-block" />
               </ViewTransition>
             </div>
           </Link>
@@ -130,7 +137,11 @@ const SearchBar: React.FC<Props> = ({ onHomepage, className }) => {
           ref={inputRef}
           onChange={setInputValue}
           placeholder={`Search ${variantCount === initialCount ? '+' : ''}${variantCount} EDH combos`}
-          inputClassName={`${styles.mainSearchInput} ${onHomepage ? `${styles.homepageInput} text-2xl text-center` : `${styles.navInput} pl-8 -ml-6`}`}
+          inputClassName={classNames(
+            styles.mainSearchInput,
+            onHomepage ? `${styles.homepageInput} text-2xl text-center` : `${styles.navInput} pl-8 -ml-6`,
+            filledText(fills),
+          )}
           showSubmitButton={!onHomepage}
           submitButtonClassName={styles.navSearchIcon}
         />

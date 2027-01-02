@@ -258,7 +258,7 @@ describe('Find My Combos', () => {
     });
     cy.visit('/find-my-combos/');
     cy.get('#decklist-input').type('1 Basalt Monolith\n1 Mesmeric Orb');
-    const explanation = (query: string) => ` Currently filtering for combos matching ${query}.`;
+    const explanation = (query: string) => `Currently filtering for combos matching ${query}.`;
     cy.get('#combo-filter-query-explanation').should('have.text', explanation('legal:commander'));
 
     cy.get('#combo-filter-query-input').clear();

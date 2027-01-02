@@ -17,6 +17,7 @@ import { cardPath } from 'lib/cards';
 import { MODAL_REGROUP, REGROUP_FADE } from 'lib/viewTransitions';
 import { groupVariantsByCombo, VariantCategory } from 'lib/search/variantGroups';
 import useVariantGrouping from 'lib/search/useVariantGrouping';
+import FadingImage from 'components/ui/FadingImage/FadingImage';
 import VariantGroupingSwitch from 'components/search/VariantGroupingSwitch/VariantGroupingSwitch';
 
 export interface MissingCardGroup {
@@ -42,7 +43,7 @@ const MissingCardPreview: React.FC<MissingCardPreviewProps> = ({ card, className
   return (
     <SpoilerFog name={card.name} spoiler={card.spoiler} interactive={interactive} className={className}>
       {imageUri ? (
-        <img src={imageUri} alt={`Preview of ${card.name}`} />
+        <FadingImage src={imageUri} alt={`Preview of ${card.name}`} />
       ) : (
         <span className={fallbackClassName} aria-hidden="true">
           <Icon name="card" />
@@ -180,7 +181,13 @@ const ClusterCombos: React.FC<Omit<Props, 'groups' | 'viewTransitionScope'> & { 
 // clusters and out of them as they are grouped otherwise; in a modal, which can't clip them, the modal resizes instead.
 const MissingCardClusters: React.FC<Props> = ({ groups, categories, deck, viewTransitionScope }) => {
   const [expandedGroupKey, setExpandedGroupKey] = useState<string>();
+  // Apart from the group, so that its combos stay while the modal fades out.
+  const [expanded, setExpanded] = useState(false);
   const expandedGroup = groups.find((group) => group.key === expandedGroupKey);
+  const expand = (group: MissingCardGroup) => {
+    setExpandedGroupKey(group.key);
+    setExpanded(true);
+  };
   const grid = (
     <div className={styles.groupGrid}>
       {groups.map((group) => (
@@ -189,13 +196,13 @@ const MissingCardClusters: React.FC<Props> = ({ groups, categories, deck, viewTr
           role="button"
           tabIndex={0}
           className={styles.groupCardButton}
-          onClick={() => setExpandedGroupKey(group.key)}
+          onClick={() => expand(group)}
           onKeyDown={(event) => {
             if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) {
               return;
             }
             event.preventDefault();
-            setExpandedGroupKey(group.key);
+            expand(group);
           }}
         >
           <SpoilerFog name={group.card.name} spoiler={group.card.spoiler} blurContent>
@@ -233,7 +240,7 @@ const MissingCardClusters: React.FC<Props> = ({ groups, categories, deck, viewTr
         grid
       )}
 
-      <Modal open={!!expandedGroup} onClose={() => setExpandedGroupKey(undefined)} closeIcon={true} size="large">
+      <Modal open={expanded && !!expandedGroup} onClose={() => setExpanded(false)} closeIcon={true} size="large">
         {expandedGroup && (
           <div className={styles.groupModalContent}>
             <Link

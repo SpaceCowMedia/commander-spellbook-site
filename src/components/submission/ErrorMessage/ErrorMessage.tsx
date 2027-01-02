@@ -1,6 +1,9 @@
 import React from 'react';
+import Reveal from 'components/layout/Reveal/Reveal';
+import Swap from 'components/layout/Swap/Swap';
 import { ComboSubmissionErrorType, ErrorDetail } from 'lib/submission/submissions';
 
+/* Opens where it is once there is an error, so render it all along. */
 interface Props {
   list?: ErrorDetail;
   children?: React.ReactNode;
@@ -100,21 +103,23 @@ const ErrorMessage: React.FC<Props> = ({ list, children }) => {
   const stringList: string[] = [];
   getErrorMessageList(stringList, list);
 
-  if (stringList.length === 0 && !children) {
-    return null;
-  }
-
   return (
-    <div className="p-2 bg-red-100 border border-red-400 rounded-sm text-red-900 my-2">
-      {stringList.length > 0 && (
-        <ul className="list-disc list-inside">
-          {stringList.map((line, index) => (
-            <li key={index}>{line}</li>
-          ))}
-        </ul>
+    <Reveal>
+      {(stringList.length > 0 || children) && (
+        <div className="p-2 bg-red-100 border border-red-400 rounded-sm text-red-900 my-2">
+          <Swap id={[...stringList, typeof children === 'string' ? children : ''].join('\n')}>
+            {stringList.length > 0 && (
+              <ul className="list-disc list-inside">
+                {stringList.map((line, index) => (
+                  <li key={index}>{line}</li>
+                ))}
+              </ul>
+            )}
+            {children}
+          </Swap>
+        </div>
       )}
-      {children}
-    </div>
+    </Reveal>
   );
 };
 

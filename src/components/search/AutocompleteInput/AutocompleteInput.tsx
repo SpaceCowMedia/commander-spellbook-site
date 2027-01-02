@@ -1,9 +1,13 @@
 import React, { useEffect } from 'react';
 import styles from './autocompleteInput.module.scss';
 import { useState } from 'react';
+import classNames from 'lib/react/classNames';
+import filledText from 'lib/react/filledText';
 import normalizeStringInput from 'lib/text/normalizeStringInput';
 import normalizeQuotes from 'lib/text/normalizeQuotes';
 import TextWithMagicSymbol from 'components/symbols/TextWithMagicSymbol/TextWithMagicSymbol';
+import Reveal from 'components/layout/Reveal/Reveal';
+import Swap from 'components/layout/Swap/Swap';
 import Loader from 'components/ui/Loader/Loader';
 import CardTooltip from 'components/card/CardTooltip/CardTooltip';
 import { apiConfiguration } from 'services/api.service';
@@ -61,9 +65,10 @@ const AutocompleteInput: React.FC<Props> = ({
   acceptsAnyText,
 }) => {
   const [firstRender, setFirstRender] = useState<boolean>(true);
-  const resultsRef = React.useRef<HTMLUListElement>(null);
+  const resultsRef = React.useRef<HTMLDivElement>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [localValue, setLocalValue] = useState<string>(value);
+  const [fills, setFills] = useState(0);
   const [debouncedLocalValue, debounceControl] = useDebounce(localValue, AUTOCOMPLETE_DELAY);
   const [matchingAutoCompleteOptions, setMatchingAutoCompleteOptions] = useState<AutoCompleteOption[]>([]);
   const [resultsOpen, setResultsOpen] = useState<boolean>(false);
@@ -257,8 +262,6 @@ const AutocompleteInput: React.FC<Props> = ({
     if (!localValue) {
       return handleClose();
     }
-    setMatchingAutoCompleteOptions([]);
-    setResultsOpen(false);
     const totalOptions = await findAllMatches(localValue, autocompleteOptions);
     if (id !== lookupId.current) {
       return;
@@ -280,10 +283,6 @@ const AutocompleteInput: React.FC<Props> = ({
 
   const handleClose = () => {
     lookupId.current++;
-    if (resultsRef.current) {
-      resultsRef.current.scrollTop = 0;
-    }
-
     setArrowCounter(-1);
     setMatchingAutoCompleteOptions([]);
     setResultsOpen(false);
@@ -346,7 +345,10 @@ const AutocompleteInput: React.FC<Props> = ({
 
   const handleSelect = (selection: AutoCompleteOption) => {
     const value = useValueForInput ? selection.value : selection.label;
-    setLocalValue(value);
+    if (value !== localValue) {
+      setLocalValue(value);
+      setFills(fills + 1);
+    }
     if (onChange) {
       onChange(value);
     }
@@ -380,7 +382,7 @@ const AutocompleteInput: React.FC<Props> = ({
     if (!resultsRef.current) {
       return;
     }
-    const nodes = resultsRef.current.querySelectorAll('li');
+    const nodes = resultsRef.current.querySelectorAll<HTMLLIElement>('li:not([inert] *)');
     const li = nodes[arrowCounter];
     if (!li) {
       return;
@@ -439,8 +441,10 @@ const AutocompleteInput: React.FC<Props> = ({
         ref={inputRef}
         value={localValue}
         type="text"
+        // Another placeholder fades in with an input of its own.
+        key={placeholder}
         placeholder={placeholder}
-        className={`input ${inputClassName} ${hasError ? 'error' : ''}`}
+        className={classNames('input', inputClassName, hasError && 'error', filledText(fills))}
         autoComplete="off"
         autoCapitalize="none"
         autoCorrect="off"
@@ -450,48 +454,62 @@ const AutocompleteInput: React.FC<Props> = ({
         onKeyDown={handleKeydown}
         maxLength={maxLength}
       />
-      {loading && (
-        <div className="absolute right-5 top-2">
-          <Loader />
-        </div>
-      )}
+      <Reveal fade className="absolute right-5 top-2">
+        {loading && <Loader />}
+      </Reveal>
       <div role="status" aria-live="polite" className={`sr-only`}>
         {screenReaderSelectionText}
       </div>
-      {rateLimitVisible && rateLimitSecondsLeft > 0 && (
-        <div role="status" aria-live="polite" className={styles.autocompleteNotice}>
-          Too many suggestion requests. Please wait {formatDuration(rateLimitSecondsLeft)} before typing again.
-        </div>
-      )}
-      {!rateLimitVisible && total > 0 && (
-        <ul ref={resultsRef} className={styles.autocompleteResults}>
-          {matchingAutoCompleteOptions.map((item, index) => (
-            <li
-              key={index}
-              className={`${inputClassName} ${styles.autocompleteResult} ${index === arrowCounter && styles.isActive}`}
-              onClick={() => handleClick(item)}
-              onMouseOver={() => handleAutocompleteItemHover(index)}
-            >
-              {cardAutocomplete ? (
-                <CardTooltip images={item.images} disableTapPreview>
-                  <TextWithMagicSymbol text={item.label} />
-                </CardTooltip>
-              ) : (
-                <TextWithMagicSymbol text={item.label} />
-              )}
-            </li>
-          ))}
-          {showTypedTextOption && (
-            <li
-              className={`${inputClassName} ${styles.autocompleteResult} ${styles.typedTextResult} ${typedTextIndex === arrowCounter && styles.isActive}`}
-              onClick={handleTypedTextClick}
-              onMouseOver={() => handleAutocompleteItemHover(typedTextIndex)}
-            >
-              {typedTextLabel}
-            </li>
-          )}
-        </ul>
-      )}
+      <Reveal className={styles.popup}>
+        {rateLimitVisible && rateLimitSecondsLeft > 0 && (
+          <div key="notice" role="status" aria-live="polite" className={styles.autocompleteNotice}>
+            Too many suggestion requests. Please wait{' '}
+            <Swap inline id={rateLimitSecondsLeft}>
+              {formatDuration(rateLimitSecondsLeft)}
+            </Swap>{' '}
+            before typing again.
+          </div>
+        )}
+        {!rateLimitVisible && total > 0 && (
+          <div key="results" className={styles.autocompleteResults}>
+            <div ref={resultsRef}>
+              <Swap id={matchingAutoCompleteOptions.map(({ label }) => label).join('\n')}>
+                <ul>
+                  {matchingAutoCompleteOptions.map((item, index) => (
+                    <li
+                      key={index}
+                      className={classNames(styles.autocompleteResult, index === arrowCounter && styles.isActive)}
+                      onClick={() => handleClick(item)}
+                      onMouseOver={() => handleAutocompleteItemHover(index)}
+                    >
+                      {cardAutocomplete ? (
+                        <CardTooltip images={item.images} disableTapPreview>
+                          <TextWithMagicSymbol text={item.label} />
+                        </CardTooltip>
+                      ) : (
+                        <TextWithMagicSymbol text={item.label} />
+                      )}
+                    </li>
+                  ))}
+                  {showTypedTextOption && (
+                    <li
+                      className={classNames(
+                        styles.autocompleteResult,
+                        styles.typedTextResult,
+                        typedTextIndex === arrowCounter && styles.isActive,
+                      )}
+                      onClick={handleTypedTextClick}
+                      onMouseOver={() => handleAutocompleteItemHover(typedTextIndex)}
+                    >
+                      {typedTextLabel}
+                    </li>
+                  )}
+                </ul>
+              </Swap>
+            </div>
+          </div>
+        )}
+      </Reveal>
     </div>
   );
 };
