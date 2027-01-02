@@ -99,7 +99,7 @@ describe('findExplainedVariant', () => {
     expect(await findExplainedVariant(api, example)).toBe(twin);
     expect(variantsList).toHaveBeenCalledTimes(1);
     expect(variantsList).toHaveBeenCalledWith(
-      expect.objectContaining({ variant: example.id, groupByCombo: false, q: nearTwinQuery(example) }),
+      expect.objectContaining({ groupByCombo: false, q: `variant:"${example.id}" ${nearTwinQuery(example)}` }),
     );
   });
 
@@ -107,13 +107,15 @@ describe('findExplainedVariant', () => {
     const popular = variant({ id: 'popular', cards: [PURPHOROS] });
     const { api, variantsList } = stubApi([[], [popular]]);
     expect(await findExplainedVariant(api, example)).toBe(popular);
-    expect(variantsList).toHaveBeenLastCalledWith(expect.objectContaining({ q: '-is:example' }));
+    expect(variantsList).toHaveBeenLastCalledWith(
+      expect.objectContaining({ q: `variant:"${example.id}" -is:example` }),
+    );
   });
 
   test('asks the group once for a single card example', async () => {
     const { api, variantsList } = stubApi([[]]);
     expect(await findExplainedVariant(api, variant({ id: '3259', cards: [BREATH] }))).toBeNull();
     expect(variantsList).toHaveBeenCalledTimes(1);
-    expect(variantsList).toHaveBeenCalledWith(expect.objectContaining({ q: '-is:example' }));
+    expect(variantsList).toHaveBeenCalledWith(expect.objectContaining({ q: 'variant:"3259" -is:example' }));
   });
 });

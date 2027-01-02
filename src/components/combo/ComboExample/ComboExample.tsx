@@ -5,6 +5,7 @@ import TextWithMagicSymbol from 'components/symbols/TextWithMagicSymbol/TextWith
 import ComboResults from 'components/search/ComboResults/ComboResults';
 import { cardSwap } from 'lib/combo/explainedVariant';
 import { deckOf } from 'lib/findMyCombos/countDeckCards';
+import { variantsPath } from 'lib/search/variantsQuery';
 import { formatList } from 'lib/seo';
 import styles from './comboExample.module.scss';
 
@@ -49,7 +50,7 @@ const ComboExample: React.FC<Props> = ({ combo, explained }) => (
         {combo.variantCount > 1 && (
           <>
             {' '}
-            <Link href={`/search?variant=${combo.id}&groupByCombo=false`}>See the other variants of this combo</Link>.
+            <Link href={variantsPath(combo.id)}>See the other variants of this combo</Link>.
           </>
         )}
       </p>

@@ -131,6 +131,13 @@ describe('Search', () => {
     // plain combo link.
     cy.url().should('not.include', 'q=');
   });
+
+  it('searches for the variants of a combo when following an old link to them', () => {
+    cy.visit('/search/?variant=1-2&groupByCombo=false');
+
+    cy.url().should('include', '/combo/1-2');
+    cy.get('input[name=q]').should('have.value', 'variant:"1-2"');
+  });
 });
 
 export {};

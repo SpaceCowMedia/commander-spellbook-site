@@ -11,6 +11,7 @@ import SaltVoteControl from 'components/salt/SaltVoteControl/SaltVoteControl';
 import ComboBracket from 'components/bracket/ComboBracket/ComboBracket';
 import EDHRECService from 'services/edhrec.service';
 import { formatSalt, liveSaltStats, MAX_SALT, SaltStats, saltTier } from 'lib/salt/salt';
+import { variantsPath } from 'lib/search/variantsQuery';
 import classNames from 'lib/react/classNames';
 import styles from './comboMeta.module.scss';
 
@@ -130,7 +131,7 @@ const ComboMeta: React.FC<Props> = ({ combo }) => {
           label="Variants"
           value={variantCount}
           caption={variantCount > 1 ? 'variants of this combo' : 'the only variant of this combo'}
-          link={variantCount > 1 && <Link href={`/search/?variant=${combo.id}&groupByCombo=false`}>Show all →</Link>}
+          link={variantCount > 1 && <Link href={variantsPath(combo.id)}>Show all →</Link>}
         />
       </div>
 

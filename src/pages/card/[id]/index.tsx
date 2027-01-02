@@ -131,8 +131,7 @@ const CardPage: React.FC<CardPageProps> = (props) => {
               `${formatCount(count)} ${pluralize('combo', count)} ${formatTerm === commanderFormatTerm(true) ? 'legal' : 'not legal'} in Commander.`
             }
             noun="combo"
-            filter={{ q: query }}
-            searchParameters={{ q: query }}
+            query={query}
             count={combosCount}
             initialCombos={combos}
           />

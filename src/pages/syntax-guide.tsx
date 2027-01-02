@@ -493,6 +493,10 @@ const DATA = {
       search: 'variants>1',
       description: 'Combos that have more than one variant.',
     },
+    {
+      search: 'variant:2120-5329',
+      description: 'The variants of the combo with the ID 2120-5329, itself included.',
+    },
   ],
   bracketSnippets: [
     {
@@ -1178,8 +1182,15 @@ const VARIANT_DESCRIPTION = `
 You can search for combos that have multiple variants.
 For example, \`variants>1\` searches for combos that have more than one variant.
 
+You can also list the variants of a combo, itself included, by its [ID](#spellbook-id).
+For example, \`variant:2120-5329\` searches for the variants of the combo whose ID is _2120-5329_, whatever their legality.
+
+> [!NOTE]
+> The ID of a combo with a single card is just a number, and needs double quotes: \`variant:"2120"\`.
+
 ### \`variants\` operators
 
+* \`variants:id\` or \`variants=id\` searches for the variants of the combo with that _id_
 * \`variants=number\` or \`variants:number\` searches for combos that have exactly _number_ variants
 * \`variants>number\` searches for combos that have more than _number_ variants
 * \`variants>=number\` searches for combos that have _number_ or more variants

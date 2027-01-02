@@ -32,6 +32,7 @@ import BulkApiService from 'services/bulk-api.service';
 import ComboExplorer from 'components/search/ComboExplorer/ComboExplorer';
 import { getNameWithUsedFace } from 'lib/card/faces';
 import { SpoilerContext } from 'lib/card/spoilers';
+import { variantsQuery } from 'lib/search/variantsQuery';
 import { formatCount } from 'lib/seo';
 import useFoolsDay, { bonusResult, explanationStep } from 'lib/foolsDay';
 import ComboMeta from 'components/combo/ComboMeta/ComboMeta';
@@ -211,8 +212,8 @@ const Combo: React.FC<Props> = ({ combo, explained, alternatives }) => {
                 `${formatCount(count)} other ${pluralize('variant', count)}, with the alternative cards highlighted.`
               }
               noun="variant"
-              filter={{ q: `-sid:"${combo.id}"`, variant: combo.id }}
-              searchParameters={{ variant: combo.id }}
+              query={`${variantsQuery(combo.id)} -sid:"${combo.id}"`}
+              searchQuery={variantsQuery(combo.id)}
               searchCount={combo.variantCount}
               count={otherVariantCount}
               deck={deckOf(combo)}

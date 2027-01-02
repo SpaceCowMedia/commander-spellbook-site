@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import pluralize from 'pluralize';
-import { Deck, Variant, VariantsApi, VariantsListRequest } from '@space-cow-media/spellbook-client';
+import { Deck, Variant, VariantsApi } from '@space-cow-media/spellbook-client';
 import ComboResults from 'components/search/ComboResults/ComboResults';
 import StyledSelect from 'components/ui/StyledSelect/StyledSelect';
 import Loader from 'components/ui/Loader/Loader';
@@ -21,9 +21,9 @@ interface Props {
   note: (count: number) => string;
   /* What the listed combos are called, in the singular. */
   noun: string;
-  filter: Pick<VariantsListRequest, 'q' | 'variant'>;
-  /* The search that lists the same combos, and how many it finds when they aren't as many as listed here. */
-  searchParameters: Record<string, string>;
+  query: string;
+  /* What to search for instead to view them all, and how many combos that finds. */
+  searchQuery?: string;
   searchCount?: number;
   count: number;
   /* The first ones, in the default order. Without them the list loads them by itself. */
@@ -40,8 +40,8 @@ const ComboExplorer: React.FC<Props> = ({
   title,
   note,
   noun,
-  filter,
-  searchParameters,
+  query,
+  searchQuery = query,
   searchCount,
   count: initialCount,
   initialCombos,
@@ -66,7 +66,7 @@ const ComboExplorer: React.FC<Props> = ({
     setLoading(true);
     try {
       const page = await new VariantsApi(apiConfiguration()).variantsList({
-        ...filter,
+        q: query,
         groupByCombo: false,
         ordering: toApiOrdering(newSort, newOrder),
         limit: COMBOS_SHOWN,
@@ -173,7 +173,7 @@ const ComboExplorer: React.FC<Props> = ({
         {viewAllCount > 1 && (
           <Link
             className="button"
-            href={`/search/?${new URLSearchParams({ ...searchParameters, groupByCombo: 'false', sort, order })}`}
+            href={`/search/?${new URLSearchParams({ q: searchQuery, groupByCombo: 'false', sort, order })}`}
             aria-label={`${viewAllLabel} ${pluralize(noun)} in the search`}
             title={`Open all ${formatCount(viewAllCount)} ${pluralize(noun)} in the search page, to refine them with more filters`}
           >

@@ -20,8 +20,8 @@ const variantsOfCombo = {
   title: 'Variants of this combo',
   note: (count: number) => `${count} other variants`,
   noun: 'variant',
-  filter: { q: '-sid:"1-2"', variant: '1-2' },
-  searchParameters: { variant: '1-2' },
+  query: 'variant:"1-2" -sid:"1-2"',
+  searchQuery: 'variant:"1-2"',
 };
 
 afterEach(() => {
@@ -37,7 +37,7 @@ test('loads the first combos by itself, and leaves the rest to the search', asyn
   expect(screen.getByRole('link', { name: 'View all 28 variants in the search' })).toBeInTheDocument();
   expect(screen.queryByRole('button')).not.toBeInTheDocument();
   expect(variantsList).toHaveBeenCalledExactlyOnceWith(
-    expect.objectContaining({ ...variantsOfCombo.filter, groupByCombo: false, limit: 24, count: true }),
+    expect.objectContaining({ q: variantsOfCombo.query, groupByCombo: false, limit: 24, count: true }),
   );
 });
 
@@ -58,8 +58,14 @@ test('starts from the combos it is given, and views them all in the search with 
   expect(viewAll).toHaveTextContent('View all 1,308');
   expect(viewAll).toHaveAttribute(
     'href',
-    expect.stringContaining('?variant=1-2&groupByCombo=false&sort=created&order=auto'),
+    expect.stringContaining('?q=variant%3A%221-2%22&groupByCombo=false&sort=created&order=auto'),
   );
+});
+
+test('views them all with the query of the list unless given another one', () => {
+  render(<ComboExplorer {...variantsOfCombo} searchQuery={undefined} count={24} initialCombos={combos(24)} />);
+  const viewAll = new URL(screen.getByRole<HTMLAnchorElement>('link', { name: /^View all/ }).href);
+  expect(viewAll.searchParams.get('q')).toBe(variantsOfCombo.query);
 });
 
 test('keeps the list shown until the one sorted otherwise arrives', async () => {

@@ -2,7 +2,6 @@ import React from 'react';
 import StyledSelect from 'components/ui/StyledSelect/StyledSelect';
 import { ORDER_OPTIONS, SORT_OPTIONS } from 'lib/sorting';
 import VariantGroupingSwitch from 'components/search/VariantGroupingSwitch/VariantGroupingSwitch';
-import Icon from 'components/ui/Icon/Icon';
 import classNames from 'lib/react/classNames';
 import styles from './searchOptions.module.scss';
 
@@ -13,8 +12,6 @@ export interface SearchOptionsProps {
   onSortChange: (sort: string) => unknown;
   onOrderChange: (order: string) => unknown;
   onGroupByComboChange: (groupByCombo: boolean) => unknown;
-  // Shows a button that lifts the filter keeping only the variants of one combo.
-  onClearVariantFilter?: () => unknown;
   // Tells the selects apart from those of other results on the same page.
   idPrefix?: string;
   // Follows the selects in the bar, like the buttons turning the pages.
@@ -28,7 +25,6 @@ const SearchOptions: React.FC<SearchOptionsProps> = ({
   onSortChange,
   onOrderChange,
   onGroupByComboChange,
-  onClearVariantFilter,
   idPrefix = '',
   children,
 }) => (
@@ -61,12 +57,6 @@ const SearchOptions: React.FC<SearchOptionsProps> = ({
         value={groupByCombo ? 'combo' : 'ungrouped'}
         onChange={(grouping) => onGroupByComboChange(grouping === 'combo')}
       />
-      {onClearVariantFilter && (
-        <button type="button" onClick={onClearVariantFilter} className={styles.clearVariantFilter}>
-          <Icon name="cross" />
-          Clear variant filter
-        </button>
-      )}
       {children}
     </div>
   </div>

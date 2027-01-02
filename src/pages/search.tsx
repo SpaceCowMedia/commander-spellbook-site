@@ -16,6 +16,7 @@ import { apiConfiguration } from 'services/api.service';
 import { queryParameterAsString } from 'lib/http/queryParameters';
 import rewriteRenamedResults from 'lib/search/renamedResults';
 import rewriteLegacyBracketTags from 'lib/search/legacyBracketTags';
+import rewriteLegacyVariantParameter from 'lib/search/legacyVariantParameter';
 import normalizeQuotes from 'lib/text/normalizeQuotes';
 import { RESORT, TransitionPage, pageTurn, pushWithTransition, queryTransitionKey } from 'lib/viewTransitions';
 import PageTurn from 'components/layout/PageTurn/PageTurn';
@@ -43,8 +44,13 @@ const QUOTED_VALUE = /"(?:\\.|[^"\\])*"/g;
 // match that way avoids mistaking the tail of another term, such as `oracle:illegal:`, for one.
 const LEGALITY_TERM = new RegExp(String.raw`(?:^|[\s()&|-])(?:${LEGALITY_KEYWORDS.join('|')}):`, 'i');
 
-const doesQuerySpecifyFormat = (query: string): boolean => {
-  return LEGALITY_TERM.test(query.replaceAll(QUOTED_VALUE, '""'));
+// The variants of a given combo are listed whatever their legality, as many as its page counts. A bare
+// number is not the id of a combo but how many variants to look for, like in `variants:3`.
+const VARIANTS_OF_COMBO_TERM = /(?:^|[\s()&|])variants?[:=](?:"|\d+-)/i;
+
+const usesDefaultFormat = (query: string): boolean => {
+  const terms = query.replaceAll(QUOTED_VALUE, '""');
+  return !LEGALITY_TERM.test(terms) && !VARIANTS_OF_COMBO_TERM.test(terms);
 };
 
 // The explanation endpoint rejects invalid queries the same way the search endpoint does, so a
@@ -66,8 +72,6 @@ const Search: TransitionPage<Props> = ({ combos, page, bannedCombos, error, feat
   const order = queryParameterAsString(router.query.order) || DEFAULT_ORDER;
 
   const query = queryParameterAsString(router.query.q) || '';
-
-  const variant = queryParameterAsString(router.query.variant);
 
   const groupBy = queryParameterAsString(router.query.groupByCombo) !== 'false';
 
@@ -106,23 +110,11 @@ const Search: TransitionPage<Props> = ({ combos, page, bannedCombos, error, feat
       RESORT,
     );
 
-  const handleClearVariant = () => {
-    router.push({
-      pathname: '/search/',
-      query: { ...router.query, variant: undefined, page: '1' },
-    });
-  };
-
   // The explanation is fetched for the query that actually ran, so it mentions the default legality
-  // filter on its own. Only the fallback below has to spell it out, and never when listing the
-  // variants of a combo, which skips the filter entirely.
-  const legalityMessage =
-    doesQuerySpecifyFormat(query) || variant ? '' : ' (legal:commander has been applied by default)';
+  // filter on its own. Only the fallback below has to spell it out.
+  const legalityMessage = usesDefaultFormat(query) ? ' (legal:commander has been applied by default)' : '';
 
-  const queryDescription = explanation || `Showing results for query "${query}".${legalityMessage}`;
-
-  const searchMessage =
-    queryDescription + (variant ? ` Only variants of the combo with ID "${variant}" are shown.` : '');
+  const searchMessage = explanation || `Showing results for query "${query}".${legalityMessage}`;
 
   const hasNextPage = combos.length === PAGE_SIZE;
   const hasResults = combos.length > 0;
@@ -162,7 +154,6 @@ const Search: TransitionPage<Props> = ({ combos, page, bannedCombos, error, feat
             onSortChange={handleSortChange}
             onOrderChange={handleOrderChange}
             onGroupByComboChange={handleGroupByComboChange}
-            onClearVariantFilter={variant ? handleClearVariant : undefined}
           >
             {/* Keeps the buttons on the right, on the row of the options or wrapped on one of their own. */}
             <div className="flex grow justify-end">
@@ -206,7 +197,7 @@ const Search: TransitionPage<Props> = ({ combos, page, bannedCombos, error, feat
   );
 };
 
-Search.transitionKey = queryTransitionKey('q', 'variant');
+Search.transitionKey = queryTransitionKey('q');
 
 export default Search;
 
@@ -236,14 +227,17 @@ export const getServerSideProps = withApiErrorPage(async (context) => {
   let query = normalizeQuotes(queryParameterAsString(context.query.q) ?? '');
   console.log('Search query:', query);
 
-  // Renamed results and retired bracket tags are resolved before anything else, so an old link lands on the
-  // current query rather than on an empty result set or an error. Redirecting instead of rewriting silently keeps
-  // the new terms visible in the URL and in the search bar, ready to be edited.
-  const rewrittenQuery = rewriteLegacyBracketTags(rewriteRenamedResults(query));
+  // Renamed results, retired bracket tags and the retired variant parameter are resolved before anything else, so an
+  // old link lands on the current query rather than on an empty result set or an error. Redirecting instead of
+  // rewriting silently keeps the new terms visible in the URL and in the search bar, ready to be edited.
+  const rewrittenQuery = rewriteLegacyVariantParameter(
+    rewriteLegacyBracketTags(rewriteRenamedResults(query)),
+    queryParameterAsString(context.query.variant),
+  );
   if (rewrittenQuery !== query) {
     const parameters = new URLSearchParams({ q: rewrittenQuery });
     for (const [key, value] of Object.entries(context.query)) {
-      if (key === 'q' || value === undefined) {
+      if (key === 'q' || key === 'variant' || value === undefined) {
         continue;
       }
       for (const entry of Array.isArray(value) ? value : [value]) {
@@ -277,9 +271,8 @@ export const getServerSideProps = withApiErrorPage(async (context) => {
       featured = '';
     }
   }
-  const isQueryMissingFormat = !doesQuerySpecifyFormat(query);
-  const variant = queryParameterAsString(context.query.variant);
-  if (isQueryMissingFormat && !variant) {
+  const isQueryMissingFormat = usesDefaultFormat(query);
+  if (isQueryMissingFormat) {
     // `AND` binds more tightly than `OR`, so the default filter has to be applied to the query as a
     // whole: appending it bare would turn `a OR b` into `a OR (b AND legal:commander)`.
     query = query.trim() ? `(${query}) legal:commander` : 'legal:commander';
@@ -294,7 +287,6 @@ export const getServerSideProps = withApiErrorPage(async (context) => {
     const results = await variantsApi.variantsList({
       q: query,
       groupByCombo: groupByCombo,
-      variant: variant,
       limit: PAGE_SIZE,
       offset: ((Number(queryParameterAsString(context.query.page)) || 1) - 1) * PAGE_SIZE,
       ordering: ordering,
@@ -308,7 +300,6 @@ export const getServerSideProps = withApiErrorPage(async (context) => {
       const results = await variantsApi.variantsList({
         q: query,
         groupByCombo: groupByCombo,
-        variant: variant,
         limit: PAGE_SIZE,
         ordering: ordering,
       });

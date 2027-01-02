@@ -1,5 +1,6 @@
 import { Variant, VariantsApi, VariantStatusEnum } from '@space-cow-media/spellbook-client';
 import { DEFAULT_ORDERING } from 'lib/constants';
+import { variantsQuery } from 'lib/search/variantsQuery';
 
 const NOT_AN_EXAMPLE = '-is:example';
 const CANDIDATES_LIMIT = 50;
@@ -59,11 +60,10 @@ export async function findExplainedVariant(variantsApi: VariantsApi, example: Va
   const candidates = (q: string) =>
     variantsApi
       .variantsList({
-        variant: example.id,
         groupByCombo: false,
         ordering: DEFAULT_ORDERING,
         limit: CANDIDATES_LIMIT,
-        q,
+        q: `${variantsQuery(example.id)} ${q}`,
       })
       .then((page) => pickExplainedVariant(example, page.results));
   const twinQuery = nearTwinQuery(example);

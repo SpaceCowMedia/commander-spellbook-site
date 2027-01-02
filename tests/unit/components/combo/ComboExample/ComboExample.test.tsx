@@ -65,7 +65,7 @@ test('points to the other variants when none explains the example', async () => 
   );
   expect(screen.getByRole('link', { name: 'See the other variants of this combo' })).toHaveAttribute(
     'href',
-    `/search?variant=${example.id}&groupByCombo=false`,
+    `/search?q=variant%3A%22${example.id}%22&groupByCombo=false`,
   );
   expect(screen.queryByTestId('explained-result')).not.toBeInTheDocument();
   expect(await accessibilityViolations(container)).toEqual([]);
