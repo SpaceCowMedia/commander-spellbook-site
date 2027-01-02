@@ -40,6 +40,8 @@ interface Props {
   placeholder?: string;
   /* Read by screen readers only, for an input that has no visible label of its own. */
   label?: string;
+  'aria-invalid'?: boolean;
+  'aria-describedby'?: string;
   hasError?: boolean;
   useValueForInput?: boolean;
   onChange?: (_value: string) => void;
@@ -60,6 +62,8 @@ const AutocompleteInput: React.FC<Props> = ({
   useValueForInput,
   placeholder,
   hasError,
+  'aria-invalid': invalid = hasError,
+  'aria-describedby': describedBy,
   onChange,
   onSelect,
   maxLength,
@@ -444,6 +448,8 @@ const AutocompleteInput: React.FC<Props> = ({
           'aria-controls': expanded ? listId : undefined,
           'aria-activedescendant': expanded && arrowCounter !== -1 ? `${listId}-${arrowCounter}` : undefined,
         })}
+        aria-invalid={invalid}
+        aria-describedby={describedBy}
         data-popup={expanded || noticeVisible ? 'below' : undefined}
         // Another placeholder fades in with an input of its own.
         key={placeholder}

@@ -583,7 +583,7 @@ const FindMyCombos: React.FC = () => {
         {/* Drawn anew with what is restored, which is there from the start rather than opening. */}
         <Fragment key={String(restored)}>
           <section>
-            <label>Commanders:</label>
+            <label htmlFor="commander-input">Commanders:</label>
             <textarea
               id="commander-input"
               className={classNames(styles.decklistInput, styles.commanderInput, filledText(fills))}
@@ -708,7 +708,9 @@ const FindMyCombos: React.FC = () => {
                   </div>
                   <Reveal>
                     {decklistErrors.map((error, index) => (
-                      <ErrorMessage key={`${index} ${error}`}>{error}</ErrorMessage>
+                      <ErrorMessage key={`${index} ${error}`} announced>
+                        {error}
+                      </ErrorMessage>
                     ))}
                   </Reveal>
                 </div>
@@ -733,13 +735,13 @@ const FindMyCombos: React.FC = () => {
                         }
                       }}
                     />
-                    <div
+                    <label
                       id="decklist-url-hint"
+                      htmlFor="decklist-url-input"
                       className={`${styles.decklistHint} heading-subtitle`}
-                      aria-hidden="true"
                     >
                       Paste your decklist url
-                    </div>
+                    </label>
                     <Reveal>
                       {!!deckUrl && (
                         <button
@@ -756,7 +758,7 @@ const FindMyCombos: React.FC = () => {
                         </button>
                       )}
                     </Reveal>
-                    <ErrorMessage>{deckUrlError}</ErrorMessage>
+                    <ErrorMessage announced>{deckUrlError}</ErrorMessage>
                   </section>
                 </div>
               )}

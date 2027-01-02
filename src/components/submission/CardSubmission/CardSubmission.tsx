@@ -14,6 +14,7 @@ import {
 import { useDebounce } from 'use-debounce';
 import TemplateCard from 'components/card/TemplateCard/TemplateCard';
 import ErrorMessage, { unhandledErrors } from 'components/submission/ErrorMessage/ErrorMessage';
+import Field from 'components/submission/Field/Field';
 import Reveal from 'components/layout/Reveal/Reveal';
 import Swap from 'components/layout/Swap/Swap';
 import ZoneSelect from './ZoneSelect/ZoneSelect';
@@ -300,37 +301,44 @@ const CardSubmission = ({
   };
 
   return (
-    <div className="submission-panel space-y-3 [--reveal-gap:--spacing(3)]">
+    <div
+      role="group"
+      aria-label={`${template ? 'Template' : 'Card'} ${index + 1}`}
+      className="submission-panel space-y-3 [--reveal-gap:--spacing(3)]"
+    >
       <ErrorMessage list={otherErrors} />
       {template && (
         <>
-          <div className="field-group">
-            <label className="field-label">Template Name</label>
-            <ErrorMessage list={errors?.template} />
-            <AutocompleteInput
-              value={templateInput}
-              onChange={handleTemplateInputChange}
-              label="Template Name"
-              inputClassName="field-input"
-              templateAutocomplete={true}
-              inputId={index.toString()}
-              placeholder="Search for a template (ex: 'Creature with haste') or type in a new one..."
-              useValueForInput
-              acceptsAnyText
-              maxLength={256}
-            />
-          </div>
-          <div className="field-group">
-            <label className="field-label">Scryfall query (optional)</label>
-            <ErrorMessage list={errors?.scryfallQuery} />
-            <input
-              className="field-input"
-              value={scryfallQuery}
-              onChange={(e) => onChange({ ...cardOrTemplate, scryfallQuery: normalizeQuotes(e.target.value) })}
-              placeholder="(ex: t:creature)"
-            />
-            <ScryfallQueryHelp />
-          </div>
+          <Field label="Template Name" errors={errors?.template} className="field-group">
+            {({ id, ...aria }) => (
+              <AutocompleteInput
+                {...aria}
+                value={templateInput}
+                onChange={handleTemplateInputChange}
+                inputClassName="field-input"
+                templateAutocomplete={true}
+                inputId={id}
+                placeholder="Search for a template (ex: 'Creature with haste') or type in a new one..."
+                useValueForInput
+                acceptsAnyText
+                maxLength={256}
+              />
+            )}
+          </Field>
+          <Field label="Scryfall query (optional)" errors={errors?.scryfallQuery} className="field-group">
+            {(control) => (
+              <>
+                <input
+                  {...control}
+                  className="field-input"
+                  value={scryfallQuery}
+                  onChange={(e) => onChange({ ...cardOrTemplate, scryfallQuery: normalizeQuotes(e.target.value) })}
+                  placeholder="(ex: t:creature)"
+                />
+                <ScryfallQueryHelp />
+              </>
+            )}
+          </Field>
           <ErrorMessage>{scryfallQuery.trim() && queryError}</ErrorMessage>
           <Reveal>
             {scryfallQuery.trim() && validQuery === debouncedQuery.trim() && templateForPreview && (
@@ -348,23 +356,23 @@ const CardSubmission = ({
 
       {card && (
         <>
-          <div className="field-group">
-            <label className="field-label">Card Name</label>
-            <ErrorMessage list={errors?.card} />
-            <AutocompleteInput
-              value={nameInput}
-              onChange={handleCardInputChange}
-              onSelect={handleCardSelect}
-              label="Card Name"
-              inputClassName="field-input"
-              cardAutocomplete={true}
-              inputId={index.toString()}
-              placeholder="Search for a card..."
-              useValueForInput
-              acceptsAnyText
-              maxLength={256}
-            />
-          </div>
+          <Field label="Card Name" errors={errors?.card} className="field-group">
+            {({ id, ...aria }) => (
+              <AutocompleteInput
+                {...aria}
+                value={nameInput}
+                onChange={handleCardInputChange}
+                onSelect={handleCardSelect}
+                inputClassName="field-input"
+                cardAutocomplete={true}
+                inputId={id}
+                placeholder="Search for a card..."
+                useValueForInput
+                acceptsAnyText
+                maxLength={256}
+              />
+            )}
+          </Field>
           <Reveal>
             {previewCard && (
               <Swap key="preview" id={previewCard.id}>
@@ -377,7 +385,12 @@ const CardSubmission = ({
             )}
             {onReplaceWithTemplate && cardGroups && cardGroups.groups.length > 0 && (
               <Swap key="groups" id={cardGroups.cardName} className="-mb-3">
-                <Alert type="info" icon="template" title="This card is part of a generic card replacement list">
+                <Alert
+                  announced
+                  type="info"
+                  icon="template"
+                  title="This card is part of a generic card replacement list"
+                >
                   <p>
                     {cardGroups.cardName} is part of{' '}
                     {cardGroups.groups.length > 1
@@ -412,7 +425,12 @@ const CardSubmission = ({
             )}
             {freeCastingCard && (
               <Swap key="free-casting" id={freeCastingCard} className="-mb-3">
-                <Alert type="warning" icon="triangleExclamation" title="This card is not accepted as a source of mana">
+                <Alert
+                  announced
+                  type="warning"
+                  icon="triangleExclamation"
+                  title="This card is not accepted as a source of mana"
+                >
                   <p>
                     This combo might be denied because it uses {freeCastingCard}, a card that is not accepted in
                     submissions when used as an alternative to having infinite mana. It is still accepted when it
@@ -428,63 +446,65 @@ const CardSubmission = ({
       <button className="submission-remove" onClick={onDelete} title="Remove card from combo">
         <Icon name="cross" />
       </button>
-      <div className="field-group">
-        <label className="field-label">Zone(s)</label>
-        <ErrorMessage list={errors?.zoneLocations} />
-        <ZoneSelect value={cardOrTemplate.zoneLocations} onChange={handleZoneChange} />
-      </div>
+      <Field label="Zone(s)" errors={errors?.zoneLocations} className="field-group">
+        {(control) => <ZoneSelect {...control} value={cardOrTemplate.zoneLocations} onChange={handleZoneChange} />}
+      </Field>
 
       <Reveal>
         {cardOrTemplate.zoneLocations.includes(ZoneLocationsEnum.E) && (
-          <div key="exile">
-            <label className="field-label">Exile State (optional)</label>
-            <ErrorMessage list={errors?.exileCardState} />
-            <input
-              className="field-input"
-              value={cardOrTemplate.exileCardState}
-              onChange={(e) => onChange({ ...cardOrTemplate, exileCardState: normalizeQuotes(e.target.value) })}
-              placeholder="Exile state (ex: Exiled by...)"
-            />
-          </div>
+          <Field key="exile" label="Exile State (optional)" errors={errors?.exileCardState}>
+            {(control) => (
+              <input
+                {...control}
+                className="field-input"
+                value={cardOrTemplate.exileCardState}
+                onChange={(e) => onChange({ ...cardOrTemplate, exileCardState: normalizeQuotes(e.target.value) })}
+                placeholder="Exile state (ex: Exiled by...)"
+              />
+            )}
+          </Field>
         )}
 
         {cardOrTemplate.zoneLocations.includes(ZoneLocationsEnum.G) && (
-          <div key="graveyard">
-            <label className="field-label">Graveyard State (optional)</label>
-            <ErrorMessage list={errors?.graveyardCardState} />
-            <input
-              className="field-input"
-              value={cardOrTemplate.graveyardCardState}
-              onChange={(e) => onChange({ ...cardOrTemplate, graveyardCardState: normalizeQuotes(e.target.value) })}
-              placeholder="Graveyard state (ex: Entered the graveyard this turn)"
-            />
-          </div>
+          <Field key="graveyard" label="Graveyard State (optional)" errors={errors?.graveyardCardState}>
+            {(control) => (
+              <input
+                {...control}
+                className="field-input"
+                value={cardOrTemplate.graveyardCardState}
+                onChange={(e) => onChange({ ...cardOrTemplate, graveyardCardState: normalizeQuotes(e.target.value) })}
+                placeholder="Graveyard state (ex: Entered the graveyard this turn)"
+              />
+            )}
+          </Field>
         )}
 
         {cardOrTemplate.zoneLocations.includes(ZoneLocationsEnum.L) && (
-          <div key="library">
-            <label className="field-label">Library State (optional)</label>
-            <ErrorMessage list={errors?.libraryCardState} />
-            <input
-              className="field-input"
-              value={cardOrTemplate.libraryCardState}
-              onChange={(e) => onChange({ ...cardOrTemplate, libraryCardState: normalizeQuotes(e.target.value) })}
-              placeholder="Library state (ex: On the top of your library)"
-            />
-          </div>
+          <Field key="library" label="Library State (optional)" errors={errors?.libraryCardState}>
+            {(control) => (
+              <input
+                {...control}
+                className="field-input"
+                value={cardOrTemplate.libraryCardState}
+                onChange={(e) => onChange({ ...cardOrTemplate, libraryCardState: normalizeQuotes(e.target.value) })}
+                placeholder="Library state (ex: On the top of your library)"
+              />
+            )}
+          </Field>
         )}
 
         {cardOrTemplate.zoneLocations.includes(ZoneLocationsEnum.B) && (
-          <div key="battlefield">
-            <label className="field-label">Battlefield State (optional)</label>
-            <ErrorMessage list={errors?.battlefieldCardState} />
-            <input
-              className="field-input"
-              value={cardOrTemplate.battlefieldCardState}
-              onChange={(e) => onChange({ ...cardOrTemplate, battlefieldCardState: normalizeQuotes(e.target.value) })}
-              placeholder="Battlefield state (ex: Untapped)"
-            />
-          </div>
+          <Field key="battlefield" label="Battlefield State (optional)" errors={errors?.battlefieldCardState}>
+            {(control) => (
+              <input
+                {...control}
+                className="field-input"
+                value={cardOrTemplate.battlefieldCardState}
+                onChange={(e) => onChange({ ...cardOrTemplate, battlefieldCardState: normalizeQuotes(e.target.value) })}
+                placeholder="Battlefield state (ex: Untapped)"
+              />
+            )}
+          </Field>
         )}
       </Reveal>
 

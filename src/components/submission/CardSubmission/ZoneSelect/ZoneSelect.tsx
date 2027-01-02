@@ -17,6 +17,8 @@ interface ZoneOption {
 }
 
 interface Props {
+  id: string;
+  'aria-invalid'?: boolean;
   value: ZoneLocationsEnum[];
   onChange: (zones: ZoneLocationsEnum[]) => void;
 }
@@ -63,7 +65,7 @@ const MenuList: React.FC<MenuListProps<ZoneOption, true>> = ({ children, ...prop
 const COMPONENTS = { ValueContainer, IndicatorsContainer, MenuList };
 
 /* The zones a card must be in. Its menu stays mounted until it has faded out. */
-const ZoneSelect: React.FC<Props> = ({ value, onChange }) => {
+const ZoneSelect: React.FC<Props> = ({ id, 'aria-invalid': invalid, value, onChange }) => {
   const select = useRef<SelectInstance<ZoneOption, true>>(null);
   const [menu, setMenu] = useState<'open' | 'closing' | 'closed'>('closed');
 
@@ -136,6 +138,8 @@ const ZoneSelect: React.FC<Props> = ({ value, onChange }) => {
   return (
     <Select
       ref={select}
+      inputId={id}
+      aria-invalid={invalid}
       placeholder="Select one or more zones..."
       isMulti
       options={ZONE_OPTIONS}

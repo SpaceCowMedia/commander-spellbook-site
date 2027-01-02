@@ -7,14 +7,20 @@ interface Props {
   icon: SpellbookIcon;
   children: React.ReactNode;
   title?: string;
+  /* Read out as it appears, for one that answers what was just done. */
+  announced?: boolean;
 }
 
-const Alert = ({ type, icon, children, title }: Props) => {
+const Alert = ({ type, icon, children, title, announced }: Props) => {
   return (
-    <div className={`border-l-4 pl-4 py-1 mb-2 ${styles[type]} ${styles.border}`} role="alert">
-      <h4 className={`${styles[type]} ${styles.text}`}>
+    <div
+      className={`border-l-4 pl-4 py-1 mb-2 ${styles[type]} ${styles.border}`}
+      role={announced ? 'alert' : 'note'}
+      aria-label={title}
+    >
+      <p className={`${styles[type]} ${styles.text}`}>
         <Icon name={icon} /> {title}
-      </h4>
+      </p>
       <div className="ms-3">{children}</div>
     </div>
   );

@@ -36,6 +36,7 @@ import { useDebounce } from 'use-debounce';
 import Checkbox from 'components/ui/Checkbox/Checkbox';
 import Icon from 'components/ui/Icon/Icon';
 import SectionHeading from 'components/submission/SectionHeading/SectionHeading';
+import Field from 'components/submission/Field/Field';
 import ComboResult from 'components/search/ComboResult/ComboResult';
 import useRowKeys from 'lib/react/useRowKeys';
 
@@ -665,45 +666,52 @@ const CombSubmissionForm: React.FC<Props> = ({ submission, variant, card: prefil
               </button>
             </section>
 
-            <section className="submission-section">
-              <SectionHeading icon="coins" title="Mana required (optional)" />
-              <ErrorMessage list={errorObj?.manaNeeded} />
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <input
-                  className="field-input flex-1"
-                  maxLength={51}
-                  placeholder="e.g. {2}{U}{U}"
-                  value={manaCost}
-                  onChange={(e) => setManaCost(normalizeQuotes(e.target.value))}
-                />
-                <div className="flex flex-1 items-center gap-2 rounded-xl border border-gray-200 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-white/5">
-                  <span className="text-sm text-gray-500 dark:text-gray-400">Preview:</span>
-                  <TextWithMagicSymbol text={manaCost} />
+            <Field icon="coins" label="Mana required (optional)" errors={errorObj?.manaNeeded}>
+              {(control) => (
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <input
+                    {...control}
+                    className="field-input flex-1"
+                    maxLength={51}
+                    placeholder="e.g. {2}{U}{U}"
+                    value={manaCost}
+                    onChange={(e) => setManaCost(normalizeQuotes(e.target.value))}
+                  />
+                  <div className="flex flex-1 items-center gap-2 rounded-xl border border-gray-200 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-white/5">
+                    <span className="text-sm text-gray-600 dark:text-gray-400">Preview:</span>
+                    <TextWithMagicSymbol text={manaCost} />
+                  </div>
                 </div>
-              </div>
-            </section>
+              )}
+            </Field>
 
-            <section className="submission-section">
-              <SectionHeading icon="check" title="Easily achievable prerequisites (optional)" />
-              <ErrorMessage list={errorObj?.easyPrerequisites} />
-              <textarea
-                className="field-input min-h-24 resize-y"
-                placeholder="e.g. It must be your opponent's turn"
-                value={easyPrerequisites}
-                onChange={(e) => setEasyPrerequisites(normalizeQuotes(e.target.value))}
-              />
-            </section>
+            <Field icon="check" label="Easily achievable prerequisites (optional)" errors={errorObj?.easyPrerequisites}>
+              {(control) => (
+                <textarea
+                  {...control}
+                  className="field-input min-h-24 resize-y"
+                  placeholder="e.g. It must be your opponent's turn"
+                  value={easyPrerequisites}
+                  onChange={(e) => setEasyPrerequisites(normalizeQuotes(e.target.value))}
+                />
+              )}
+            </Field>
 
-            <section className="submission-section">
-              <SectionHeading icon="circleExclamation" title="Notable prerequisites (optional)" />
-              <ErrorMessage list={errorObj?.notablePrerequisites} />
-              <textarea
-                className="field-input min-h-24 resize-y"
-                placeholder="e.g. You need a way to make an opponent lose life"
-                value={notablePrerequisites}
-                onChange={(e) => setNotablePrerequisites(normalizeQuotes(e.target.value))}
-              />
-            </section>
+            <Field
+              icon="circleExclamation"
+              label="Notable prerequisites (optional)"
+              errors={errorObj?.notablePrerequisites}
+            >
+              {(control) => (
+                <textarea
+                  {...control}
+                  className="field-input min-h-24 resize-y"
+                  placeholder="e.g. You need a way to make an opponent lose life"
+                  value={notablePrerequisites}
+                  onChange={(e) => setNotablePrerequisites(normalizeQuotes(e.target.value))}
+                />
+              )}
+            </Field>
 
             <section className="submission-section">
               <SectionHeading icon="listOl" title="Steps to execute combo" count={steps.length} />
@@ -718,6 +726,7 @@ const CombSubmissionForm: React.FC<Props> = ({ submission, variant, card: prefil
                         </Swap>
                       </span>
                       <input
+                        aria-label={`Step ${index + 1}`}
                         className="field-input"
                         placeholder="e.g. Cast Splinter Twin on Deceiver Exarch"
                         value={step}
@@ -734,6 +743,7 @@ const CombSubmissionForm: React.FC<Props> = ({ submission, variant, card: prefil
                         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-danger text-white transition hover:scale-110"
                         onClick={() => handleDeleteStep(index)}
                         title="Remove step from combo"
+                        aria-label={`Remove step ${index + 1} from combo`}
                       >
                         <Icon name="cross" />
                       </button>
@@ -771,7 +781,7 @@ const CombSubmissionForm: React.FC<Props> = ({ submission, variant, card: prefil
 
             <Reveal>
               {cards.length > 5 && (
-                <Alert type="warning" icon="triangleExclamation" title="Warning">
+                <Alert announced type="warning" icon="triangleExclamation" title="Warning">
                   This combo might be denied because it is over our five-card maximum. These tips will increase the
                   chances of the combo making it onto Commander Spellbook:
                   <ul className="list-disc list-inside">
@@ -789,41 +799,47 @@ const CombSubmissionForm: React.FC<Props> = ({ submission, variant, card: prefil
               )}
             </Reveal>
 
-            <section className="submission-section">
-              <SectionHeading icon="copy" title="Variant of (optional)" />
-              <ErrorMessage list={errorObj?.variantOf} />
-              <input
-                type="text"
-                placeholder='ID of the combo this is a variant of (e.g. "1234-4567")'
-                className="field-input"
-                value={variantOf || ''}
-                onChange={(e) => setVariantOf(normalizeQuotes(e.target.value) || undefined)}
-                maxLength={128}
-              />
-              <Swap id={variantOfPreview?.id}>
-                {variantOfPreview && (
-                  <div className="flex justify-center pt-3">
-                    <ComboResult combo={variantOfPreview} hideVariants />
-                  </div>
-                )}
-              </Swap>
-            </section>
+            <Field icon="copy" label="Variant of (optional)" errors={errorObj?.variantOf}>
+              {(control) => (
+                <>
+                  <input
+                    {...control}
+                    type="text"
+                    placeholder='ID of the combo this is a variant of (e.g. "1234-4567")'
+                    className="field-input"
+                    value={variantOf || ''}
+                    onChange={(e) => setVariantOf(normalizeQuotes(e.target.value) || undefined)}
+                    maxLength={128}
+                  />
+                  <Swap id={variantOfPreview?.id}>
+                    {variantOfPreview && (
+                      <div className="flex justify-center pt-3">
+                        <ComboResult combo={variantOfPreview} hideVariants />
+                      </div>
+                    )}
+                  </Swap>
+                </>
+              )}
+            </Field>
 
-            <section className="submission-section">
-              <SectionHeading icon="comments" title="Comments (optional)" />
-              <ErrorMessage list={errorObj?.comment} />
-              <textarea
-                className="field-input min-h-24 resize-y"
-                placeholder="Notes useful for editors that review your submission"
-                value={comment}
-                onChange={(e) => setComment(normalizeQuotes(e.target.value))}
-                maxLength={1024}
-              />
-              <label className="mt-4 flex w-fit cursor-pointer select-none items-center gap-2 font-bold">
-                <Checkbox checked={spoiler} onChange={setSpoiler} />
-                Mark this combo as spoiler
-              </label>
-            </section>
+            <Field icon="comments" label="Comments (optional)" errors={errorObj?.comment}>
+              {(control) => (
+                <>
+                  <textarea
+                    {...control}
+                    className="field-input min-h-24 resize-y"
+                    placeholder="Notes useful for editors that review your submission"
+                    value={comment}
+                    onChange={(e) => setComment(normalizeQuotes(e.target.value))}
+                    maxLength={1024}
+                  />
+                  <label className="mt-4 flex w-fit cursor-pointer select-none items-center gap-2 font-bold">
+                    <Checkbox checked={spoiler} onChange={setSpoiler} />
+                    Mark this combo as spoiler
+                  </label>
+                </>
+              )}
+            </Field>
 
             <div className="flex justify-center pt-2">
               <button disabled={submitting} className="button main title submit-button" onClick={handleSubmit}>
@@ -831,9 +847,9 @@ const CombSubmissionForm: React.FC<Props> = ({ submission, variant, card: prefil
               </button>
             </div>
 
-            <ErrorMessage>{errorObj?.detail}</ErrorMessage>
-            <ErrorMessage list={errorObj?.nonFieldErrors} />
-            <ErrorMessage>
+            <ErrorMessage announced>{errorObj?.detail}</ErrorMessage>
+            <ErrorMessage announced list={errorObj?.nonFieldErrors} />
+            <ErrorMessage announced>
               {errorObj &&
                 !errorObj.nonFieldErrors &&
                 !errorObj.detail &&

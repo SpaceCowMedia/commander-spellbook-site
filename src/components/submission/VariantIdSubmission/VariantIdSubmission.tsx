@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
+import Swap from 'components/layout/Swap/Swap';
 import Icon from 'components/ui/Icon/Icon';
 import ComboResult from 'components/search/ComboResult/ComboResult';
 import { Variant, VariantInVariantUpdateSuggestionRequest, VariantsApi } from '@space-cow-media/spellbook-client';
 import { apiConfiguration } from 'services/api.service';
 import { useDebounce } from 'use-debounce';
-import Swap from 'components/layout/Swap/Swap';
 import ErrorMessage, { unhandledErrors } from 'components/submission/ErrorMessage/ErrorMessage';
+import Field from 'components/submission/Field/Field';
 import { ComboSubmissionErrorType } from 'lib/submission/submissions';
 import normalizeQuotes from 'lib/text/normalizeQuotes';
 
@@ -73,42 +74,53 @@ const VariantIdSubmission = ({ variant, onChange, index, onDelete, errors }: Pro
   };
 
   return (
-    <div className="submission-panel space-y-3 [--reveal-gap:--spacing(3)]">
+    <div
+      role="group"
+      aria-label={`Combo ${index + 1}`}
+      className="submission-panel space-y-3 [--reveal-gap:--spacing(3)]"
+    >
       <ErrorMessage list={unhandledErrors(errors, ['variant', 'issue'])} />
-      <div className="field-group">
-        <label className="field-label">Combo</label>
-        <ErrorMessage list={errors?.variant} />
-        <input
-          id={`variant-id-${index}`}
-          type="text"
-          value={variantIdInput}
-          onChange={(e) => handleIdInputChange(e.target.value)}
-          placeholder="Variant ID"
-          className="field-input"
-        />
-        <Swap id={previewCombo?.id}>
-          {previewCombo && (
-            <div className="flex justify-center pt-3">
-              <ComboResult combo={previewCombo} hideVariants />
-            </div>
-          )}
-        </Swap>
-      </div>
+      <Field label="Combo" id={`variant-id-${index}`} errors={errors?.variant} className="field-group">
+        {(control) => (
+          <>
+            <input
+              {...control}
+              type="text"
+              value={variantIdInput}
+              onChange={(e) => handleIdInputChange(e.target.value)}
+              placeholder="Variant ID"
+              className="field-input"
+            />
+            <Swap id={previewCombo?.id}>
+              {previewCombo && (
+                <div className="flex justify-center pt-3">
+                  <ComboResult combo={previewCombo} hideVariants />
+                </div>
+              )}
+            </Swap>
+          </>
+        )}
+      </Field>
       <button className="submission-remove" onClick={onDelete} title="Remove combo from submission">
         <Icon name="cross" />
       </button>
-      <div className="field-group">
-        <label className="field-label">Variant specific issue</label>
-        <ErrorMessage list={errors?.issue} />
-        <input
-          id={`variant-issue-${index}`}
-          type="text"
-          value={issueInput}
-          onChange={(e) => handleIssueInputChange(e.target.value)}
-          placeholder="Describe the issue"
-          className="field-input"
-        />
-      </div>
+      <Field
+        label="Variant specific issue"
+        id={`variant-issue-${index}`}
+        errors={errors?.issue}
+        className="field-group"
+      >
+        {(control) => (
+          <input
+            {...control}
+            type="text"
+            value={issueInput}
+            onChange={(e) => handleIssueInputChange(e.target.value)}
+            placeholder="Describe the issue"
+            className="field-input"
+          />
+        )}
+      </Field>
     </div>
   );
 };

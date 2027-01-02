@@ -7,6 +7,9 @@ import { ComboSubmissionErrorType, ErrorDetail } from 'lib/submission/submission
 interface Props {
   list?: ErrorDetail;
   children?: React.ReactNode;
+  id?: string;
+  /* Read out as it opens, for what answers an action rather than a field being filled. */
+  announced?: boolean;
 }
 
 function camelCaseToWords(s: string) {
@@ -44,6 +47,12 @@ const getErrorMessageList = (agg: string[], input?: ErrorDetail, label?: string)
     }
   }
 };
+
+export function errorLines(errors?: ErrorDetail): string[] {
+  const lines: string[] = [];
+  getErrorMessageList(lines, errors);
+  return lines;
+}
 
 // Everything that is not keyed by the index of an item belongs to the list itself
 export function listLevelErrors(errors?: ErrorDetail): ErrorDetail | undefined {
@@ -99,14 +108,17 @@ export function unhandledErrors(
   return Object.keys(unhandled).length > 0 ? unhandled : undefined;
 }
 
-const ErrorMessage: React.FC<Props> = ({ list, children }) => {
-  const stringList: string[] = [];
-  getErrorMessageList(stringList, list);
+const ErrorMessage: React.FC<Props> = ({ list, children, id, announced }) => {
+  const stringList = errorLines(list);
 
   return (
     <Reveal>
       {(stringList.length > 0 || children) && (
-        <div className="px-3 py-2 bg-red-100 border border-red-400 rounded-xl text-red-900 my-2">
+        <div
+          id={id}
+          role={announced ? 'alert' : undefined}
+          className="px-3 py-2 bg-red-100 border border-red-400 rounded-xl text-red-900 mt-1 mb-2"
+        >
           <Swap id={[...stringList, typeof children === 'string' ? children : ''].join('\n')}>
             {stringList.length > 0 && (
               <ul className="list-disc list-inside">

@@ -22,6 +22,7 @@ import VariantIdSubmission from 'components/submission/VariantIdSubmission/Varia
 import { useDebounce } from 'use-debounce';
 import Icon from 'components/ui/Icon/Icon';
 import StyledSelect from 'components/ui/StyledSelect/StyledSelect';
+import Field from 'components/submission/Field/Field';
 import SectionHeading from 'components/submission/SectionHeading/SectionHeading';
 import { formatDuration, httpErrorMessage, retryAfterSeconds } from 'lib/http/httpErrors';
 import useRowKeys from 'lib/react/useRowKeys';
@@ -358,39 +359,42 @@ const UpdateSubmissionForm: React.FC<Props> = ({ submission, comboId }) => {
               </button>
             </section>
 
-            <section className="submission-section">
-              <SectionHeading icon="circleExclamation" title="Describe the problem" />
-              <ErrorMessage list={errorObj?.issue} />
-              <textarea
-                className="field-input min-h-24 resize-y"
-                placeholder="e.g. The combo doesn't work because..."
-                value={issue}
-                onChange={(e) => setIssue(normalizeQuotes(e.target.value))}
-              />
-            </section>
+            <Field icon="circleExclamation" label="Describe the problem" errors={errorObj?.issue}>
+              {(control) => (
+                <textarea
+                  {...control}
+                  className="field-input min-h-24 resize-y"
+                  placeholder="e.g. The combo doesn't work because..."
+                  value={issue}
+                  onChange={(e) => setIssue(normalizeQuotes(e.target.value))}
+                />
+              )}
+            </Field>
 
-            <section className="submission-section">
-              <SectionHeading icon="lightbulb" title="Propose a possible solution (optional)" />
-              <ErrorMessage list={errorObj?.solution} />
-              <textarea
-                className="field-input min-h-24 resize-y"
-                placeholder="e.g. You can fix the combo by..."
-                value={solution}
-                onChange={(e) => setSolution(normalizeQuotes(e.target.value))}
-              />
-            </section>
+            <Field icon="lightbulb" label="Propose a possible solution (optional)" errors={errorObj?.solution}>
+              {(control) => (
+                <textarea
+                  {...control}
+                  className="field-input min-h-24 resize-y"
+                  placeholder="e.g. You can fix the combo by..."
+                  value={solution}
+                  onChange={(e) => setSolution(normalizeQuotes(e.target.value))}
+                />
+              )}
+            </Field>
 
-            <section className="submission-section">
-              <SectionHeading icon="comments" title="Comments (optional)" />
-              <ErrorMessage list={errorObj?.comment} />
-              <textarea
-                className="field-input min-h-24 resize-y"
-                placeholder="Notes useful for editors that review your submission"
-                value={comment}
-                onChange={(e) => setComment(normalizeQuotes(e.target.value))}
-                maxLength={1024}
-              />
-            </section>
+            <Field icon="comments" label="Comments (optional)" errors={errorObj?.comment}>
+              {(control) => (
+                <textarea
+                  {...control}
+                  className="field-input min-h-24 resize-y"
+                  placeholder="Notes useful for editors that review your submission"
+                  value={comment}
+                  onChange={(e) => setComment(normalizeQuotes(e.target.value))}
+                  maxLength={1024}
+                />
+              )}
+            </Field>
 
             <div className="flex justify-center pt-2">
               <button disabled={submitting} className="button main title submit-button" onClick={handleSubmit}>
@@ -398,9 +402,9 @@ const UpdateSubmissionForm: React.FC<Props> = ({ submission, comboId }) => {
               </button>
             </div>
 
-            <ErrorMessage>{errorObj?.detail}</ErrorMessage>
-            <ErrorMessage list={errorObj?.nonFieldErrors} />
-            <ErrorMessage>
+            <ErrorMessage announced>{errorObj?.detail}</ErrorMessage>
+            <ErrorMessage announced list={errorObj?.nonFieldErrors} />
+            <ErrorMessage announced>
               {errorObj &&
                 !errorObj.nonFieldErrors &&
                 !errorObj.detail &&
