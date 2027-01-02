@@ -1,10 +1,12 @@
 import styles from './comboList.module.scss';
 import TextWithMagicSymbol from 'components/symbols/TextWithMagicSymbol/TextWithMagicSymbol';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import PlaceholderText from 'components/ui/PlaceholderText/PlaceholderText';
 import { addPeriod } from 'lib/text/addPeriod';
 import { CardInVariant, TemplateInVariant } from '@space-cow-media/spellbook-client';
 import Icon, { SpellbookIcon } from 'components/ui/Icon/Icon';
+
+const PLACEHOLDER_ITEMS = 4;
 
 /* An entry that says what it is: the card list marks each name as a card or as a template. */
 export interface ComboListItem {
@@ -42,11 +44,6 @@ const ComboList: React.FC<Props> = ({
   const items = iterations
     .map((item) => (typeof item === 'string' ? { text: item } : item))
     .filter((item) => item.text.trim() !== '');
-  const [numberOfPlaceHolderItems, setNumberOfPlaceHolderItems] = useState(0);
-
-  useEffect(() => {
-    setNumberOfPlaceHolderItems(Math.floor(Math.random() * 5) + 2);
-  }, []);
 
   return (
     <div id={id} className={`md:flex-1 my-4 w-full rounded-sm overflow-hidden ${className}`}>
@@ -68,7 +65,7 @@ const ComboList: React.FC<Props> = ({
               </li>
             ))}
             {items.length === 0 &&
-              Array.from(Array(numberOfPlaceHolderItems).keys()).map((index) => (
+              Array.from({ length: PLACEHOLDER_ITEMS }, (_, index) => (
                 <li key={index}>
                   <PlaceholderText maxLength={50} />
                 </li>

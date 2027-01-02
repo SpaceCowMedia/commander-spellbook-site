@@ -5,10 +5,14 @@ import { Deck, Variant, VariantsApi, VariantsListRequest } from '@space-cow-medi
 import ComboResults from 'components/search/ComboResults/ComboResults';
 import StyledSelect from 'components/ui/StyledSelect/StyledSelect';
 import Loader from 'components/ui/Loader/Loader';
+import LoadingLabel from 'components/layout/LoadingLabel/LoadingLabel';
+import Reveal from 'components/layout/Reveal/Reveal';
+import Swap from 'components/layout/Swap/Swap';
 import { apiConfiguration } from 'services/api.service';
 import { DEFAULT_ORDER, DEFAULT_SORT } from 'lib/constants';
 import { ORDER_OPTIONS, SORT_OPTIONS, toApiOrdering } from 'lib/sorting';
 import { formatCount } from 'lib/seo';
+import classNames from 'lib/react/classNames';
 import styles from './comboExplorer.module.scss';
 
 interface Props {
@@ -46,18 +50,20 @@ const ComboExplorer: React.FC<Props> = ({
 }) => {
   const [sort, setSort] = useState(DEFAULT_SORT);
   const [order, setOrder] = useState(DEFAULT_ORDER);
-  const [combos, setCombos] = useState(initialCombos ?? []);
+  const [listing, setListing] = useState({ id: 0, sort, combos: initialCombos ?? [] });
+  // Sorted otherwise since, so the list shown only stays until the next one arrives.
+  const [outdated, setOutdated] = useState(false);
   const [count, setCount] = useState(initialCount);
   const [loading, setLoading] = useState(!initialCombos);
   const [failed, setFailed] = useState(false);
   const latestRequest = useRef(0);
+  const { combos } = listing;
   const viewAllCount = searchCount ?? count;
   const viewAllLabel = `View all ${formatCount(viewAllCount)}`;
 
   const load = async (newSort: string, newOrder: string) => {
     const request = ++latestRequest.current;
     setLoading(true);
-    setFailed(false);
     try {
       const page = await new VariantsApi(apiConfiguration()).variantsList({
         ...filter,
@@ -69,7 +75,9 @@ const ComboExplorer: React.FC<Props> = ({
       if (request !== latestRequest.current) {
         return;
       }
-      setCombos(page.results);
+      setListing({ id: request, sort: newSort, combos: page.results });
+      setOutdated(false);
+      setFailed(false);
       setCount((previous) => page.count ?? previous);
     } catch (error) {
       console.error(`Error fetching the ${pluralize(noun)}`, error);
@@ -91,20 +99,20 @@ const ComboExplorer: React.FC<Props> = ({
 
   const selectSort = (value: string) => {
     setSort(value);
-    setCombos([]);
+    setOutdated(true);
     load(value, order);
   };
 
   const selectOrder = (value: string) => {
     setOrder(value);
-    setCombos([]);
+    setOutdated(true);
     load(sort, value);
   };
 
   return (
     <section id={id} className={styles.section}>
       <h2 className={styles.title}>{title}</h2>
-      {count > 0 && <p className={styles.note}>{note(count)}</p>}
+      <Swap id={count}>{count > 0 && <p className={styles.note}>{note(count)}</p>}</Swap>
       <div className={styles.sorting}>
         <span aria-hidden="true">Sorted by</span>
         <span title={`Choose what the ${pluralize(noun)} are sorted by`}>
@@ -129,19 +137,39 @@ const ComboExplorer: React.FC<Props> = ({
         </span>
       </div>
       <div aria-live="polite" aria-busy={loading}>
-        <ComboResults results={combos} sort={sort} hideVariants deck={deck} decklistMessage={decklistMessage} />
-        {failed && (
-          <div className="text-center">
-            <p className="text-danger">The {pluralize(noun)} could not be loaded.</p>
-            <button type="button" className="button" onClick={() => load(sort, order)}>
-              Try again
-            </button>
-          </div>
-        )}
-        {!loading && !failed && combos.length === 0 && <p className="text-center">No {pluralize(noun)} found.</p>}
+        <Swap id={listing.id} className={classNames(styles.results, outdated && styles.outdated)}>
+          <ComboResults
+            results={combos}
+            sort={listing.sort}
+            hideVariants
+            deck={deck}
+            decklistMessage={decklistMessage}
+          />
+        </Swap>
+        <Reveal>
+          {loading && !failed && combos.length === 0 && <Loader key="loader" centered />}
+          {failed && (
+            <div key="failed" className="text-center">
+              <p className="text-danger">The {pluralize(noun)} could not be loaded.</p>
+              <button
+                type="button"
+                className="button"
+                aria-busy={loading}
+                aria-disabled={loading}
+                onClick={() => !loading && load(sort, order)}
+              >
+                <LoadingLabel loading={loading}>Try again</LoadingLabel>
+              </button>
+            </div>
+          )}
+          {!loading && !failed && combos.length === 0 && (
+            <p key="none" className="text-center">
+              No {pluralize(noun)} found.
+            </p>
+          )}
+        </Reveal>
       </div>
       <div className={styles.footer}>
-        {loading && <Loader />}
         {viewAllCount > 1 && (
           <Link
             className="button"
@@ -149,7 +177,9 @@ const ComboExplorer: React.FC<Props> = ({
             aria-label={`${viewAllLabel} ${pluralize(noun)} in the search`}
             title={`Open all ${formatCount(viewAllCount)} ${pluralize(noun)} in the search page, to refine them with more filters`}
           >
-            {viewAllLabel}
+            <Swap inline id={viewAllLabel}>
+              {viewAllLabel}
+            </Swap>
           </Link>
         )}
       </div>

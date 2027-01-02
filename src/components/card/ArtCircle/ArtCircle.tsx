@@ -1,5 +1,6 @@
 import React from 'react';
 import styles from './artCircle.module.scss';
+import FadingImage from 'components/ui/FadingImage/FadingImage';
 
 export interface ArtCircleProps {
   title?: string;
@@ -198,7 +199,7 @@ const ArtCircle: React.FC<ArtCircleProps> = ({ title, cardName, size, className 
   const customTitle = title ? title : `${cardName} by ${artist}`;
 
   return (
-    <img
+    <FadingImage
       style={style}
       alt={customTitle}
       src={imgSrc}

@@ -1,4 +1,5 @@
 import React from 'react';
+import Swap from 'components/layout/Swap/Swap';
 import TextWithSuperscripts from 'components/ui/TextWithSuperscripts/TextWithSuperscripts';
 import { TONES } from 'components/ui/tones/tones';
 import classNames from 'lib/react/classNames';
@@ -29,12 +30,16 @@ const Meter: React.FC<Props> = ({ label, have, need, unit, format = (value) => v
       >
         <div className={styles.fill} style={{ '--ratio': ratio } as React.CSSProperties} />
       </div>
-      <p className={styles.caption} aria-hidden="true">
-        <span className={styles.have}>
-          <TextWithSuperscripts text={format(have)} />
-        </span>{' '}
-        of <TextWithSuperscripts text={format(need)} /> {unit}
-      </p>
+      <div className={styles.caption} aria-hidden="true">
+        <Swap id={`${have} ${need} ${unit}`}>
+          <p>
+            <span className={styles.have}>
+              <TextWithSuperscripts text={format(have)} />
+            </span>{' '}
+            of <TextWithSuperscripts text={format(need)} /> {unit}
+          </p>
+        </Swap>
+      </div>
     </div>
   );
 };

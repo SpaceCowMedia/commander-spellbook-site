@@ -1,5 +1,6 @@
 import styles from './previewCaption.module.scss';
 import React from 'react';
+import Swap from 'components/layout/Swap/Swap';
 
 interface Props {
   text: string;
@@ -15,7 +16,7 @@ interface Props {
    countdown look and time the same. */
 const PreviewCaption: React.FC<Props> = ({ text, progress }) => (
   <div className={styles.caption}>
-    {text}
+    <Swap id={text}>{text}</Swap>
     {progress && (
       <div className={`${styles.progressTrack} ${progress.className ?? ''}`}>
         <div key={progress.key} className={styles.progress} style={{ animationDuration: `${progress.durationMs}ms` }} />

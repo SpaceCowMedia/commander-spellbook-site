@@ -3,6 +3,7 @@ import pluralize from 'pluralize';
 import { BracketReason, Variant, VariantDetail, VariantsApi } from '@space-cow-media/spellbook-client';
 import Icon from 'components/ui/Icon/Icon';
 import Loader from 'components/ui/Loader/Loader';
+import Swap from 'components/layout/Swap/Swap';
 import ComboResults from 'components/search/ComboResults/ComboResults';
 import BracketInfo, { BracketSection } from 'components/bracket/BracketInfo/BracketInfo';
 import { apiConfiguration } from 'services/api.service';
@@ -69,13 +70,15 @@ const ComboBracket: React.FC<Props> = ({ combo }) => {
     >
       {otherIds.length > 0 && (
         <BracketSection id="combo-bracket-other-combos" title="Other combos in these cards">
-          {otherCombos ? (
-            <ComboResults results={otherCombos} hideVariants />
-          ) : failed ? (
-            <p>These combos could not be loaded. Reload the page to try again.</p>
-          ) : (
-            <Loader />
-          )}
+          <Swap id={otherCombos ? 'combos' : failed ? 'failed' : 'loading'}>
+            {otherCombos ? (
+              <ComboResults results={otherCombos} hideVariants />
+            ) : failed ? (
+              <p>These combos could not be loaded. Reload the page to try again.</p>
+            ) : (
+              <Loader />
+            )}
+          </Swap>
         </BracketSection>
       )}
     </BracketInfo>

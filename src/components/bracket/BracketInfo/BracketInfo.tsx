@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { BracketReason, BracketVerdict, Card, VerdictEnum } from '@space-cow-media/spellbook-client';
 import Icon from 'components/ui/Icon/Icon';
 import ExternalLink from 'components/layout/ExternalLink/ExternalLink';
+import Reveal from 'components/layout/Reveal/Reveal';
+import Swap from 'components/layout/Swap/Swap';
 import PlaceholderText from 'components/ui/PlaceholderText/PlaceholderText';
 import CardTooltip from 'components/card/CardTooltip/CardTooltip';
 import CardName from 'components/card/CardName/CardName';
@@ -69,11 +71,13 @@ const BracketDetails: React.FC<{
         <span>
           {commander.bracket} · {commander.name}
         </span>
-        {pinned && (
-          <span className={styles.pinned}>
-            <Icon name="thumbtack" /> Pinned
-          </span>
-        )}
+        <Reveal inline>
+          {pinned && (
+            <span className={styles.pinned}>
+              <Icon name="thumbtack" /> Pinned
+            </span>
+          )}
+        </Reveal>
       </div>
       <p className={styles.detailsPhilosophy}>{commander.philosophy}</p>
       <p className={classNames(styles.detailsVerdict, verdict && VERDICT_CLASSES[verdict])}>
@@ -94,7 +98,9 @@ const BracketDetails: React.FC<{
       {judgementCalls.length > 0 && (
         <p className={styles.detailsAlso}>Also a judgement call: {formatList(judgementCalls.map(ruleTitle))}</p>
       )}
-      <p className={styles.detailsHint}>{pinned ? 'Click again to unpin' : 'Click to pin'}</p>
+      <div className={styles.detailsHint}>
+        <Swap id={String(pinned)}>{pinned ? 'Click again to unpin' : 'Click to pin'}</Swap>
+      </div>
     </>
   );
 };
@@ -127,17 +133,8 @@ const CardChips: React.FC<{ names: string[]; cards?: Map<string, Card> }> = ({ n
   </ul>
 );
 
-/* The placeholders fade out over the content fading in. Not a view transition: the content arrives on its own time,
-   and an input landing while a view transition starts can be lost. */
-const Pending: React.FC<{ settled: boolean; placeholders: React.ReactNode; children: React.ReactNode }> = ({
-  settled,
-  placeholders,
-  children,
-}) => (
-  <div className={styles.pending}>
-    <div className={classNames(styles.placeholders, settled && styles.settled)} aria-hidden>
-      {placeholders}
-    </div>
+const Placeholders: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div className={styles.placeholders} aria-hidden>
     {children}
   </div>
 );
@@ -163,7 +160,6 @@ const BracketInfo: React.FC<Props> = ({
   notice,
   children,
 }) => {
-  const [verdictsPending] = useState(!verdicts);
   const [previewed, setPreviewed] = useState<number>();
   const [pinned, setPinned] = useState<number>();
   const shown = verdicts ? (previewed ?? pinned) : undefined;
@@ -171,7 +167,7 @@ const BracketInfo: React.FC<Props> = ({
   const id = `${subject}-bracket`;
   const headline = verdicts && bracketHeadline(verdicts);
 
-  const headlineValue = headline && (
+  const headlineValue = headline ? (
     <div>
       <div className={styles.tagValue}>
         <span id={`${id}-name`} className={classNames(styles.tagName, !headline.bracket && styles.notLegal)}>
@@ -188,130 +184,131 @@ const BracketInfo: React.FC<Props> = ({
         </p>
       )}
     </div>
+  ) : (
+    !failed && (
+      <Placeholders>
+        <div className={styles.namePlaceholder}>
+          <PlaceholderText maxLength={40} />
+        </div>
+        <PlaceholderText />
+      </Placeholders>
+    )
   );
 
   return (
     <section id={id} className={styles.panel} aria-labelledby={`${id}-heading`}>
-      <div
-        className={styles.tag}
-        style={headline?.bracket ? ({ '--level': headline.bracket.bracket } as CSSProperties) : undefined}
-      >
-        <div id={`${id}-heading`} className={styles.label}>
-          <Icon name="bracket" /> {label}
-        </div>
-        {verdictsPending ? (
-          <Pending
-            settled={!!verdicts || failed}
-            placeholders={
-              <>
-                <div className={styles.namePlaceholder}>
-                  <PlaceholderText maxLength={40} />
-                </div>
-                <PlaceholderText />
-              </>
-            }
-          >
-            {headlineValue}
-          </Pending>
-        ) : (
-          headlineValue
-        )}
-        <BracketScale
-          id={`${id}-scale`}
-          verdicts={verdicts}
-          className="mt-5"
-          shown={shown}
-          pinned={pinned}
-          onPreview={setPreviewed}
-          onPin={setPinned}
-          details={
-            verdicts &&
-            ((bracket) => (
-              <BracketDetails
-                bracket={bracket}
-                verdicts={verdicts}
-                reasons={reasons ?? []}
-                pinned={bracket === pinned}
-              />
-            ))
-          }
-        />
-        {verdicts && <p className="sr-only">{summarizeVerdicts(verdicts)}</p>}
-        <p className={styles.explanation}>{explanation}</p>
-        <div className={styles.links}>
-          <Link href="/brackets/">How we classify brackets →</Link>
-          <ExternalLink href={BRACKET_ARTICLE_URL}>Commander brackets ↗</ExternalLink>
-        </div>
-      </div>
-
-      <div className={styles.factors}>
-        <h3 className={styles.label}>What raises the bracket</h3>
-        <Pending
-          settled={!!reasons || failed}
-          placeholders={
-            <>
-              <PlaceholderText />
-              <PlaceholderText />
-              <PlaceholderText maxLength={60} />
-            </>
-          }
+      <div className={styles.overview}>
+        <div
+          className={styles.tag}
+          style={headline?.bracket ? ({ '--level': headline.bracket.bracket } as CSSProperties) : undefined}
         >
-          {notice}
-          {reasons && (
-            <ul id={`${id}-reasons`} className={styles.factorList}>
-              {sortReasons(reasons).map((reason) => {
-                const rule = BRACKET_RULES[reason.rule];
-                const verdictForShown = shown === undefined ? undefined : reasonVerdict(reason, shown);
-                return (
-                  <li
-                    key={reason.rule}
-                    className={classNames(styles.factor, verdictForShown === VerdictEnum.Allowed && styles.unaffected)}
-                    data-rule={reason.rule}
-                    data-shown-verdict={verdictForShown}
-                  >
-                    <span className={styles.factorIcon}>
-                      <Icon name={ruleIcon(reason.rule)} />
-                    </span>
-                    <div>
-                      <div className={styles.reasonTitle}>
-                        {rule ? <Link href={bracketGuidePath(reason.rule)}>{rule.title}</Link> : reason.rule}
-                      </div>
-                      {rule && <div>{rule.description}</div>}
-                      <div className={styles.reasonBrackets}>{reasonBracketsText(reason)}</div>
-                      <div className={classNames(styles.reasonVerdicts, shown !== undefined && styles.open)}>
-                        <div>
-                          {COMMANDER_BRACKETS.map(({ bracket }) => (
-                            <div
-                              key={bracket}
-                              className={classNames(
-                                styles.reasonVerdict,
-                                VERDICT_CLASSES[reasonVerdict(reason, bracket)],
-                                bracket === shown && styles.shown,
-                              )}
-                            >
-                              {reasonVerdictText(reason, bracket)}
+          <div id={`${id}-heading`} className={styles.label}>
+            <Icon name="bracket" /> {label}
+          </div>
+          <Swap id={String(!!headline)}>{headlineValue}</Swap>
+          <BracketScale
+            id={`${id}-scale`}
+            verdicts={verdicts}
+            className="mt-5"
+            shown={shown}
+            pinned={pinned}
+            onPreview={setPreviewed}
+            onPin={setPinned}
+            details={
+              verdicts &&
+              ((bracket) => (
+                <BracketDetails
+                  bracket={bracket}
+                  verdicts={verdicts}
+                  reasons={reasons ?? []}
+                  pinned={bracket === pinned}
+                />
+              ))
+            }
+          />
+          {verdicts && <p className="sr-only">{summarizeVerdicts(verdicts)}</p>}
+          <p className={styles.explanation}>{explanation}</p>
+          <div className={styles.links}>
+            <Link href="/brackets/">How we classify brackets →</Link>
+            <ExternalLink href={BRACKET_ARTICLE_URL}>Commander brackets ↗</ExternalLink>
+          </div>
+        </div>
+
+        <div className={styles.factors}>
+          <h3 className={styles.label}>What raises the bracket</h3>
+          <Swap id={String(!!reasons || failed)}>
+            {reasons || failed ? (
+              <div className={styles.known}>
+                {notice}
+                {reasons && (
+                  <ul id={`${id}-reasons`} className={styles.factorList}>
+                    {sortReasons(reasons).map((reason) => {
+                      const rule = BRACKET_RULES[reason.rule];
+                      const verdictForShown = shown === undefined ? undefined : reasonVerdict(reason, shown);
+                      return (
+                        <li
+                          key={reason.rule}
+                          className={classNames(
+                            styles.factor,
+                            verdictForShown === VerdictEnum.Allowed && styles.unaffected,
+                          )}
+                          data-rule={reason.rule}
+                          data-shown-verdict={verdictForShown}
+                        >
+                          <span className={styles.factorIcon}>
+                            <Icon name={ruleIcon(reason.rule)} />
+                          </span>
+                          <div>
+                            <div className={styles.reasonTitle}>
+                              {rule ? <Link href={bracketGuidePath(reason.rule)}>{rule.title}</Link> : reason.rule}
                             </div>
-                          ))}
-                        </div>
-                      </div>
-                      {reason.cards.length > 0 && <CardChips names={reason.cards} cards={cards} />}
-                      {reasonSource?.(reason)}
-                    </div>
-                  </li>
-                );
-              })}
-              {reasons.length === 0 && (
-                <li className={styles.factor}>
-                  <span className={styles.factorIcon}>
-                    <Icon name="seedling" />
-                  </span>
-                  <div>{noReasons}</div>
-                </li>
-              )}
-            </ul>
-          )}
-          {failed && <p className={styles.note}>The estimate could not be loaded. Reload the page to try again.</p>}
-        </Pending>
+                            {rule && <div>{rule.description}</div>}
+                            <div className={styles.reasonBrackets}>{reasonBracketsText(reason)}</div>
+                            <div className={classNames(styles.reasonVerdicts, shown !== undefined && styles.open)}>
+                              <div>
+                                {COMMANDER_BRACKETS.map(({ bracket }) => (
+                                  <div
+                                    key={bracket}
+                                    className={classNames(
+                                      styles.reasonVerdict,
+                                      VERDICT_CLASSES[reasonVerdict(reason, bracket)],
+                                      bracket === shown && styles.shown,
+                                    )}
+                                  >
+                                    {reasonVerdictText(reason, bracket)}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                            {reason.cards.length > 0 && <CardChips names={reason.cards} cards={cards} />}
+                            {reasonSource?.(reason)}
+                          </div>
+                        </li>
+                      );
+                    })}
+                    {reasons.length === 0 && (
+                      <li className={styles.factor}>
+                        <span className={styles.factorIcon}>
+                          <Icon name="seedling" />
+                        </span>
+                        <div>{noReasons}</div>
+                      </li>
+                    )}
+                  </ul>
+                )}
+                {failed && (
+                  <p className={styles.note}>The estimate could not be loaded. Reload the page to try again.</p>
+                )}
+              </div>
+            ) : (
+              <Placeholders>
+                <PlaceholderText />
+                <PlaceholderText />
+                <PlaceholderText maxLength={60} />
+              </Placeholders>
+            )}
+          </Swap>
+        </div>
       </div>
 
       {children}

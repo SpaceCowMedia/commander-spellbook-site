@@ -9,6 +9,22 @@
 
   /* twice the VIEWPORT_MARGIN_PX the component positions the tooltip with */
   max-width: calc(100vw - 20px);
+  opacity: 0;
+  transition:
+    opacity 150ms ease-in-out,
+    translate var(--slide-duration) ease-in-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity 150ms ease-in-out;
+  }
+}
+
+.visible {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
 }
 
 .tappable {

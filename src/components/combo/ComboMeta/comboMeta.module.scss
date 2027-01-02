@@ -71,7 +71,7 @@
 }
 
 .saltNumber {
-  @apply font-title text-4xl leading-tight font-bold;
+  @apply font-title text-4xl leading-tight font-bold transition-colors;
 
   color: color-mix(in oklab, var(--ink-hot) calc(var(--value) * 25%), var(--ink-cool));
 }

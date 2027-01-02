@@ -34,11 +34,22 @@
 
 .scale {
   @apply relative mt-(--headroom) h-(--plot) text-right text-[0.65rem] text-gray-500 tabular-nums dark:text-gray-400;
+
+  grid-area: 1 / 1;
 }
 
 /* the longest label, invisible, so the scale is as wide as it */
 .widest {
-  @apply invisible block h-0 overflow-hidden;
+  @apply invisible flex h-0 overflow-hidden text-[0.65rem] tabular-nums;
+
+  grid-area: 1 / 1;
+}
+
+/* they glide to other answers for the same x */
+.scaleTick,
+.gridLine,
+.mark {
+  transition: bottom var(--turn);
 }
 
 .scaleTick {
@@ -50,6 +61,8 @@
 /* columns paint their bands below the lines, and dots and tooltips above them */
 .frame {
   @apply relative isolate;
+
+  grid-area: 1 / 2;
 }
 
 /* a page of dots and their line */
@@ -101,6 +114,18 @@
   vector-effect: non-scaling-stroke;
 }
 
+.area,
+.line,
+.beyond {
+  transition:
+    d var(--turn),
+    opacity var(--crossfade-duration) ease-in-out;
+}
+
+.gone {
+  @apply opacity-0;
+}
+
 /* where the line heads past the dots shown */
 .beyond {
   stroke-dasharray: 2 4;
@@ -111,7 +136,7 @@
 }
 
 .column {
-  @apply flex min-w-0 flex-1 flex-col gap-1.5 rounded-md pb-1 transition-colors hover:bg-primary/5 motion-reduce:transition-none dark:hover:bg-primary/10;
+  @apply flex min-w-0 flex-1 flex-col gap-1.5 rounded-md pb-1 transition-[background-color,box-shadow] hover:bg-primary/5 dark:hover:bg-primary/10;
 }
 
 .pickable {
@@ -136,12 +161,16 @@
 
 /* filled, hollow when it's bad and a diamond when it's risky, so tone isn't color alone */
 .dot {
-  @apply absolute left-1/2 aspect-square w-[min(0.625rem,55%)] -translate-x-1/2 translate-y-1/2 rounded-full bg-(--tone) ring-2 ring-(--page-background) transition-[scale] motion-reduce:transition-none;
+  @apply absolute left-1/2 aspect-square w-[min(0.625rem,55%)] -translate-x-1/2 translate-y-1/2 rounded-full border-0 border-(--tone) bg-(--tone) ring-2 ring-(--page-background) outline-2 outline-offset-2 outline-transparent;
 
   bottom: var(--at);
+  transition: 150ms ease-in-out;
+  transition-property:
+    scale, width, rotate, border-width, border-radius, border-color, background-color, outline-color, bottom;
+  transition-duration: 150ms, 150ms, 150ms, 150ms, 150ms, 150ms, 150ms, 150ms, 350ms;
 
   [data-tone='bad'] & {
-    @apply border-2 border-(--tone) bg-(--page-background);
+    @apply border-2 bg-(--page-background);
   }
 
   [data-tone='warn'] & {
@@ -153,7 +182,7 @@
   }
 
   .selected & {
-    @apply w-[min(0.875rem,70%)] outline-2 outline-offset-2 outline-(--tone);
+    @apply w-[min(0.875rem,70%)] outline-(--tone);
   }
 }
 
@@ -161,15 +190,18 @@
   @apply absolute left-1/2 -translate-x-1/2 rounded bg-(--page-background) px-1 text-[0.7rem] leading-tight font-bold whitespace-nowrap text-gray-900 tabular-nums dark:text-white;
 
   bottom: calc(var(--at) + 0.75rem);
+  transition:
+    bottom var(--turn),
+    opacity 150ms ease-in-out;
 
   .column:hover &,
   .column:has(.radio:focus-visible) & {
-    @apply invisible;
+    @apply opacity-0;
   }
 }
 
 .tip {
-  @apply pointer-events-none invisible absolute z-10 w-max max-w-56 rounded-md bg-white px-2 py-1 text-xs font-normal text-gray-900 opacity-0 shadow-md ring-1 ring-gray-200 transition-[opacity,visibility] motion-reduce:transition-none dark:bg-gray-900 dark:text-white dark:ring-white/15;
+  @apply pointer-events-none invisible absolute z-10 w-max max-w-56 rounded-md bg-white px-2 py-1 text-xs font-normal text-gray-900 opacity-0 shadow-md ring-1 ring-gray-200 transition-[opacity,visibility] dark:bg-gray-900 dark:text-white dark:ring-white/15;
 
   bottom: calc(var(--at) + 1.125rem);
 
@@ -207,8 +239,18 @@
 .tick {
   @apply text-xs text-gray-600 tabular-nums dark:text-gray-300;
 
+  /* bold by its stroke, which can be animated */
+  -webkit-text-stroke: 0 currentcolor;
+  transition: 150ms ease-in-out;
+  transition-property:
+    color,
+    visibility,
+    -webkit-text-stroke-width;
+
   .selected & {
-    @apply font-bold text-gray-900 dark:text-white;
+    @apply text-gray-900 dark:text-white;
+
+    -webkit-text-stroke-width: 0.05em;
   }
 
   @container (max-width: 1.25rem) {
@@ -226,8 +268,12 @@
 }
 
 /* level with the ticks, just outside the columns */
+.edge {
+  @apply absolute col-start-2 col-end-3 row-start-1 row-end-2 bottom-0;
+}
+
 .more {
-  @apply absolute col-start-2 col-end-3 row-start-1 row-end-2 bottom-0 flex h-6 w-5 items-center justify-center border-0 bg-transparent p-0 text-xs text-gray-500 dark:text-gray-400;
+  @apply flex h-6 w-5 items-center justify-center border-0 bg-transparent p-0 text-xs text-gray-500 dark:text-gray-400;
 }
 
 button.more {
@@ -250,6 +296,15 @@ button.more {
 /* As a page turns, the new one slides in beside the old one while the scale goes from the old page's
    to the new one's, both drawn to it as it goes; the ticks only one of them has fade. */
 .turning {
+  .scaleTick,
+  .gridLine,
+  .mark,
+  .dot,
+  .value,
+  .rescaled {
+    transition: none;
+  }
+
   .frame {
     @apply overflow-clip;
   }
@@ -321,6 +376,29 @@ button.more {
     .leaving.sheet {
       animation-name: slide-to-right;
     }
+  }
+
+  .still {
+    .sheet {
+      animation-name: fade-in;
+    }
+
+    .leaving.sheet {
+      animation-name: fade-out;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scaleTick,
+  .gridLine,
+  .mark,
+  .dot,
+  .value,
+  .area,
+  .line,
+  .beyond {
+    transition: opacity 150ms ease-in-out;
   }
 }
 

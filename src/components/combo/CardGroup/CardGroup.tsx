@@ -1,5 +1,6 @@
 import styles from './cardGroup.module.scss';
 import React, { useRef, useState } from 'react';
+import Swap from 'components/layout/Swap/Swap';
 import CardImage from 'components/card/CardImage/CardImage';
 import TemplateCard from 'components/card/TemplateCard/TemplateCard';
 import { CardInVariant, TemplateInVariant } from '@space-cow-media/spellbook-client';
@@ -70,7 +71,10 @@ const CardGroup: React.FC<Props> = ({ cards, templates, className }) => {
             ))
           ) : (
             <span className={styles.counter}>
-              {activeIndex + 1} / {items.length}
+              <Swap inline id={activeIndex}>
+                {activeIndex + 1}
+              </Swap>{' '}
+              / {items.length}
             </span>
           )}
         </div>

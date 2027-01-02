@@ -12,7 +12,7 @@
 }
 
 .reel {
-  @apply pointer-events-none absolute inset-y-0 left-0 right-6 overflow-hidden pl-3;
+  @apply pointer-events-none absolute inset-y-0 left-0 right-6 overflow-hidden pl-3 transition-colors;
 
   > span {
     @apply flex h-full items-center whitespace-nowrap;
@@ -28,6 +28,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .reel > span {
-    transition: none;
+    @apply absolute inset-y-0 opacity-0;
+
+    translate: none;
+    transition: opacity var(--crossfade-duration) ease-in-out;
+  }
+
+  .reel > .selected {
+    @apply opacity-100;
   }
 }

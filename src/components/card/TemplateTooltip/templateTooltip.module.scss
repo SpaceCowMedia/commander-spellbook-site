@@ -26,6 +26,13 @@
   opacity: 1;
 }
 
+/* over the fog of a card, whose own layers it would mix with otherwise */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
 .templateName {
   position: absolute;
   top: 50%;
@@ -39,10 +46,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card {
-    transition: none;
-  }
-
   /* nothing is rotating, so there is no wait to count down */
   .rotationProgress {
     display: none;

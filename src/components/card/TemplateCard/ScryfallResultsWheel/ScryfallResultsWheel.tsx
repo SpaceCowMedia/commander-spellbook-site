@@ -2,7 +2,9 @@ import React, { addTransitionType, startTransition, useEffect, useRef, useState,
 import Icon from 'components/ui/Icon/Icon';
 import { ReplacementsPage } from 'lib/card/replacements';
 import CardLink from 'components/card/CardLink/CardLink';
+import FadingImage from 'components/ui/FadingImage/FadingImage';
 import Loader from 'components/ui/Loader/Loader';
+import Reveal from 'components/layout/Reveal/Reveal';
 import SpoilerFog from 'components/card/SpoilerFog/SpoilerFog';
 import useSwipe from 'lib/react/useSwipe';
 import { TEMPLATE_MORPH_SHARE, WHEEL_NEXT, WHEEL_PREVIOUS } from 'lib/viewTransitions';
@@ -87,7 +89,10 @@ const ScryfallResultsWheel: React.FC<Props> = ({ fetchResults, morphName, onCurr
     });
     load(target.page).then(show, (error) => {
       console.error(error);
-      setArriving(false);
+      startTransition(() => {
+        addTransitionType(direction === WHEEL_NEXT ? WHEEL_PREVIOUS : WHEEL_NEXT);
+        setArriving(false);
+      });
     });
   };
 
@@ -130,12 +135,8 @@ const ScryfallResultsWheel: React.FC<Props> = ({ fetchResults, morphName, onCurr
     }
   }, [current?.id]);
 
-  if (current === undefined) {
-    return <Loader />;
-  }
-
-  const image = (
-    <img
+  const image = current && (
+    <FadingImage
       className="h-full aspect-488/680 rounded-xl bg-cover"
       src={current.images[0]}
       alt={`Template replacement: ${current.name}`}
@@ -143,56 +144,63 @@ const ScryfallResultsWheel: React.FC<Props> = ({ fetchResults, morphName, onCurr
   );
 
   return (
-    <div
-      className="w-full h-full flex justify-center items-center select-none touch-pan-y touch-pinch-zoom"
-      {...swipes}
-    >
-      <div className="h-full flex justify-center items-center grow">
-        <Icon
-          name="chevronLeft"
-          onClick={(e) => {
-            e.preventDefault();
-            previous();
-          }}
-          className="cursor-pointer text-white text-2xl"
-        />
-      </div>
-      <div className="h-full flex justify-center items-center">
-        <ViewTransition key={arriving ? 'arriving' : current.id} enter={CARD_ENTER} exit={CARD_EXIT} default="none">
-          {arriving ? (
-            <div className="h-full aspect-488/680 flex justify-center items-center text-white">
-              <Loader />
-            </div>
-          ) : (
-            <SpoilerFog name={current.name} spoiler={current.spoiler} className="h-full">
-              <CardLink
-                className="h-full"
-                card={{ id: current.cardId, oracleId: current.oracleId, name: current.name }}
-                disableMobileSingleClickAsPreview
-              >
-                {morphName ? (
-                  <ViewTransition name={morphName} share={TEMPLATE_MORPH_SHARE} default="none">
-                    {image}
-                  </ViewTransition>
-                ) : (
-                  image
-                )}
-              </CardLink>
-            </SpoilerFog>
-          )}
-        </ViewTransition>
-      </div>
-      <div className="h-full flex justify-center items-center grow">
-        <Icon
-          name="chevronRight"
-          onClick={(e) => {
-            e.preventDefault();
-            next();
-          }}
-          className="cursor-pointer text-white text-2xl"
-        />
-      </div>
-    </div>
+    <>
+      <Reveal fade className="absolute">
+        {current === undefined && <Loader />}
+      </Reveal>
+      {current && (
+        <div
+          className="w-full h-full flex justify-center items-center select-none touch-pan-y touch-pinch-zoom transition-opacity duration-250 starting:opacity-0"
+          {...swipes}
+        >
+          <div className="h-full flex justify-center items-center grow">
+            <Icon
+              name="chevronLeft"
+              onClick={(e) => {
+                e.preventDefault();
+                previous();
+              }}
+              className="cursor-pointer text-white text-2xl"
+            />
+          </div>
+          <div className="h-full flex justify-center items-center">
+            <ViewTransition key={arriving ? 'arriving' : current.id} enter={CARD_ENTER} exit={CARD_EXIT} default="none">
+              {arriving ? (
+                <div className="h-full aspect-488/680 flex justify-center items-center text-white">
+                  <Loader />
+                </div>
+              ) : (
+                <SpoilerFog name={current.name} spoiler={current.spoiler} className="h-full">
+                  <CardLink
+                    className="h-full"
+                    card={{ id: current.cardId, oracleId: current.oracleId, name: current.name }}
+                    disableMobileSingleClickAsPreview
+                  >
+                    {morphName ? (
+                      <ViewTransition name={morphName} share={TEMPLATE_MORPH_SHARE} default="none">
+                        {image}
+                      </ViewTransition>
+                    ) : (
+                      image
+                    )}
+                  </CardLink>
+                </SpoilerFog>
+              )}
+            </ViewTransition>
+          </div>
+          <div className="h-full flex justify-center items-center grow">
+            <Icon
+              name="chevronRight"
+              onClick={(e) => {
+                e.preventDefault();
+                next();
+              }}
+              className="cursor-pointer text-white text-2xl"
+            />
+          </div>
+        </div>
+      )}
+    </>
   );
 };
 

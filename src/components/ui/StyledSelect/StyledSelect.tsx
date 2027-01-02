@@ -1,5 +1,6 @@
 import React, { ChangeEvent, useEffect, useState } from 'react';
 import styles from './styledSelect.module.scss';
+import Swap from 'components/layout/Swap/Swap';
 
 export interface Option {
   value: string;
@@ -66,7 +67,11 @@ const StyledSelect: React.FC<Props> = ({
       {/* A select can't animate its label, so it shows this reel of them instead, rolled to the selected one. */}
       <div className={styles.reel} style={{ '--selected': selectedIndex } as React.CSSProperties} aria-hidden="true">
         {options.map((option, index) => (
-          <span key={`${option.value}-${index}`}>{option.label}</span>
+          <span key={`${option.value}-${index}`} className={index === selectedIndex ? styles.selected : undefined}>
+            <Swap inline id={option.label}>
+              {option.label}
+            </Swap>
+          </span>
         ))}
       </div>
       <div className="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none" aria-hidden="true">

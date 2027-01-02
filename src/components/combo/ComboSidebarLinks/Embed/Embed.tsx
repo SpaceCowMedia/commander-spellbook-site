@@ -1,6 +1,7 @@
 import Icon from 'components/ui/Icon/Icon';
 import { useState } from 'react';
 import Modal from 'components/layout/Modal/Modal';
+import Swap from 'components/layout/Swap/Swap';
 import { Variant } from '@space-cow-media/spellbook-client';
 import { countNotablePrerequisites } from 'lib/combo/prerequisitesProcessor';
 
@@ -54,10 +55,14 @@ const Embed = ({ combo }: Props) => {
               className="button"
               title={imageMode ? 'Switch to HTML/CSS/JS with card previews' : 'Switch to a plain static image'}
             >
-              {imageMode ? 'As HTML/CSS/JS' : 'As image'}
+              <Swap inline id={String(imageMode)}>
+                {imageMode ? 'As HTML/CSS/JS' : 'As image'}
+              </Swap>
             </button>
             <button onClick={handleCopy} className="button">
-              {copied ? 'Copied!' : 'Copy to clipboard'}
+              <Swap inline id={String(copied)}>
+                {copied ? 'Copied!' : 'Copy to clipboard'}
+              </Swap>
             </button>
           </>
         }
@@ -65,7 +70,9 @@ const Embed = ({ combo }: Props) => {
         <div>
           <p>Embed the following code in your website for a combo preview:</p>
 
-          <div className="bg-gray-800 text-pink-700 w-full p-5 font-mono text-left wrap-break-word">{embedCode}</div>
+          <div className="bg-gray-800 text-pink-700 w-full p-5 font-mono text-left wrap-break-word">
+            <Swap id={String(imageMode)}>{embedCode}</Swap>
+          </div>
         </div>
       </Modal>
     </>

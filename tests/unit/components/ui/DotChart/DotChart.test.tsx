@@ -232,3 +232,19 @@ test('keeps the old page beside the new one as it turns, both drawn to a scale g
   expect(ticks('leaving')).toEqual([]);
   expect(ticks('entering')).toEqual([]);
 });
+
+test('leaves the dot picked on the old page as it was while the page turns', () => {
+  const chart = (from: number, selected: number) => (
+    <DotChart
+      title="Goblins"
+      xLabel="Step"
+      dots={[from, from + 1].map((x) => ({ x, y: x * 10, label: `Step ${x}` }))}
+      selected={selected}
+      onSelect={() => {}}
+    />
+  );
+  const { container, rerender } = render(chart(1, 2));
+  rerender(chart(3, 3));
+  const picked = [...container.querySelectorAll('[inert] [class*="selected"]')].map((column) => column.textContent);
+  expect(picked).toEqual([expect.stringContaining('Step 2')]);
+});

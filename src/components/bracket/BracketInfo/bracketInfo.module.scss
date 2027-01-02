@@ -1,7 +1,11 @@
 @reference "../../../styles/globals.css";
 
 .panel {
-  @apply grid gap-6 rounded-xl border border-gray-200 bg-white p-4 shadow-sm md:grid-cols-2 dark:border-gray-700 dark:bg-white/5 [--ink-cool:var(--color-link)] [--ink-hot:var(--color-danger)] dark:[--ink-cool:var(--color-primary)] dark:[--ink-hot:var(--color-secondary)];
+  @apply rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-white/5 [--ink-cool:var(--color-link)] [--ink-hot:var(--color-danger)] dark:[--ink-cool:var(--color-primary)] dark:[--ink-hot:var(--color-secondary)];
+}
+
+.overview {
+  @apply grid gap-6 md:grid-cols-2;
 }
 
 .label {
@@ -115,7 +119,9 @@
 }
 
 .detailsHeading {
-  @apply flex items-center justify-between gap-2 text-sm font-bold;
+  --reveal-gap: 0.5rem;
+
+  @apply flex items-center justify-between gap-(--reveal-gap) text-sm font-bold;
 }
 
 .pinned {
@@ -162,44 +168,16 @@
   @apply inline-flex cursor-default items-center rounded-full border border-gray-300 px-2.5 py-0.5 text-xs font-semibold dark:border-gray-600;
 }
 
-.pending {
-  @apply relative flex flex-col gap-3;
-
-  > :not(.placeholders) {
-    transition: opacity 250ms ease-in-out;
-
-    @starting-style {
-      opacity: 0;
-    }
-  }
+.known {
+  @apply flex flex-col gap-3;
 }
 
 .placeholders {
   @apply flex flex-col gap-2;
-
-  transition:
-    opacity 250ms ease-in-out,
-    visibility 250ms;
-}
-
-/* Out of the way of the content, which takes their place. */
-.settled {
-  @apply absolute inset-x-0 top-0 pointer-events-none;
-
-  opacity: 0;
-  visibility: hidden;
-
-  * {
-    animation: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pending > *,
-  .placeholders,
-  .factor,
-  .reasonVerdicts,
-  .reasonVerdict {
+  .reasonVerdicts {
     transition: none;
   }
 }
@@ -209,5 +187,5 @@
 }
 
 .section {
-  @apply flex flex-col gap-2 border-t border-gray-200 pt-4 md:col-span-2 dark:border-gray-700;
+  @apply mt-6 flex flex-col gap-2 border-t border-gray-200 pt-4 dark:border-gray-700;
 }

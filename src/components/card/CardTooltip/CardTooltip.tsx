@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import cardBack from 'assets/images/card-back.png';
 import Loader from 'components/ui/Loader/Loader';
 import HoverPreview from 'components/layout/HoverPreview/HoverPreview';
+import Reveal from 'components/layout/Reveal/Reveal';
 import SpoilerFog from 'components/card/SpoilerFog/SpoilerFog';
 import SpoilerCaption from 'components/card/SpoilerCaption/SpoilerCaption';
 import { Card } from '@space-cow-media/spellbook-client';
@@ -117,6 +118,7 @@ const CardTooltip: React.FC<Props> = ({
 
   return (
     <HoverPreview
+      empty={cards.length === 0 && !awaitingCard}
       previewCount={cardsToShow}
       tapPreviewEnabled={!disableTapPreview && (cards.length > 0 || loadCard !== undefined)}
       suppressClick={suppressClick}
@@ -130,14 +132,17 @@ const CardTooltip: React.FC<Props> = ({
       onPreviewTap={fogged ? revealAllSpoilers : undefined}
       preview={
         <div className="relative flex min-w-0">
-          {placeholderCount > 0 && (
-            <div className={styles.cardBack}>
-              {Array.from({ length: placeholderCount }, (_, i) => (
-                <img key={i} src={cardBack.src} alt="Card Back" />
-              ))}
-            </div>
-          )}
-          {placeholderCount > 0 && <Loader centered />}
+          {/* Holds the place of the first face until there is one, then lies over the faces while they load. */}
+          <Reveal fade className={cards.length > 0 ? styles.overlay : undefined}>
+            {placeholderCount > 0 && (
+              <div key="placeholder" className="flex">
+                {Array.from({ length: placeholderCount }, (_, i) => (
+                  <img key={i} src={cardBack.src} alt="Card Back" />
+                ))}
+                <Loader centered />
+              </div>
+            )}
+          </Reveal>
           {hasHovered &&
             cards
               .filter((face) => !allImagesGotRequested() || face.isLoaded)
@@ -158,7 +163,9 @@ const CardTooltip: React.FC<Props> = ({
                   />
                 </SpoilerFog>
               ))}
-          {fogged && shown && <SpoilerCaption tapped={shown === 'tapped'} />}
+          <Reveal fade className={styles.overlay}>
+            {fogged && shown && <SpoilerCaption tapped={shown === 'tapped'} />}
+          </Reveal>
         </div>
       }
     >

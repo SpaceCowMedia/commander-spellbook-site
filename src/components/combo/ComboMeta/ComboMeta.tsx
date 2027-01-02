@@ -4,6 +4,8 @@ import pluralize from 'pluralize';
 import { SaltVote, VariantDetail, VariantStatusEnum } from '@space-cow-media/spellbook-client';
 import Icon, { SpellbookIcon } from 'components/ui/Icon/Icon';
 import ExternalLink from 'components/layout/ExternalLink/ExternalLink';
+import Reveal from 'components/layout/Reveal/Reveal';
+import Swap from 'components/layout/Swap/Swap';
 import SaltMeter from 'components/salt/SaltMeter/SaltMeter';
 import SaltVoteControl from 'components/salt/SaltVoteControl/SaltVoteControl';
 import ComboBracket from 'components/bracket/ComboBracket/ComboBracket';
@@ -142,23 +144,30 @@ const ComboMeta: React.FC<Props> = ({ combo }) => {
           <div id="combo-salt-heading" className={styles.tileLabel}>
             <Icon name="salt" /> Salt
           </div>
-          {stats.salt === null ? (
-            <div className={styles.saltValue}>
-              <span className={styles.tooFewVotes}>Too few votes</span>
-            </div>
-          ) : (
-            <div className={styles.saltValue}>
-              <span className={styles.saltNumber}>{formatSalt(stats.salt)}</span>
-              <span className={styles.saltScale}>/ {MAX_SALT}</span>
-              <span className={styles.saltTier}>{saltTier(stats.salt)}</span>
-            </div>
-          )}
+          <Swap id={stats.salt === null ? 'unknown' : formatSalt(stats.salt)}>
+            {stats.salt === null ? (
+              <div className={styles.saltValue}>
+                <span className={styles.tooFewVotes}>Too few votes</span>
+              </div>
+            ) : (
+              <div className={styles.saltValue}>
+                <span className={styles.saltNumber}>{formatSalt(stats.salt)}</span>
+                <span className={styles.saltScale}>/ {MAX_SALT}</span>
+                <span className={styles.saltTier}>{saltTier(stats.salt)}</span>
+              </div>
+            )}
+          </Swap>
           <SaltMeter salt={stats.salt} className="mt-3" />
-          {stats.voteCount > 0 && (
-            <p id="combo-salt-votes" className={styles.saltVotes}>
-              {stats.voteCount} {pluralize('vote', stats.voteCount)} in the last year
-            </p>
-          )}
+          <Reveal>
+            {stats.voteCount > 0 && (
+              <p id="combo-salt-votes" className={styles.saltVotes}>
+                <Swap inline id={stats.voteCount}>
+                  {pluralize('vote', stats.voteCount, true)}
+                </Swap>{' '}
+                in the last year
+              </p>
+            )}
+          </Reveal>
           <p className={styles.saltExplanation}>
             How unfun this combo is to play against, from 0 to {MAX_SALT}, as voted by Commander Spellbook users. Scores
             are refreshed every couple of hours.

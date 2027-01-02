@@ -2,8 +2,9 @@ import styles from './hoverPreview.module.scss';
 import React, { use, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ModalPortalContext } from 'components/layout/Modal/Modal';
+import classNames from 'lib/react/classNames';
+import useSettled from 'lib/react/useSettled';
 
-const VISIBLE_TOOLTIP_DISPLAY = 'flex';
 const TOOLTIP_SIDE_SHIFT_PX = 30;
 const TOOLTIP_TOP_SHIFT_PX = 30;
 // browsers treat a touch that drifts this far as a tap, so we must too
@@ -16,6 +17,8 @@ export const CARD_IMAGE_HEIGHT_PX = 340;
 interface Props {
   /* Rendered while hidden too, so a preview that loads its own content can start on the first hover. */
   preview: React.ReactNode;
+  /* There turned out to be nothing to preview. */
+  empty?: boolean;
   /* How many card widths the preview takes up, which is what it is positioned around. */
   previewCount?: number;
   /* Off leaves a tap to do whatever the trigger does on its own. */
@@ -46,6 +49,7 @@ function clamp(value: number, min: number, max: number): number {
 
 const HoverPreview: React.FC<Props> = ({
   preview,
+  empty = false,
   previewCount = 1,
   tapPreviewEnabled,
   suppressClick,
@@ -66,16 +70,27 @@ const HoverPreview: React.FC<Props> = ({
   const [tapPreviewOpen, setTapPreviewOpen] = useState(false);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
 
-  const isVisible = currentlyHovered || tapPreviewOpen;
+  const isOpen = currentlyHovered || tapPreviewOpen;
+  const isVisible = isOpen && !empty;
+  const [wasVisible, setWasVisible] = useState(isVisible);
+  // Hidden but still fading out.
+  const [closing, setClosing] = useState(false);
   const previewTappable = tapPreviewOpen && onPreviewTap !== undefined;
+
+  if (isVisible !== wasVisible) {
+    setWasVisible(isVisible);
+    setClosing(!isVisible);
+  }
+
+  useSettled(divRef, closing && 'closing', () => setClosing(false));
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
   useEffect(() => {
-    onVisibleChange?.(isVisible, tapPreviewOpen);
-  }, [isVisible, tapPreviewOpen]);
+    onVisibleChange?.(isOpen, tapPreviewOpen);
+  }, [isOpen, tapPreviewOpen]);
 
   const noteShown = () => {
     if (hasShownRef.current) {
@@ -189,12 +204,6 @@ const HoverPreview: React.FC<Props> = ({
 
     noteShown();
 
-    if (divRef.current.style.display !== VISIBLE_TOOLTIP_DISPLAY) {
-      // make tooltip movement smoother
-      divRef.current.style.left = getTooltipLeft(e.clientX);
-      divRef.current.style.top = getTooltipTop(e.clientY);
-    }
-
     setCurrentlyHovered(true);
     setMousePosition({ x: e.clientX, y: e.clientY });
   };
@@ -242,10 +251,11 @@ const HoverPreview: React.FC<Props> = ({
   }
 
   /* The preview goes beside the cursor on the side with more room, switching sides rather than
-     shrinking when it doesn't fit there, and only covers the cursor when it fits on neither. */
-  const getTooltipLeft = (mouseX: number): string => {
+     shrinking when it doesn't fit there, and only covers the cursor when it fits on neither. How far
+     beside it is a translation, so that it slides over when it switches sides but never trails the cursor. */
+  const getTooltipPosition = (mouseX: number): React.CSSProperties => {
     if (!isMounted) {
-      return '0px';
+      return { left: 0 };
     }
 
     const width = CARD_IMAGE_WIDTH_PX * previewCount * previewScale();
@@ -255,9 +265,10 @@ const HoverPreview: React.FC<Props> = ({
     const rightOfCursor = mouseX + TOOLTIP_SIDE_SHIFT_PX;
     const leftOfCursor = mouseX - TOOLTIP_SIDE_SHIFT_PX - width;
     const sides = mouseX < viewportWidth / 2 ? [rightOfCursor, leftOfCursor] : [leftOfCursor, rightOfCursor];
-    const left = sides.find((side) => side >= VIEWPORT_MARGIN_PX && side <= rightLimit) ?? sides[0];
+    const side = sides.find((side) => side >= VIEWPORT_MARGIN_PX && side <= rightLimit) ?? sides[0];
+    const shift = side - mouseX;
 
-    return clamp(left, VIEWPORT_MARGIN_PX, rightLimit) + 'px';
+    return { left: clamp(side, VIEWPORT_MARGIN_PX, rightLimit) - shift, translate: `${shift}px` };
   };
 
   return (
@@ -277,14 +288,14 @@ const HoverPreview: React.FC<Props> = ({
         )}
       <div
         ref={divRef}
-        className={`${styles.hoverPreview} ${previewTappable ? styles.tappable : ''}`}
+        className={classNames(styles.hoverPreview, isVisible && styles.visible, previewTappable && styles.tappable)}
         onTouchStart={previewTappable ? handlePreviewTouchStart : undefined}
         onTouchEnd={previewTappable ? handlePreviewTouchEnd : undefined}
         onClick={previewTappable ? handlePreviewClick : undefined}
         style={{
-          display: isVisible ? VISIBLE_TOOLTIP_DISPLAY : 'none',
+          display: isVisible || closing ? 'flex' : 'none',
           top: getTooltipTop(mousePosition.y),
-          left: getTooltipLeft(mousePosition.x),
+          ...getTooltipPosition(mousePosition.x),
         }}
       >
         {preview}

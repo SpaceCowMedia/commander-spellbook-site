@@ -1,5 +1,6 @@
 import React from 'react';
 import styles from './cardName.module.scss';
+import FadingImage from 'components/ui/FadingImage/FadingImage';
 import { FACE_SEPARATOR, getFaceNames } from 'lib/card/faces';
 
 interface Props {
@@ -15,7 +16,7 @@ const ALCHEMY_PREFIX = 'A-';
 const AlchemySymbol: React.FC = () => (
   <>
     <span className="sr-only">(Alchemy) </span>
-    <img aria-hidden="true" className={styles.alchemySymbol} src="/images/mtga-alchemy.svg" alt="" />
+    <FadingImage aria-hidden="true" className={styles.alchemySymbol} src="/images/mtga-alchemy.svg" alt="" />
   </>
 );
 

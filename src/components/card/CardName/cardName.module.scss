@@ -3,6 +3,7 @@
 img.alchemySymbol {
   /* match the font-size of the text around it */
   height: 1em;
+  aspect-ratio: 1;
 
   /* adjust the position so it fits more naturally with the text around it */
   margin-top: -0.2em;

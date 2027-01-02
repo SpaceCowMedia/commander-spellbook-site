@@ -17,12 +17,10 @@
   translate: 0 var(--modal-offset);
   transition:
     opacity 200ms ease-in-out,
-    translate 200ms ease-in-out,
-    display 200ms allow-discrete,
-    overlay 200ms allow-discrete;
+    translate 200ms ease-in-out;
   @apply bg-white dark:bg-dark rounded-lg;
 
-  &[open] {
+  &[open]:not(.closing) {
     opacity: 1;
     translate: none;
 
@@ -34,13 +32,10 @@
 
   &::backdrop {
     background-color: rgb(0 0 0 / 0%);
-    transition:
-      background-color 200ms ease-in-out,
-      display 200ms allow-discrete,
-      overlay 200ms allow-discrete;
+    transition: background-color 200ms ease-in-out;
   }
 
-  &[open]::backdrop {
+  &[open]:not(.closing)::backdrop {
     background-color: rgb(0 0 0 / 80%);
 
     @starting-style {
@@ -76,6 +71,9 @@
 
 .large {
   max-width: 100rem;
+
+  /* Its lists load while it is open, and their scrollbar would push them aside. */
+  scrollbar-gutter: stable;
 }
 
 .closeIcon {

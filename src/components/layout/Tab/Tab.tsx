@@ -1,4 +1,5 @@
 import styles from './tab.module.scss';
+import Swap from 'components/layout/Swap/Swap';
 import { addTransitionType, startTransition, useEffect, useId, useState, ViewTransition } from 'react';
 import { TAB_BACK, TAB_FORWARD } from 'lib/viewTransitions';
 
@@ -49,7 +50,11 @@ const Tab = ({ tabs, activeTabIndex, onTabChange }: Props) => {
             className={`${styles.tabHeader} ${index === localTabIndex ? styles.activeTabHeader : ''}`}
             onClick={() => handleTabClick(index)}
           >
-            <div className="p-3">{tab.title}</div>
+            <div className="p-3">
+              <Swap inline id={index === localTabIndex ? 'active' : 'inactive'}>
+                {index === localTabIndex ? <strong>{tab.title}</strong> : <span>{tab.title}</span>}
+              </Swap>
+            </div>
             <div className={styles.bottomBorder}>
               {index === localTabIndex && (
                 <ViewTransition name={underline} share={UNDERLINE_SHARE} default="none">

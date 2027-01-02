@@ -3,6 +3,7 @@ import Link from 'next/link';
 import pluralize from 'pluralize';
 import cardBack from 'assets/images/card-back.png';
 import CardName from 'components/card/CardName/CardName';
+import FadingImage from 'components/ui/FadingImage/FadingImage';
 import CardTooltip from 'components/card/CardTooltip/CardTooltip';
 import SpoilerFog from 'components/card/SpoilerFog/SpoilerFog';
 import { CardPartner } from 'lib/cardCombos';
@@ -42,7 +43,7 @@ const CardPartners: React.FC<Props> = ({ cardName, partners, sampleSize, combosC
                 title={`Open ${card.name} and its combos`}
               >
                 <SpoilerFog name={card.name} spoiler={card.spoiler} interactive={false} className={styles.card}>
-                  <img
+                  <FadingImage
                     src={card.imageUriFrontNormal ?? cardBack.src}
                     alt=""
                     width={488}

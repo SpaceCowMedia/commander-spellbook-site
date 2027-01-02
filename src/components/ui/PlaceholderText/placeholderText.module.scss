@@ -1,6 +1,6 @@
 @reference "../../../styles/globals.css";
 
-.placedholderText {
+.placeholderText {
   @apply inline-block w-full;
 }
 
@@ -10,6 +10,7 @@
   animation-name: color;
   animation-duration: 2s;
   animation-iteration-count: infinite;
+  transition: width var(--crossfade-duration) var(--tab-slide-easing);
   @apply bg-light rounded-sm inline-block;
 }
 

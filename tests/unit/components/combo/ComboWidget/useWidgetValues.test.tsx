@@ -58,6 +58,11 @@ test('goes back to the initial values, and knows when it is there', () => {
   expect(result.current.values.choices.mode).toBe('a');
   expect(result.current.result.headline.value).toBe('-40');
   expect(result.current.resets).toBe(before + 1);
+
+  act(() => result.current.setNumber('life', 100));
+  act(() => result.current.reset());
+  expect(result.current.pristine).toBe(true);
+  expect(result.current.resets).toBe(before + 1);
 });
 
 test('turns the charts to the page picked, and back to the first when an input changes', () => {

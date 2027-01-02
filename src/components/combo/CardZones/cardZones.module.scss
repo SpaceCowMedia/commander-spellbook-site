@@ -19,9 +19,3 @@
 .or {
   @apply text-xs text-gray-500 dark:text-gray-400;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .symbol {
-    transition: none;
-  }
-}

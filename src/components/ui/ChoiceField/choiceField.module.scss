@@ -29,12 +29,14 @@
 }
 
 .text {
-  @apply flex w-full items-center gap-2.5 rounded-xl border border-gray-300 px-3 py-2 text-left text-sm transition-colors motion-reduce:transition-none dark:border-gray-600;
+  @apply flex w-full items-center gap-2.5 rounded-xl border border-gray-300 px-3 py-2 text-left text-sm transition-[color,background-color,border-color,box-shadow,-webkit-text-stroke-width] dark:border-gray-600;
+
+  -webkit-text-stroke: 0 currentcolor;
 
   /* a radio dot, so the choice never shows by color alone */
   &::before {
     content: '';
-    @apply size-4 shrink-0 rounded-full border-2 border-gray-400 transition-[border-width,border-color] motion-reduce:transition-none dark:border-gray-500;
+    @apply size-4 shrink-0 rounded-full border-2 border-gray-400 transition-[border-width,border-color];
   }
 
   .option:hover & {
@@ -42,10 +44,13 @@
   }
 
   .radio:checked + & {
-    @apply border-link bg-primary/15 font-semibold dark:border-primary dark:bg-primary/20;
+    @apply border-link bg-primary/15 [--dot:var(--color-link)] dark:border-primary dark:bg-primary/20 dark:[--dot:var(--color-primary)];
+
+    /* bolder without getting wider, which would push the other options aside */
+    -webkit-text-stroke-width: 0.05em;
 
     &::before {
-      @apply border-[5px] border-link dark:border-primary;
+      @apply border-[5px] border-(--dot);
     }
   }
 

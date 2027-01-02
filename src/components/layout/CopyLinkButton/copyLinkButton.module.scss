@@ -24,3 +24,21 @@
     bottom: 1rem;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .copyNotification {
+    animation-name: copy-notification-fade;
+  }
+}
+
+@keyframes copy-notification-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  10%,
+  90% {
+    opacity: 1;
+  }
+}

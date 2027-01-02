@@ -9,7 +9,7 @@
 }
 
 .card {
-  @apply block rounded-[4.75%/3.5%] overflow-hidden transition-transform motion-reduce:transition-none;
+  @apply block rounded-[4.75%/3.5%] overflow-hidden transition motion-reduce:transform-none;
 }
 
 .tile:hover .card,
@@ -26,12 +26,12 @@
 }
 
 .name {
-  @apply block font-bold truncate;
+  @apply block font-bold truncate underline decoration-transparent transition-[text-decoration-color];
 }
 
 .tile:hover .name,
 .tile:focus-visible .name {
-  @apply underline;
+  @apply decoration-current;
 }
 
 .count {

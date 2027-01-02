@@ -1,4 +1,5 @@
 import React from 'react';
+import Swap from 'components/layout/Swap/Swap';
 import styles from './chartFigure.module.scss';
 
 interface Props {
@@ -16,11 +17,13 @@ const ChartFigure: React.FC<Props> = ({ title, xLabel, pickable, children }) => 
   const Title = pickable ? 'legend' : 'figcaption';
   return (
     <Frame className={styles.chart}>
-      <Title className={styles.title}>{title}</Title>
+      <Title className={styles.title}>
+        <Swap id={title}>{title}</Swap>
+      </Title>
       {children}
-      <p className={styles.axis} aria-hidden="true">
-        {xLabel}
-      </p>
+      <div className={styles.axis} aria-hidden="true">
+        <Swap id={xLabel}>{xLabel}</Swap>
+      </div>
     </Frame>
   );
 };

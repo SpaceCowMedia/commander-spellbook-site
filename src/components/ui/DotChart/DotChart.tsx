@@ -1,5 +1,7 @@
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import ChartFigure from 'components/layout/ChartFigure/ChartFigure';
+import Reveal from 'components/layout/Reveal/Reveal';
+import Swap from 'components/layout/Swap/Swap';
 import Icon from 'components/ui/Icon/Icon';
 import TextWithSuperscripts from 'components/ui/TextWithSuperscripts/TextWithSuperscripts';
 import { TONES } from 'components/ui/tones/tones';
@@ -50,12 +52,13 @@ interface Sheet {
   before?: Point;
   after?: Point;
   marks: Mark[];
+  selected?: number;
 }
 
 interface Turn {
   from: Sheet;
-  to: number;
-  forward: boolean;
+  /* which way the x goes, or neither when only how many there are changes */
+  direction?: 'forward' | 'back';
 }
 
 const STEPS = 4;
@@ -94,6 +97,15 @@ const zoomFrom = (from: Scale, to: Scale) =>
 
 const position = (at: number) => ({ '--own': at }) as React.CSSProperties;
 
+/* It fades out as it was last once there is nothing left to draw. */
+const FadingPath: React.FC<{ className: string; d: string }> = ({ className, d }) => {
+  const last = useRef(d);
+  useEffect(() => {
+    last.current = d || last.current;
+  });
+  return <path className={classNames(className, !d && styles.gone)} d={d || last.current} />;
+};
+
 const DotChart: React.FC<Props> = ({
   title,
   xLabel,
@@ -113,26 +125,40 @@ const DotChart: React.FC<Props> = ({
   const clipId = useId();
   const [turn, setTurn] = useState<Turn>();
   const [turns, setTurns] = useState(0);
-  const shown: Sheet = { dots, before, after, marks };
+  const shown: Sheet = { dots, before, after, marks, selected };
+  /* Other answers to the same x move the dots, while another range of x turns the page, whatever changed it. */
+  const range = dots.map((dot) => dot.x).join();
+  const [plotted, setPlotted] = useState(range);
+  const lastShown = useRef(shown);
+  if (range !== plotted) {
+    const shift = (dots[0]?.x ?? 0) - (lastShown.current.dots[0]?.x ?? 0);
+    setPlotted(range);
+    setTurn({ from: lastShown.current, direction: shift > 0 ? 'forward' : shift < 0 ? 'back' : undefined });
+    setTurns((count) => count + 1);
+  }
+  useEffect(() => {
+    lastShown.current = shown;
+  });
   const scale = scaleOf(shown, max);
-  const turning = turn?.to === page ? turn : undefined;
-  const from = turning && scaleOf(turning.from, max);
+  const from = turn && scaleOf(turn.from, max);
   /* the old page's ticks fade out where the zoom takes them, as the new page's own fade in */
-  const ticks = [
-    ...scale.ticks.map((value) => ({
-      value,
-      at: scale.at(value),
-      className: from && !from.ticks.includes(value) && styles.entering,
-    })),
-    ...(from?.ticks
-      .filter((value) => !scale.ticks.includes(value))
-      .map((value) => ({ value, at: from.at(value), className: styles.leaving })) ?? []),
-  ];
+  const ticks = (draw: (value: number, at: number, className?: string | false) => React.ReactElement) => (
+    <>
+      <Reveal inline fade>
+        {scale.ticks.map((value) =>
+          draw(value, scale.at(value), from && !from.ticks.includes(value) && styles.entering),
+        )}
+      </Reveal>
+      {from?.ticks
+        .filter((value) => !scale.ticks.includes(value))
+        .map((value) => draw(value, from.at(value), styles.leaving))}
+    </>
+  );
 
   const tick = (x: number) => `${x.toLocaleString('en-US')}${x === orMore ? '+' : ''}`;
   const widest = scale.ticks.map(format).reduce((wide, label) => (label.length > wide.length ? label : wide), '');
 
-  const sheet = ({ dots, before, after }: Sheet, { at, reach }: Scale, clip: string, pickable: boolean) => {
+  const sheet = ({ dots, before, after, selected }: Sheet, { at, reach }: Scale, clip: string, pickable: boolean) => {
     const n = dots.length;
     /* past a dot that stands for everything above it, the answer stays put */
     const onward = after ?? (n > 0 && dots[n - 1].x === orMore ? dots[n - 1] : undefined);
@@ -158,15 +184,23 @@ const DotChart: React.FC<Props> = ({
         </span>
         <span className={styles.cell} style={position(at(dot.y))} aria-hidden="true">
           <span className={styles.dot} />
-          {dot.x === selected && (
-            <span className={styles.value}>
-              <TextWithSuperscripts text={format(dot.y)} />
-            </span>
-          )}
+          <Reveal inline fade>
+            {dot.x === selected && (
+              <span className={styles.value}>
+                <Swap inline id={format(dot.y)}>
+                  <TextWithSuperscripts text={format(dot.y)} />
+                </Swap>
+              </span>
+            )}
+          </Reveal>
           <span className={classNames(styles.tip, side(i), at(dot.y) > TIP_BELOW && styles.below)}>{dot.label}</span>
         </span>
         <span className={styles.tickBox} aria-hidden="true">
-          <span className={styles.tick}>{tick(dot.x)}</span>
+          <span className={styles.tick}>
+            <Swap inline id={tick(dot.x)}>
+              {tick(dot.x)}
+            </Swap>
+          </span>
         </span>
       </>
     );
@@ -196,17 +230,13 @@ const DotChart: React.FC<Props> = ({
           <clipPath id={`${clip}past`}>
             <rect y={-OVERSHOOT} width={Math.max(1, n)} height={100 + OVERSHOOT} />
           </clipPath>
-          {area && (
-            <g clipPath={`url(#${clip}plot)`}>
-              <path className={classNames(styles.area, styles.rescaled)} d={area} />
-            </g>
-          )}
-          {beyond && (
-            <g clipPath={`url(#${clip}past)`}>
-              <path className={classNames(styles.beyond, styles.rescaled)} d={beyond} />
-            </g>
-          )}
-          {n > 1 && <path className={classNames(styles.line, styles.rescaled)} d={linePath(spots)} />}
+          <g clipPath={`url(#${clip}plot)`}>
+            <FadingPath className={classNames(styles.area, styles.rescaled)} d={area} />
+          </g>
+          <g clipPath={`url(#${clip}past)`}>
+            <FadingPath className={classNames(styles.beyond, styles.rescaled)} d={beyond} />
+          </g>
+          <FadingPath className={classNames(styles.line, styles.rescaled)} d={n > 1 ? linePath(spots) : ''} />
         </svg>
         <Columns className={styles.columns}>
           {dots.map((dot, i) =>
@@ -233,12 +263,7 @@ const DotChart: React.FC<Props> = ({
     );
   };
 
-  const turnTo = (forward: boolean) => {
-    const to = page + (forward ? 1 : -1);
-    setTurn({ from: shown, to, forward });
-    setTurns((count) => count + 1);
-    onPage?.(to);
-  };
+  const turnTo = (forward: boolean) => onPage?.(page + (forward ? 1 : -1));
   /* on a touch screen the pages turn with a swipe too, the later steps coming from the right */
   const swipes = useSwipe((direction) => {
     const forward = direction === 'left';
@@ -252,31 +277,33 @@ const DotChart: React.FC<Props> = ({
   const edge = (to: Point | undefined, end: 'before' | 'after') => {
     const icon = <Icon name={end === 'before' ? 'chevronLeft' : 'chevronRight'} />;
     return (
-      to &&
-      (onPage ? (
-        <button
-          type="button"
-          aria-label={end === 'before' ? 'Earlier steps' : 'Later steps'}
-          className={classNames(styles.more, styles.paging, styles[end])}
-          onClick={() => turnTo(end === 'after')}
-        >
-          {icon}
-        </button>
-      ) : onSelect ? (
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-hidden="true"
-          className={classNames(styles.more, styles[end])}
-          onClick={() => onSelect(to.x)}
-        >
-          {icon}
-        </button>
-      ) : (
-        <span aria-hidden="true" className={classNames(styles.more, styles[end])}>
-          {icon}
-        </span>
-      ))
+      <Reveal fade className={classNames(styles.edge, styles[end])}>
+        {to &&
+          (onPage ? (
+            <button
+              type="button"
+              aria-label={end === 'before' ? 'Earlier steps' : 'Later steps'}
+              className={classNames(styles.more, styles.paging)}
+              onClick={() => turnTo(end === 'after')}
+            >
+              {icon}
+            </button>
+          ) : onSelect ? (
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-hidden="true"
+              className={styles.more}
+              onClick={() => onSelect(to.x)}
+            >
+              {icon}
+            </button>
+          ) : (
+            <span aria-hidden="true" className={styles.more}>
+              {icon}
+            </span>
+          ))}
+      </Reveal>
     );
   };
 
@@ -286,20 +313,22 @@ const DotChart: React.FC<Props> = ({
         className={classNames(
           styles.plot,
           dots.some((dot) => tick(dot.x).length > LONG_TICK) && styles.longTicks,
-          turning && styles.turning,
-          turning && !turning.forward && styles.back,
+          turn && styles.turning,
+          turn && (turn.direction === undefined ? styles.still : turn.direction === 'back' && styles.back),
           onPage && styles.swipes,
         )}
         style={from && zoomFrom(from, scale)}
         {...(onPage && swipes)}
       >
-        {/* each turn starts its animations afresh, the arrows left alone */}
+        <div className={styles.widest} aria-hidden="true">
+          <Swap inline id={widest}>
+            <TextWithSuperscripts text={widest} />
+          </Swap>
+        </div>
+        {/* each turn starts its animations afresh, the arrows and the width of the scale left alone */}
         <React.Fragment key={turns}>
           <div className={styles.scale} aria-hidden="true">
-            <span className={styles.widest}>
-              <TextWithSuperscripts text={widest} />
-            </span>
-            {ticks.map(({ value, at, className }) => (
+            {ticks((value, at, className) => (
               <span key={value} className={classNames(styles.scaleTick, className)} style={position(at)}>
                 <TextWithSuperscripts text={format(value)} />
               </span>
@@ -307,32 +336,34 @@ const DotChart: React.FC<Props> = ({
           </div>
           <div className={styles.frame}>
             <div className={styles.grid} aria-hidden="true">
-              {ticks.map(({ value, at, className }) => (
+              {ticks((value, at, className) => (
                 <span
                   key={value}
                   className={classNames(styles.gridLine, value === 0 && styles.baseline, className)}
                   style={position(at)}
                 />
               ))}
-              {marks.map((mark) => (
-                <span
-                  key={mark.label}
-                  className={classNames(styles.mark, TONES[mark.tone ?? 'neutral'].className)}
-                  style={position(scale.at(mark.y))}
-                >
-                  <span className={styles.markLabel}>{mark.label}</span>
-                </span>
-              ))}
+              <Reveal inline fade>
+                {marks.map((mark) => (
+                  <span
+                    key={mark.label}
+                    className={classNames(styles.mark, TONES[mark.tone ?? 'neutral'].className)}
+                    style={position(scale.at(mark.y))}
+                  >
+                    <span className={styles.markLabel}>{mark.label}</span>
+                  </span>
+                ))}
+              </Reveal>
             </div>
             <div className={styles.sheet}>{sheet(shown, scale, clipId, Boolean(onSelect))}</div>
-            {turning && from && (
+            {turn && from && (
               <div
                 className={classNames(styles.sheet, styles.leaving)}
                 aria-hidden="true"
                 inert
                 onAnimationEnd={(event) => event.target === event.currentTarget && setTurn(undefined)}
               >
-                {sheet(turning.from, from, `${clipId}leaving`, false)}
+                {sheet(turn.from, from, `${clipId}leaving`, false)}
               </div>
             )}
           </div>

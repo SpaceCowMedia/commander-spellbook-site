@@ -1,6 +1,7 @@
 import React, { CSSProperties } from 'react';
 import { BracketVerdict, VerdictEnum } from '@space-cow-media/spellbook-client';
 import { COMMANDER_BRACKETS } from 'lib/bracket/brackets';
+import Reveal from 'components/layout/Reveal/Reveal';
 import classNames from 'lib/react/classNames';
 import useSeen from 'lib/react/useSeen';
 import styles from './bracketScale.module.scss';
@@ -61,7 +62,9 @@ const BracketScale: React.FC<Props> = ({ verdicts, id, className, shown, pinned,
               onBlur={() => onPreview?.(undefined)}
               onClick={() => onPin?.(pinned === bracket ? undefined : bracket)}
             >
-              {verdict && verdict !== VerdictEnum.NotAllowed && <span className={styles.fill} />}
+              <Reveal inline fade>
+                {verdict && verdict !== VerdictEnum.NotAllowed && <span className={styles.fill} />}
+              </Reveal>
               <span className={styles.number}>{bracket}</span>
             </button>
           );

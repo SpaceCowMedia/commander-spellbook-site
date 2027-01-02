@@ -62,6 +62,19 @@ test('starts from the combos it is given, and views them all in the search with 
   );
 });
 
+test('keeps the list shown until the one sorted otherwise arrives', async () => {
+  let arrive = () => {};
+  const page = { results: combos(5), next: null, previous: null, count: 5 };
+  vi.spyOn(VariantsApi.prototype, 'variantsList').mockReturnValueOnce(
+    new Promise((resolve) => (arrive = () => resolve(page))),
+  );
+  render(<ComboExplorer {...variantsOfCombo} count={24} initialCombos={combos(24)} />);
+  fireEvent.change(screen.getByLabelText('Change how variants are sorted'), { target: { value: 'created' } });
+  expect(screen.getByTestId('results')).toHaveTextContent('24');
+  arrive();
+  await vi.waitFor(() => expect(screen.getByTestId('results')).toHaveTextContent('5'));
+});
+
 test('can be retried when it fails to load', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   const variantsList = vi.spyOn(VariantsApi.prototype, 'variantsList').mockRejectedValueOnce(new Error('offline'));

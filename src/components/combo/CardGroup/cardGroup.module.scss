@@ -44,7 +44,7 @@
 }
 
 .dot {
-  @apply w-2 h-2 rounded-full bg-dark/25 dark:bg-light/25 transition-colors;
+  @apply w-2 h-2 rounded-full bg-dark/25 dark:bg-light/25 transition-[background-color,width,height];
 }
 
 .activeDot {

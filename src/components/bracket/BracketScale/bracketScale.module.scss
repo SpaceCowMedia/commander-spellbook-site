@@ -60,7 +60,7 @@
 }
 
 .number {
-  @apply relative pb-0.5 text-xs font-bold text-gray-500 dark:text-gray-400;
+  @apply relative pb-0.5 text-xs font-bold text-gray-500 transition-colors duration-700 dark:text-gray-400;
 }
 
 .allowed .number,
@@ -127,8 +127,7 @@
     animation: none;
   }
 
-  .bar,
   .popover {
-    transition: none;
+    translate: 0;
   }
 }

@@ -20,8 +20,7 @@ export default function useWidgetValues(calculator: Calculator) {
     values,
     result,
     pristine: sameValues(values, initial),
-    /* how many times the inputs went back to where they started: a key for what keeps a state of its
-       own about them */
+    /* how many times the opponents went back to how many there were: a key for the list of them */
     resets,
     setNumber: (key: string, value: number) =>
       setValues((current) => ({ ...current, numbers: { ...current.numbers, [key]: value } })),
@@ -30,8 +29,10 @@ export default function useWidgetValues(calculator: Calculator) {
     setOpponents: (opponents: Values['opponents']) => setValues((current) => ({ ...current, opponents })),
     setPage,
     reset: () => {
+      if (values.opponents.length !== initial.opponents.length) {
+        setResets((count) => count + 1);
+      }
       setValues(initial);
-      setResets((count) => count + 1);
     },
   };
 }

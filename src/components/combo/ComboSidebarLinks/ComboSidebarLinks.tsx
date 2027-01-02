@@ -2,6 +2,7 @@ import BuyComboButtons from './BuyComboButtons/BuyComboButtons';
 import EdhrecLink from './EdhrecLink/EdhrecLink';
 import Link from 'next/link';
 import ExternalLink from 'components/layout/ExternalLink/ExternalLink';
+import Reveal from 'components/layout/Reveal/Reveal';
 import ShareButtons from 'components/layout/ShareButtons/ShareButtons';
 import Embed from './Embed/Embed';
 import React from 'react';
@@ -39,15 +40,17 @@ const ComboSidebarLinks: React.FC<Props> = ({
           Submit a Variant of this Combo
         </Link>
         <Embed combo={combo} />
-        {csbIsStaff === 'true' && (
-          <ExternalLink
-            id="edit-combo-button"
-            className="button w-full"
-            href={`${process.env.NEXT_PUBLIC_EDITOR_BACKEND_URL}/admin/spellbook/variant/${comboId}/change/`}
-          >
-            Edit this Combo
-          </ExternalLink>
-        )}
+        <Reveal>
+          {csbIsStaff === 'true' && (
+            <ExternalLink
+              id="edit-combo-button"
+              className="button w-full"
+              href={`${process.env.NEXT_PUBLIC_EDITOR_BACKEND_URL}/admin/spellbook/variant/${comboId}/change/`}
+            >
+              Edit this Combo
+            </ExternalLink>
+          )}
+        </Reveal>
         <ShareButtons
           link={absoluteUrl(`/combo/${combo.id}/`)}
           text="Check out this combo!"

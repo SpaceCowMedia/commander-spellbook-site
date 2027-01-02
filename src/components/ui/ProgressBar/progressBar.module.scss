@@ -16,6 +16,10 @@
   transition:
     transform 200ms ease,
     opacity 200ms linear;
+
+  @starting-style {
+    opacity: 0;
+  }
 }
 
 .peg {

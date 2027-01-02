@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import Reveal from 'components/layout/Reveal/Reveal';
+import Swap from 'components/layout/Swap/Swap';
 import Icon from 'components/ui/Icon/Icon';
 import NumberField from 'components/ui/NumberField/NumberField';
 import ToneBadge from 'components/ui/ToneBadge/ToneBadge';
@@ -26,7 +28,9 @@ type Focus = { after: 'add' } | { after: 'remove'; index: number };
 
 const OpponentList: React.FC<Props> = ({ fields, rows, outcomes, onChange }) => {
   const { keys, add, remove } = useRowKeys(rows.length);
-  const listRef = useRef<HTMLUListElement>(null);
+  const listRef = useRef<HTMLElement>(null);
+  /* The cards after the one removed move up all at once, so another list takes the place of the last. */
+  const [removals, setRemovals] = useState(0);
   const addRef = useRef<HTMLButtonElement>(null);
   const [focus, setFocus] = useState<Focus>();
 
@@ -36,9 +40,10 @@ const OpponentList: React.FC<Props> = ({ fields, rows, outcomes, onChange }) => 
       return;
     }
     if (focus.after === 'add') {
-      list.querySelector<HTMLInputElement>(':scope > li:last-child input')?.focus();
+      list.querySelector<HTMLInputElement>('li:last-child input')?.focus();
     } else {
-      (list.querySelectorAll<HTMLButtonElement>('[data-remove]')[focus.index] ?? addRef.current)?.focus();
+      const removes = list.querySelectorAll<HTMLButtonElement>(':not([inert] *)[data-remove]');
+      (removes[focus.index] ?? addRef.current)?.focus();
     }
     setFocus(undefined);
   }, [focus]);
@@ -50,6 +55,7 @@ const OpponentList: React.FC<Props> = ({ fields, rows, outcomes, onChange }) => 
   };
   const removeOpponent = (index: number) => {
     remove(index);
+    setRemovals((count) => count + 1);
     onChange(rows.filter((_, i) => i !== index));
     setFocus({ after: 'remove', index });
   };
@@ -57,59 +63,69 @@ const OpponentList: React.FC<Props> = ({ fields, rows, outcomes, onChange }) => 
     onChange(rows.map((row, i) => (i === index ? { ...row, [key]: value } : row)));
 
   return (
-    <section className={styles.opponents} aria-label="Opponents">
-      <ul ref={listRef} className={styles.list}>
-        {rows.map((row, index) => {
-          const outcome = outcomes?.[index];
-          const tone = outcome && outcome.tone !== 'neutral' ? TONES[outcome.tone].className : undefined;
-          return (
-            <li key={keys[index]} className={classNames(styles.card, tone && styles.judged, tone)}>
-              <fieldset className={styles.fieldset}>
-                <legend className={styles.name}>Opponent {index + 1}</legend>
-                <div className={styles.fields}>
-                  {fields.map((field) => (
-                    <NumberField
-                      key={field.key}
-                      label={field.label}
-                      hint={field.hint}
-                      value={row[field.key]}
-                      min={field.min}
-                      max={field.max}
-                      onChange={(value) => update(index, field.key, value)}
-                      compact
-                    />
-                  ))}
+    <section ref={listRef} className={styles.opponents} aria-label="Opponents">
+      <Swap id={removals} className={styles.lists}>
+        <ul className={styles.list}>
+          <Reveal as="li">
+            {rows.map((row, index) => {
+              const outcome = outcomes?.[index];
+              const tone = outcome && outcome.tone !== 'neutral' ? TONES[outcome.tone].className : undefined;
+              return (
+                <div key={keys[index]} className={classNames(styles.card, tone && styles.judged, tone)}>
+                  <fieldset className={styles.fieldset}>
+                    <legend className={styles.name}>Opponent {index + 1}</legend>
+                    <div className={styles.fields}>
+                      {fields.map((field) => (
+                        <NumberField
+                          key={field.key}
+                          label={field.label}
+                          hint={field.hint}
+                          value={row[field.key]}
+                          min={field.min}
+                          max={field.max}
+                          onChange={(value) => update(index, field.key, value)}
+                          compact
+                        />
+                      ))}
+                    </div>
+                    <Swap id={outcome && `${outcome.tone} ${outcome.text}`}>
+                      {outcome && (
+                        <p className={styles.outcome}>
+                          <ToneBadge tone={outcome.tone} text={outcome.text} />
+                        </p>
+                      )}
+                    </Swap>
+                    {/* after the fields, so the keyboard reaches them first, though it shows in the corner */}
+                    <Reveal fade className={styles.corner}>
+                      {rows.length > 1 && (
+                        <button
+                          type="button"
+                          data-remove
+                          className={styles.remove}
+                          aria-label={`Remove opponent ${index + 1}`}
+                          onClick={() => removeOpponent(index)}
+                        >
+                          <Icon name="cross" />
+                        </button>
+                      )}
+                    </Reveal>
+                  </fieldset>
                 </div>
-                {outcome && (
-                  <p className={styles.outcome}>
-                    <ToneBadge tone={outcome.tone} text={outcome.text} />
-                  </p>
-                )}
-                {/* after the fields, so the keyboard reaches them first, though it shows in the corner */}
-                {rows.length > 1 && (
-                  <button
-                    type="button"
-                    data-remove
-                    className={styles.remove}
-                    aria-label={`Remove opponent ${index + 1}`}
-                    onClick={() => removeOpponent(index)}
-                  >
-                    <Icon name="cross" />
-                  </button>
-                )}
-              </fieldset>
-            </li>
-          );
-        })}
-      </ul>
-      {rows.length < MAX_OPPONENTS && (
-        <button ref={addRef} type="button" className={styles.add} onClick={addOpponent}>
-          <span aria-hidden="true">
-            <Icon name="plus" />
-          </span>
-          Add an opponent
-        </button>
-      )}
+              );
+            })}
+          </Reveal>
+        </ul>
+      </Swap>
+      <Reveal>
+        {rows.length < MAX_OPPONENTS && (
+          <button ref={addRef} type="button" className={styles.add} onClick={addOpponent}>
+            <span aria-hidden="true">
+              <Icon name="plus" />
+            </span>
+            Add an opponent
+          </button>
+        )}
+      </Reveal>
     </section>
   );
 };

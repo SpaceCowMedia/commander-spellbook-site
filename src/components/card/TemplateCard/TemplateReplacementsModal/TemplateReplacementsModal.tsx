@@ -7,7 +7,10 @@ import { TemplateInVariant } from '@space-cow-media/spellbook-client';
 import { ReplacementCard } from 'lib/card/replacements';
 import CardLink from 'components/card/CardLink/CardLink';
 import { cachedTemplateReplacements } from 'lib/card/templateReplacementsCache';
-import Loader from 'components/ui/Loader/Loader';
+import FadingImage from 'components/ui/FadingImage/FadingImage';
+import LoadMoreButton from 'components/ui/LoadMoreButton/LoadMoreButton';
+import Reveal from 'components/layout/Reveal/Reveal';
+import Swap from 'components/layout/Swap/Swap';
 import SpoilerFog from 'components/card/SpoilerFog/SpoilerFog';
 import { LOAD_MORE, TEMPLATE_MORPH_SHARE } from 'lib/viewTransitions';
 
@@ -21,6 +24,7 @@ interface Props {
 }
 
 const CARD_MOVE = { [LOAD_MORE]: 'cardMove', default: 'none' };
+const BUTTON_MOVE = { [LOAD_MORE]: 'loadMore', default: 'none' };
 
 const TemplateReplacementsModal: React.FC<Props> = ({ template, textTrigger, open, onOpenChange, morph }) => {
   const title = `Replacement list for “${template.template.name}”`;
@@ -61,8 +65,9 @@ const TemplateReplacementsModal: React.FC<Props> = ({ template, textTrigger, ope
       }
     } catch (error) {
       console.error(error);
-      setResults([]);
-      setNextPage(undefined);
+      if (!more) {
+        setNextPage(undefined);
+      }
       setLoading(false);
     }
   };
@@ -77,10 +82,12 @@ const TemplateReplacementsModal: React.FC<Props> = ({ template, textTrigger, ope
     <>
       {!textTrigger && (
         <button
-          className="button p-0! px-2! text-white! font-bold text-lg z-10 w-min whitespace-nowrap h-8 text-[14px]"
+          className="button p-0! px-2! text-white! font-bold text-lg z-10 w-max whitespace-nowrap h-8 text-[14px]"
           onClick={() => setIsOpen(true)}
         >
-          View {!!count && count + ' '}Cards
+          <Swap inline id={count}>
+            View {!!count && count + ' '}Cards
+          </Swap>
         </button>
       )}
       {textTrigger && (
@@ -89,7 +96,7 @@ const TemplateReplacementsModal: React.FC<Props> = ({ template, textTrigger, ope
         </span>
       )}
       <Modal closeIcon size="large" open={isOpen} onClose={() => setIsOpen(false)}>
-        {loading && count === undefined && <Dimmer loading />}
+        <Reveal fade>{loading && count === undefined && <Dimmer loading />}</Reveal>
         {title && (
           <h2 className="text-center text-2xl font-bold mb-8">
             <TextWithMagicSymbol text={title} />
@@ -109,52 +116,55 @@ const TemplateReplacementsModal: React.FC<Props> = ({ template, textTrigger, ope
             View on Scryfall
           </ExternalLink>
         )}
-        <div className="flex flex-wrap gap-3 justify-center">
-          {results.map((result, index) => {
-            const morphing = isOpen && index === morphIndex;
-            // Lazy, so that opening the list doesn't wait for every card to load, but Load More waits for its own.
-            const image = (
-              <img
-                className="rounded-xl"
-                width="240"
-                height="334"
-                src={result.images[0]}
-                alt={result.name}
-                loading={morphing || index >= loadedMoreFrom ? undefined : 'lazy'}
-              />
-            );
-            return (
-              <ViewTransition key={result.id} update={index >= movableFrom ? CARD_MOVE : 'none'} default="none">
-                <SpoilerFog className="replacementCard" name={result.name} spoiler={result.spoiler}>
-                  <CardLink
-                    card={{ id: result.cardId, oracleId: result.oracleId, name: result.name }}
-                    disableMobileSingleClickAsPreview
-                  >
-                    {morphing && morph ? (
-                      <ViewTransition name={morph.name} share={TEMPLATE_MORPH_SHARE} default="none">
-                        {image}
-                      </ViewTransition>
-                    ) : (
-                      image
-                    )}
-                  </CardLink>
-                </SpoilerFog>
-              </ViewTransition>
-            );
-          })}
-        </div>
-        <div className="flex justify-center w-full mt-3">
-          {loading ? (
-            <Loader />
-          ) : (
-            nextPage !== undefined &&
-            nextPage > 0 && (
-              <button className="button" onClick={() => fetchNextResults(true)}>
-                Load More
-              </button>
-            )
+        <Swap id={count === undefined ? 'loading' : 'results'}>
+          {count !== undefined && (
+            <div className="flex flex-wrap gap-3 justify-center">
+              {results.map((result, index) => {
+                const morphing = isOpen && index === morphIndex;
+                // Lazy, so that opening the list doesn't wait for every card to load, but Load More waits for its own.
+                const image = (
+                  <FadingImage
+                    className="rounded-xl"
+                    width="240"
+                    height="334"
+                    src={result.images[0]}
+                    alt={result.name}
+                    loading={morphing || index >= loadedMoreFrom ? 'eager' : 'lazy'}
+                  />
+                );
+                return (
+                  <ViewTransition key={result.id} update={index >= movableFrom ? CARD_MOVE : 'none'} default="none">
+                    <SpoilerFog className="replacementCard" name={result.name} spoiler={result.spoiler}>
+                      <CardLink
+                        card={{ id: result.cardId, oracleId: result.oracleId, name: result.name }}
+                        disableMobileSingleClickAsPreview
+                      >
+                        {morphing && morph ? (
+                          <ViewTransition name={morph.name} share={TEMPLATE_MORPH_SHARE} default="none">
+                            {image}
+                          </ViewTransition>
+                        ) : (
+                          image
+                        )}
+                      </CardLink>
+                    </SpoilerFog>
+                  </ViewTransition>
+                );
+              })}
+            </div>
           )}
-        </div>
+        </Swap>
+        <ViewTransition update={BUTTON_MOVE} default="none">
+          <div className="replacementsFooter flex justify-center w-full mt-3">
+            <LoadMoreButton
+              available={nextPage !== undefined && nextPage > 0}
+              loading={loading}
+              onClick={() => fetchNextResults(true)}
+            >
+              Load More
+            </LoadMoreButton>
+          </div>
+        </ViewTransition>
       </Modal>
     </>
   );

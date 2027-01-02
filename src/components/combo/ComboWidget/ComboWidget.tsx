@@ -2,6 +2,8 @@ import React, { useId, useMemo } from 'react';
 import Link from 'next/link';
 import { Variant } from '@space-cow-media/spellbook-client';
 import TextWithMagicSymbol from 'components/symbols/TextWithMagicSymbol/TextWithMagicSymbol';
+import Reveal from 'components/layout/Reveal/Reveal';
+import Swap from 'components/layout/Swap/Swap';
 import ChoiceField from 'components/ui/ChoiceField/ChoiceField';
 import DotChart from 'components/ui/DotChart/DotChart';
 import Icon from 'components/ui/Icon/Icon';
@@ -90,13 +92,14 @@ const Panel: React.FC<PanelProps> = ({ widget, calculator, comboId }) => {
         )}
 
         {calculator.opponents && (
-          <OpponentList
-            key={resets}
-            fields={calculator.opponents.fields}
-            rows={values.opponents}
-            outcomes={result.outcomes}
-            onChange={setOpponents}
-          />
+          <Swap id={resets}>
+            <OpponentList
+              fields={calculator.opponents.fields}
+              rows={values.opponents}
+              outcomes={result.outcomes}
+              onChange={setOpponents}
+            />
+          </Swap>
         )}
 
         {/* after the inputs, so the keyboard reaches them first, though it shows in the corner */}
@@ -113,25 +116,26 @@ const Panel: React.FC<PanelProps> = ({ widget, calculator, comboId }) => {
 
         <ResultSummary result={result} />
 
-        {result.stats && result.stats.length > 0 && <StatList stats={result.stats} />}
-
-        {result.charts?.map((chart, i) => (
-          <DotChart
-            key={i}
-            title={chart.title}
-            xLabel={chart.xLabel}
-            dots={chart.dots.map((dot) => ({ ...dot, label: <TextWithMagicSymbol text={dot.label} /> }))}
-            before={chart.before}
-            after={chart.after}
-            max={chart.percent ? 100 : undefined}
-            format={chart.percent ? percent : formatCompact}
-            selected={chart.selects ? shown(chart.selects) : undefined}
-            onSelect={chart.selects ? (x) => setNumber(chart.selects!, x) : undefined}
-            orMore={chart.steadyFrom}
-            marks={chart.marks}
-            {...(chart.page !== undefined && { page: chart.page, onPage: setPage })}
-          />
-        ))}
+        <Reveal>
+          {result.stats && result.stats.length > 0 && <StatList key="stats" stats={result.stats} />}
+          {result.charts?.map((chart, i) => (
+            <DotChart
+              key={i}
+              title={chart.title}
+              xLabel={chart.xLabel}
+              dots={chart.dots.map((dot) => ({ ...dot, label: <TextWithMagicSymbol text={dot.label} /> }))}
+              before={chart.before}
+              after={chart.after}
+              max={chart.percent ? 100 : undefined}
+              format={chart.percent ? percent : formatCompact}
+              selected={chart.selects ? shown(chart.selects) : undefined}
+              onSelect={chart.selects ? (x) => setNumber(chart.selects!, x) : undefined}
+              orMore={chart.steadyFrom}
+              marks={chart.marks}
+              {...(chart.page !== undefined && { page: chart.page, onPage: setPage })}
+            />
+          ))}
+        </Reveal>
       </div>
 
       <footer className={styles.footer}>

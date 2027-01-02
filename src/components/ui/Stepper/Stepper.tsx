@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import classNames from 'lib/react/classNames';
+import filledText from 'lib/react/filledText';
 import styles from './stepper.module.scss';
 
 interface Props {
@@ -38,6 +39,11 @@ const format = (value: number, step: number) =>
    Page Down, Home and End. The buttons beside it are for pointers, so the field is one tab stop. */
 const Stepper: React.FC<Props> = ({ id, label, describedBy, value, min, max, orMore, onChange, compact, step = 1 }) => {
   const [draft, setDraft] = useState<string>();
+  /* how many times another value took the place of the one shown, other than by typing it */
+  const [filled, setFilled] = useState({ times: 0, value });
+  if (draft === undefined && filled.value !== value) {
+    setFilled({ times: filled.times + 1, value });
+  }
   const typed = draft === undefined ? value : parseNumber(draft, step);
   const atTop = orMore && value >= max;
   const text = draft ?? `${format(value, step)}${atTop ? '+' : ''}`;
@@ -78,7 +84,7 @@ const Stepper: React.FC<Props> = ({ id, label, describedBy, value, min, max, orM
       </button>
       <input
         id={id}
-        className={styles.input}
+        className={classNames(styles.input, filledText(filled.times))}
         type="text"
         role="spinbutton"
         inputMode={step < 1 ? 'decimal' : 'numeric'}

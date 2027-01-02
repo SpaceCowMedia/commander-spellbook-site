@@ -17,7 +17,9 @@ $dissolve-duration: 0.9s;
 /* a block image leaves no gap below it for the fog to spill into */
 .spoilerFog img {
   display: block;
-  transition: filter $dissolve-duration ease-out;
+  transition:
+    filter $dissolve-duration ease-out,
+    opacity var(--crossfade-duration) ease-in-out;
 }
 
 .fogged img {
@@ -145,6 +147,6 @@ $dissolve-duration: 0.9s;
   }
 
   .spoilerFog img {
-    transition: none;
+    transition-property: opacity;
   }
 }

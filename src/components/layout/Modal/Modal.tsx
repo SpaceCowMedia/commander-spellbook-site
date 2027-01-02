@@ -58,12 +58,23 @@ const Modal: React.FC<Props> = ({ open = false, children, onClose, footer, size,
     if (!dialog) {
       return;
     }
-    if (open && !dialog.open) {
-      dialog.showModal();
-    } else if (!open && dialog.open) {
-      dialog.close();
-      Promise.allSettled(dialog.getAnimations().map((animation) => animation.finished)).then(() => setClosing(false));
+    if (open) {
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+      return;
     }
+    // Closed only once faded out: a closed dialog isn't displayed, and Firefox can't animate that.
+    let reopened = false;
+    Promise.allSettled(dialog.getAnimations().map((animation) => animation.finished)).then(() => {
+      if (!reopened) {
+        dialog.close();
+        setClosing(false);
+      }
+    });
+    return () => {
+      reopened = true;
+    };
   }, [open]);
 
   if ((!open && !closing) || typeof document === 'undefined') {
@@ -75,7 +86,8 @@ const Modal: React.FC<Props> = ({ open = false, children, onClose, footer, size,
     <ViewTransition update={MODAL_RESIZE} default="none">
       <dialog
         ref={attachDialog}
-        className={classNames(styles.modal, size && styles[size])}
+        className={classNames(styles.modal, size && styles[size], !open && styles.closing)}
+        inert={!open}
         onCancel={(event) => {
           event.preventDefault();
           onClose();

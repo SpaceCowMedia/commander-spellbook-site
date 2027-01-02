@@ -185,6 +185,28 @@
   }
 }
 
+/* The button that loaded them fades out where it was, and comes back below them once they are in. */
+::view-transition-group(.loadMore) {
+  animation-duration: var(--crossfade-duration);
+  animation-timing-function: step-end;
+}
+
+::view-transition-old(.loadMore) {
+  animation-timing-function: ease-out;
+}
+
+::view-transition-new(.loadMore) {
+  display: none;
+}
+
+.replacementsFooter {
+  transition: opacity var(--crossfade-duration) ease-in-out;
+}
+
+:root:active-view-transition-type(load-more) .replacementsFooter {
+  opacity: 0;
+}
+
 /*
  * Grouped otherwise, the variants found keep their cards: a group's card grows out of its most popular variant's and
  * back, and the cards of its other variants fly into it and out of it, as they do into a missing card's cluster. The

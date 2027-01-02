@@ -1,7 +1,13 @@
 @reference "../../../../styles/globals.css";
 
 .opponents {
-  @apply flex flex-col items-start gap-3;
+  --reveal-gap: 0.75rem;
+
+  @apply flex flex-col items-start gap-(--reveal-gap);
+}
+
+.lists {
+  @apply w-full;
 }
 
 .list {
@@ -11,7 +17,7 @@
 }
 
 .card {
-  @apply relative rounded-xl border border-gray-200 bg-white shadow-xs transition-[border-color,box-shadow] motion-reduce:transition-none dark:border-white/15 dark:bg-white/5;
+  @apply relative rounded-xl border border-gray-200 bg-white shadow-xs transition-[border-color,box-shadow] dark:border-white/15 dark:bg-white/5;
 
   &:focus-within {
     @apply border-primary shadow-md;
@@ -35,8 +41,12 @@
   }
 }
 
+.corner {
+  @apply absolute top-2 right-2;
+}
+
 .remove {
-  @apply absolute top-2 right-2 flex size-7 cursor-pointer items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-danger/10 hover:text-danger focus-visible:ring-3 focus-visible:ring-danger/40 focus-visible:outline-none motion-reduce:transition-none dark:hover:text-secondary;
+  @apply flex size-7 cursor-pointer items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-danger/10 hover:text-danger focus-visible:ring-3 focus-visible:ring-danger/40 focus-visible:outline-none dark:hover:text-secondary;
 }
 
 .fields {
@@ -48,5 +58,5 @@
 }
 
 .add {
-  @apply inline-flex cursor-pointer items-center gap-2 rounded-xl border-2 border-dashed border-primary/60 px-4 py-2 text-sm font-semibold text-link transition-colors hover:border-primary hover:bg-primary/10 focus-visible:ring-3 focus-visible:ring-primary/50 focus-visible:outline-none motion-reduce:transition-none dark:text-primary;
+  @apply inline-flex cursor-pointer items-center gap-2 rounded-xl border-2 border-dashed border-primary/60 px-4 py-2 text-sm font-semibold text-link transition-colors hover:border-primary hover:bg-primary/10 focus-visible:ring-3 focus-visible:ring-primary/50 focus-visible:outline-none dark:text-primary;
 }

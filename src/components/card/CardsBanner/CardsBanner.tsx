@@ -1,6 +1,7 @@
 import React from 'react';
 import { Card, CardInVariant } from '@space-cow-media/spellbook-client';
 import { getUsedFaceArtCrop } from 'lib/card/faces';
+import FadingImage from 'components/ui/FadingImage/FadingImage';
 import styles from './cardsBanner.module.scss';
 
 interface Props {
@@ -20,7 +21,7 @@ const CardsBanner: React.FC<Props> = ({ cards, title, subtitle, className = '' }
     <header className={`${styles.banner} ${className}`}>
       <div className={styles.arts}>
         {arts.length > 0 ? (
-          arts.map((art, index) => <img key={index} src={art} alt="" className={styles.art} />)
+          arts.map((art, index) => <FadingImage key={index} src={art} alt="" className={styles.art} />)
         ) : (
           <div className={styles.noArt} />
         )}

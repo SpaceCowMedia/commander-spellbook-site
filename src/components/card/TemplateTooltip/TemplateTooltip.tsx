@@ -5,6 +5,7 @@ import cardBack from 'assets/images/card-back.png';
 import Loader from 'components/ui/Loader/Loader';
 import HoverPreview from 'components/layout/HoverPreview/HoverPreview';
 import PreviewCaption from 'components/ui/PreviewCaption/PreviewCaption';
+import Reveal from 'components/layout/Reveal/Reveal';
 import SpoilerFog from 'components/card/SpoilerFog/SpoilerFog';
 import SpoilerCaption from 'components/card/SpoilerCaption/SpoilerCaption';
 import TextWithMagicSymbol from 'components/symbols/TextWithMagicSymbol/TextWithMagicSymbol';
@@ -93,12 +94,14 @@ const TemplateTooltip: React.FC<Props> = ({ template, action = 'Click', children
       preview={
         <div className={styles.preview}>
           <img className={`${styles.card} ${styles.currentCard}`} src={cardBack.src} alt="Card Back" />
-          {replacements.length === 0 && !noReplacements && <Loader centered />}
-          {noReplacements && (
-            <div className={styles.templateName}>
-              <TextWithMagicSymbol text={template.template.name} />
-            </div>
-          )}
+          <Reveal fade className={styles.overlay}>
+            {replacements.length === 0 && !noReplacements && <Loader key="loader" centered />}
+            {noReplacements && (
+              <div key="name" className={styles.templateName}>
+                <TextWithMagicSymbol text={template.template.name} />
+              </div>
+            )}
+          </Reveal>
           {shownIndexes.map((shownIndex) => {
             const card = replacements[shownIndex];
             const isShowing = shownIndex === index && loadedIds.has(card.id);

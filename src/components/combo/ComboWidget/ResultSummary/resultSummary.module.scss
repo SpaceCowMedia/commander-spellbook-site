@@ -1,19 +1,33 @@
 @reference "../../../../styles/globals.css";
 
 .summary {
-  @apply relative flex flex-col gap-4 overflow-hidden rounded-2xl border border-primary/30 bg-primary/5 p-4 sm:p-5 dark:border-primary/25 dark:bg-primary/10;
+  --reveal-gap: 1rem;
+
+  @apply relative flex flex-col gap-(--reveal-gap) overflow-hidden rounded-2xl border border-primary/30 bg-primary/5 p-4 sm:p-5 dark:border-primary/25 dark:bg-primary/10;
 
   container-type: inline-size;
 }
 
+/* the verdict brings the space before it, so that none is left without one */
 .answer {
-  @apply grid items-center gap-4;
+  @apply grid items-center;
 
   @container (min-width: 30rem) {
-    &:has(.verdict) {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    grid-template-columns: minmax(0, 100%) minmax(0, 1fr);
+    transition: grid-template-columns var(--crossfade-duration) var(--tab-slide-easing);
+
+    &.judged {
+      grid-template-columns: minmax(0, calc((100% - 1rem) / 2.25)) minmax(0, 1fr);
     }
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.verdicts {
+  @apply min-w-0;
 }
 
 .headline {
@@ -31,9 +45,6 @@
   @apply inline-block self-start py-1 font-title leading-none font-bold [overflow-wrap:anywhere] text-link dark:text-primary;
 
   font-size: clamp(1.75rem, calc(160cqi / var(--characters)), 3.5rem);
-  animation: pop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
-
-  @apply motion-reduce:animate-none;
 }
 
 .mana {
@@ -45,9 +56,13 @@
 }
 
 .verdict {
-  @apply flex items-start gap-3 rounded-xl border-l-4 bg-white/80 p-3 shadow-xs dark:bg-black/40;
+  @apply mt-4 flex items-start gap-3 rounded-xl border-l-4 bg-white/80 p-3 shadow-xs dark:bg-black/40;
 
   border-left-color: var(--tone);
+
+  @container (min-width: 30rem) {
+    @apply mt-0 ml-4;
+  }
 }
 
 .verdictIcon {
@@ -62,11 +77,4 @@
 
 .verdictDetail {
   @apply block text-sm text-gray-600 dark:text-gray-300;
-}
-
-@keyframes pop {
-  from {
-    opacity: 0.35;
-    transform: translateY(0.15em) scale(0.9);
-  }
 }

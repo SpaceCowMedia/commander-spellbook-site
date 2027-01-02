@@ -4,6 +4,7 @@ import { CardDetail } from '@space-cow-media/spellbook-client';
 import BuyButtons from 'components/layout/BuyButtons/BuyButtons';
 import ExternalLink from 'components/layout/ExternalLink/ExternalLink';
 import LegalityTable from 'components/layout/LegalityTable/LegalityTable';
+import Reveal from 'components/layout/Reveal/Reveal';
 import ShareButtons from 'components/layout/ShareButtons/ShareButtons';
 import EDHRECService from 'services/edhrec.service';
 import GathererService from 'services/gatherer.service';
@@ -58,16 +59,18 @@ const CardSidebar: React.FC<Props> = ({ card }) => {
         >
           Submit a Combo with this Card
         </Link>
-        {csbIsStaff === 'true' && (
-          <ExternalLink
-            id="edit-card-button"
-            className="button w-full"
-            href={`${process.env.NEXT_PUBLIC_EDITOR_BACKEND_URL}/admin/spellbook/card/?${new URLSearchParams({ q: card.name })}`}
-            title="Find this card in the admin panel"
-          >
-            Edit this Card
-          </ExternalLink>
-        )}
+        <Reveal>
+          {csbIsStaff === 'true' && (
+            <ExternalLink
+              id="edit-card-button"
+              className="button w-full"
+              href={`${process.env.NEXT_PUBLIC_EDITOR_BACKEND_URL}/admin/spellbook/card/?${new URLSearchParams({ q: card.name })}`}
+              title="Find this card in the admin panel"
+            >
+              Edit this Card
+            </ExternalLink>
+          )}
+        </Reveal>
         <ShareButtons
           link={absoluteUrl(cardCanonicalPath(card))}
           text={`Check out the combos with ${card.name}!`}

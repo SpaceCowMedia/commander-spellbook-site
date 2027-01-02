@@ -160,3 +160,19 @@ describe('Stepper', () => {
     expect(field).toHaveValue('4+');
   });
 });
+
+test('fades in a value that was not typed, wherever it comes from', async () => {
+  const user = userEvent.setup();
+  const stepper = (value: number) => <Stepper label="Life" value={value} min={0} max={50} onChange={() => {}} />;
+  const { rerender } = render(stepper(5));
+  const field = screen.getByRole('spinbutton', { name: 'Life' });
+  expect(field.className).not.toMatch(/filled-text/);
+  rerender(stepper(40));
+  const [first] = field.className.match(/filled-text-\d/)!;
+  rerender(stepper(20));
+  expect(field.className).toMatch(/filled-text-\d/);
+  expect(field).not.toHaveClass(first);
+  const { className } = field;
+  await user.type(field, '1');
+  expect(field).toHaveClass(className, { exact: true });
+});
