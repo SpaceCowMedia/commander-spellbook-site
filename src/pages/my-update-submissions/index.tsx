@@ -62,8 +62,8 @@ const MyUpdateSubmissions: React.FC<Props> = ({ submissions, count, page }: Prop
             <div className="opacity-100">
               <h2 className="heading-subtitle">You don't have any update submission to see yet.</h2>
               <div>
-                <Link href="/submit-an-update">
-                  <button className="button">Submit one</button>
+                <Link href="/submit-an-update" className="button">
+                  Submit one
                 </Link>
               </div>
             </div>
@@ -79,7 +79,6 @@ const MyUpdateSubmissions: React.FC<Props> = ({ submissions, count, page }: Prop
                 id="top-pagination"
                 currentPage={pageNumber}
                 hasNextPage={hasNextPage}
-                aria-hidden="true"
                 onGoForward={goForward}
                 onGoBack={goBack}
               />
@@ -97,7 +96,6 @@ const MyUpdateSubmissions: React.FC<Props> = ({ submissions, count, page }: Prop
                 id="bottom-pagination"
                 currentPage={pageNumber}
                 hasNextPage={hasNextPage}
-                aria-hidden="true"
                 onGoForward={goForward}
                 onGoBack={goBack}
               />

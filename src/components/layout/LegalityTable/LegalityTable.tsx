@@ -28,7 +28,12 @@ const FORMATS: [keyof CardLegalities, string][] = [
 ];
 
 function booleanToIcon(value: boolean) {
-  return value ? <Icon name={'check'} className="text-green-500" /> : <Icon name={'cross'} className="text-red-500" />;
+  return (
+    <>
+      {value ? <Icon name="check" className="text-green-500" /> : <Icon name="cross" className="text-red-500" />}
+      <span className="sr-only">{value ? 'Legal' : 'Not legal'}</span>
+    </>
+  );
 }
 
 const LegalityTable: React.FC<Props> = ({ legalities, className }) => {

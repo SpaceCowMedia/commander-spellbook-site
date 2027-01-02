@@ -23,14 +23,14 @@ const Footer: React.FC<Props> = ({ className, noMargin, comboOfTheDay }) => {
             height="174"
             loading="lazy"
             src={foolsDay ? '/pointy-footer.svg' : '/footer.svg'}
-            alt="footer"
+            alt=""
           />
         </div>
       )}
       <footer className={styles.footer}>
         <div className="container md:flex flex-row text-center md:text-left">
           <div className={styles.linkCollection}>
-            <h3 className={styles.header}>Combos</h3>
+            <h2 className={styles.header}>Combos</h2>
             <Link href="/advanced-search/">Advanced Search</Link>
             <Link href="/syntax-guide/">Syntax Guide</Link>
             <Link href="/brackets/">Bracket Guide</Link>
@@ -45,7 +45,7 @@ const Footer: React.FC<Props> = ({ className, noMargin, comboOfTheDay }) => {
             <Link href="/search/?q=banned:commander">Commander Banned Combos</Link>
           </div>
           <div className={styles.linkCollection}>
-            <h3 className={styles.header}>Commander Spellbook</h3>
+            <h2 className={styles.header}>Commander Spellbook</h2>
             <Link href="/about/">About</Link>
             <Link href="/submit-a-combo/">New Combo Submission</Link>
             <Link href="/submit-an-update/">Update / Error Submission</Link>
@@ -56,7 +56,7 @@ const Footer: React.FC<Props> = ({ className, noMargin, comboOfTheDay }) => {
             <Link href="/metrics/">Metrics</Link>
           </div>
           <div className={styles.linkCollection}>
-            <h3 className={styles.header}>Community</h3>
+            <h2 className={styles.header}>Community</h2>
             <ExternalLink href="https://www.patreon.com/commanderspellbook">Patreon</ExternalLink>
             <ExternalLink href="https://discord.gg/DkAyVJG">Discord</ExternalLink>
             <ExternalLink href="https://bsky.app/profile/commanderspellbook.com">Bluesky</ExternalLink>

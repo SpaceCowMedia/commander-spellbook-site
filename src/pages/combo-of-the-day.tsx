@@ -19,7 +19,7 @@ const MissingComboOfTheDay: React.FC = () => {
 
         <div className="text-center">
           <p>Today we are missing a combo of the day. Please check back later or tomorrow.</p>
-          <Link role="button" className="button" href="/">
+          <Link className="button" href="/">
             Go back to the homepage
           </Link>
         </div>

@@ -287,8 +287,8 @@ const UpdateSubmissionForm: React.FC<Props> = ({ submission, comboId }) => {
               <button className="button" onClick={() => router.reload()}>
                 Submit another update
               </button>
-              <Link href="/my-update-submissions">
-                <button className="button">View my update submissions</button>
+              <Link href="/my-update-submissions" className="button">
+                View my update submissions
               </Link>
             </div>
           </>

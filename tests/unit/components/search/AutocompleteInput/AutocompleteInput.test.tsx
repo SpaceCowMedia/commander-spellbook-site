@@ -17,11 +17,11 @@ const LOOKUP_TIMEOUT = { timeout: 3000 };
 function renderInput(props: Partial<React.ComponentProps<typeof AutocompleteInput>> = {}) {
   const onSelect = vi.fn();
   render(<AutocompleteInput value="" inputId="tag" autocompleteOptions={OPTIONS} onSelect={onSelect} {...props} />);
-  return { onSelect, input: screen.getByRole('textbox') };
+  return { onSelect, input: screen.getByRole('combobox') };
 }
 
 function suggestions() {
-  return screen.queryAllByRole('listitem').map((item) => item.textContent);
+  return screen.queryAllByRole('option').map((item) => item.textContent);
 }
 
 test('lists the typed text last, after the matching suggestions', async () => {
@@ -56,6 +56,24 @@ test('offers only the suggestions when the input takes nothing else', async () =
   const { input } = renderInput();
   await user.type(input, 'u');
   await waitFor(() => expect(suggestions()).toEqual(['Ruthless', 'Powerful']), LOOKUP_TIMEOUT);
+});
+
+test('points assistive technology to the option the arrow keys are on', async () => {
+  const user = userEvent.setup();
+  const { input } = renderInput({ label: 'Tag' });
+  expect(input).toHaveAccessibleName('Tag');
+  expect(input).toHaveAttribute('aria-expanded', 'false');
+
+  await user.type(input, 'u');
+  await waitFor(() => expect(input).toHaveAttribute('aria-expanded', 'true'), LOOKUP_TIMEOUT);
+  await user.keyboard('{ArrowDown}{ArrowDown}');
+  const option = screen.getByRole('option', { name: 'Powerful', selected: true });
+  expect(input).toHaveAttribute('aria-activedescendant', option.id);
+  expect(input).toHaveAttribute('aria-controls', screen.getByRole('listbox').id);
+
+  await user.keyboard('{Escape}');
+  expect(input).toHaveAttribute('aria-expanded', 'false');
+  expect(input).toHaveValue('u');
 });
 
 test('keeps the focus in the input when an option is pressed', async () => {

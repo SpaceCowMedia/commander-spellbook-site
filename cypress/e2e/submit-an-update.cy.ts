@@ -12,7 +12,7 @@ describe('Update Submission', () => {
     cy.get('.submit-button').click();
     cy.contains('Thanks for submitting an update suggestion!');
 
-    cy.contains('button', 'View my update submissions').click();
+    cy.contains('a', 'View my update submissions').click();
     cy.url().should('include', '/my-update-submissions');
     cy.contains('The steps of this combo are in the wrong order.');
 

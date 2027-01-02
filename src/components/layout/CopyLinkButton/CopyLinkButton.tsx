@@ -64,17 +64,17 @@ const CopyLinkButton: React.FC<Props> = ({ link, children, className, subject, a
       >
         {children}
         <input ref={inputRef} aria-hidden type="hidden" className={styles.hiddenLinkInput} value={link} />
-        {showCopyNotification && (
-          <>
-            <div role="alert" className="sr-only">
-              {subject} link copied to your clipboard
-            </div>
-            <div aria-hidden className={`${styles.copyNotification} gradient w-full md:w-1/2`}>
-              <div className="bg-dark p-4">{subject} link copied to your clipboard!</div>
-            </div>
-          </>
-        )}
       </button>
+      {showCopyNotification && (
+        <>
+          <div role="alert" className="sr-only">
+            {subject} link copied to your clipboard
+          </div>
+          <div aria-hidden className={`${styles.copyNotification} gradient w-full md:w-1/2`}>
+            <div className="bg-dark p-4">{subject} link copied to your clipboard!</div>
+          </div>
+        </>
+      )}
       <Tooltip id={`copy-${subjectId}-tooltip`} />
     </>
   );

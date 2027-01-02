@@ -63,12 +63,12 @@ const Home: React.FC<Props> = ({ featuredTabs, comboOfTheDay }) => {
         canonicalPath="/"
         jsonLd={websiteJsonLd()}
       />
-      <main>
-        <div className="absolute top-5 right-5 z-20">
+      <div>
+        <header className="absolute top-5 right-5 z-20">
           <UserDropdown />
-        </div>
+        </header>
         <div className="gradient relative z-10">
-          <div className={`container centered-container relative md:h-screen z-10`}>
+          <main className={`container centered-container relative md:h-screen z-10`}>
             <div className="w-full">
               <SpellbookLogo />
 
@@ -102,11 +102,11 @@ const Home: React.FC<Props> = ({ featuredTabs, comboOfTheDay }) => {
                   ))}
               </div>
             </div>
-          </div>
+          </main>
           <Footer comboOfTheDay={comboOfTheDay} />
         </div>
         <SuggestionBalloon suggestions={HOME_SUGGESTIONS} />
-      </main>
+      </div>
     </>
   );
 };

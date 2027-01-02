@@ -595,8 +595,8 @@ const CombSubmissionForm: React.FC<Props> = ({ submission, variant, card: prefil
               <button className="button" onClick={() => router.reload()}>
                 Submit another combo
               </button>
-              <Link href="/my-submissions">
-                <button className="button">View my submissions</button>
+              <Link href="/my-submissions" className="button">
+                View my submissions
               </Link>
             </div>
           </>
@@ -841,6 +841,7 @@ const CombSubmissionForm: React.FC<Props> = ({ submission, variant, card: prefil
             </ErrorMessage>
 
             <Modal
+              label="Submit a combo with a card that is not accepted?"
               open={freeCastingWarning}
               onClose={() => setFreeCastingWarning(false)}
               footer={
@@ -869,6 +870,7 @@ const CombSubmissionForm: React.FC<Props> = ({ submission, variant, card: prefil
             </Modal>
 
             <Modal
+              label="Submit a combo that includes other combos?"
               open={includedCombosOpen}
               onClose={() => setIncludedCombosOpen(false)}
               footer={

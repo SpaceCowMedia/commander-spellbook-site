@@ -28,9 +28,16 @@ const SearchInput: React.FC<Props> = ({
   ref,
 }) => (
   <div className="flex grow items-center">
-    {showSubmitButton && <button className={classNames(styles.submitIcon, submitButtonClassName)} type="submit" />}
+    {showSubmitButton && (
+      <button
+        className={classNames(styles.submitIcon, submitButtonClassName)}
+        type="submit"
+        aria-label="Search"
+        title="Search"
+      />
+    )}
     {label && (
-      <label htmlFor={id} className="sr-only text-white" aria-hidden="true">
+      <label htmlFor={id} className="sr-only">
         {label}
       </label>
     )}

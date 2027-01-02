@@ -22,6 +22,7 @@ import { ComboPiece, ReplaceablePiece, VariantCategory, variantReplacements } fr
 import { getTemplateNameSummary } from 'lib/card/faces';
 import { DEFAULT_SORT, IS_LOCK } from 'lib/constants';
 import classNames from 'lib/react/classNames';
+import pressable from 'lib/react/pressable';
 import countDeckCards, { deckOf, isMissingFromDeck } from 'lib/findMyCombos/countDeckCards';
 
 interface Props {
@@ -152,6 +153,7 @@ const ComboVariantGroup: React.FC<Props> = ({ variants, categories, deck, viewTr
   const [open, setOpen] = useState(false);
   const decklist = countDeckCards(deck);
   const variantCount = categories.reduce((count, { variants }) => count + variants.length, 0);
+  const title = `${variantCount} variants of the same combo`;
 
   const results = mostPopular.produces.filter(({ feature }) =>
     variants.every(({ produces }) => produces.some((result) => result.feature.id === feature.id)),
@@ -166,18 +168,9 @@ const ComboVariantGroup: React.FC<Props> = ({ variants, categories, deck, viewTr
     <>
       <VariantTransition scope={viewTransitionScope} variant={mostPopular}>
         <div
-          role="button"
-          tabIndex={0}
+          {...pressable(() => setOpen(true))}
           aria-haspopup="dialog"
           className={`relative flex w-full min-w-0 max-w-lg my-2 grow md:w-1/4 ${styles.comboVariantGroup}`}
-          onClick={() => setOpen(true)}
-          onKeyDown={(event) => {
-            if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) {
-              return;
-            }
-            event.preventDefault();
-            setOpen(true);
-          }}
         >
           <ComboResultFrame
             status={status}
@@ -242,8 +235,8 @@ const ComboVariantGroup: React.FC<Props> = ({ variants, categories, deck, viewTr
         </div>
       </VariantTransition>
 
-      <Modal open={open} onClose={() => setOpen(false)} closeIcon={true} size="large">
-        <h3 className={styles.modalTitle}>{variantCount} variants of the same combo</h3>
+      <Modal label={title} open={open} onClose={() => setOpen(false)} closeIcon={true} size="large">
+        <h3 className={styles.modalTitle}>{title}</h3>
         {categories
           .filter(({ variants }) => variants.length)
           .map((shownCategory) => (

@@ -64,7 +64,6 @@ const MySubmissions: React.FC<Props> = ({ submissions, count, page }: Props) => 
                 id="top-pagination"
                 currentPage={pageNumber}
                 hasNextPage={hasNextPage}
-                aria-hidden="true"
                 onGoForward={goForward}
                 onGoBack={goBack}
               />
@@ -79,7 +78,6 @@ const MySubmissions: React.FC<Props> = ({ submissions, count, page }: Props) => 
                 id="bottom-pagination"
                 currentPage={pageNumber}
                 hasNextPage={hasNextPage}
-                aria-hidden="true"
                 onGoForward={goForward}
                 onGoBack={goBack}
               />

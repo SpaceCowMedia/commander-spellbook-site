@@ -1,5 +1,5 @@
 import pluralize from 'pluralize';
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import styles from './multiSearchInput.module.scss';
 import Reveal from 'components/layout/Reveal/Reveal';
 import Swap from 'components/layout/Swap/Swap';
@@ -64,7 +64,9 @@ const MultiSearchInput: React.FC<Props> = ({
   const [inputs, setInputs] = useState<MultiSearchInputValue>(value);
   const { keys, add, remove } = useRowKeys(value.length);
 
+  const labelId = useId();
   const inputLabel = pluralLabel || pluralize(label, value.length);
+  const nameOf = (index: number) => (inputs.length > 1 ? `${label} ${index + 1}` : label);
 
   const addInput = (index: number) => {
     add(index + 1);
@@ -123,19 +125,19 @@ const MultiSearchInput: React.FC<Props> = ({
   };
 
   return (
-    <div className="mb-2">
-      <label className={styles.inputLabel}>
+    <div className="mb-2" role="group" aria-labelledby={labelId}>
+      <div id={labelId} className={styles.inputLabel}>
         {labelIcon && <Icon name={labelIcon} />}{' '}
         <Swap inline id={inputLabel}>
           {inputLabel}
         </Swap>
-      </label>
+      </div>
       <Reveal>
         {inputs.map((input, index) => (
           <div key={keys[index]} className={`mt-2 input-wrapper-${index}`}>
             <div className={classNames(styles.field, input.error && styles.invalid)}>
               <StyledSelect
-                label={`Modifier for ${label}`}
+                label={`Modifier for ${nameOf(index)}`}
                 disabled={operatorOptions.length === 1}
                 onChange={(value) => handleSelectChange(index, value)}
                 id={getSelectId(index)}
@@ -157,7 +159,7 @@ const MultiSearchInput: React.FC<Props> = ({
                   <AutocompleteInput
                     value={input.value}
                     onChange={(value) => handleInputChange(index, value)}
-                    label={inputLabel}
+                    label={nameOf(index)}
                     autocompleteOptions={autocompleteOptions}
                     cardAutocomplete={cardAutocomplete}
                     templateAutocomplete={templateAutocomplete}
@@ -171,7 +173,7 @@ const MultiSearchInput: React.FC<Props> = ({
                 )}
                 {selectOptions && (
                   <StyledSelect
-                    label={inputLabel}
+                    label={nameOf(index)}
                     id={getInputId(index) + '-value'}
                     options={selectOptions}
                     onChange={(value) => handleInputChange(index, value)}
@@ -186,11 +188,10 @@ const MultiSearchInput: React.FC<Props> = ({
                         className={`minus-button minus-button-${index} ${styles.inputButton}`}
                         onClick={() => removeInput(index)}
                       >
-                        –
+                        <span aria-hidden="true">–</span>
                         <span className="sr-only">
                           Remove {input.value} search query for {label}
                         </span>
-                        <span aria-hidden="true" />
                       </button>
                     )}
                   </Reveal>
@@ -199,11 +200,8 @@ const MultiSearchInput: React.FC<Props> = ({
                     className={`plus-button plus-button-${index} ${styles.inputButton}`}
                     onClick={() => addInput(index)}
                   >
-                    +
-                    <span className="sr-only">
-                      Remove {input.value} search query for {label}
-                    </span>
-                    <span aria-hidden="true" />
+                    <span aria-hidden="true">+</span>
+                    <span className="sr-only">Add another search query for {label}</span>
                   </button>
                 </div>
               </div>

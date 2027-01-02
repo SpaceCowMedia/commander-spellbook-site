@@ -69,8 +69,10 @@ const HoverPreview: React.FC<Props> = ({
   const [currentlyHovered, setCurrentlyHovered] = useState(false);
   const [tapPreviewOpen, setTapPreviewOpen] = useState(false);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  // What the keyboard is on, within the trigger.
+  const [focused, setFocused] = useState<Element | null>(null);
 
-  const isOpen = currentlyHovered || tapPreviewOpen;
+  const isOpen = currentlyHovered || tapPreviewOpen || focused !== null;
   const isVisible = isOpen && !empty;
   const [wasVisible, setWasVisible] = useState(isVisible);
   // Hidden but still fading out.
@@ -208,6 +210,19 @@ const HoverPreview: React.FC<Props> = ({
     setMousePosition({ x: e.clientX, y: e.clientY });
   };
 
+  const handleFocus = (e: React.FocusEvent<HTMLSpanElement>) => {
+    if (e.target.matches(':focus-visible')) {
+      noteShown();
+      setFocused(e.target);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLSpanElement>) => {
+    if (e.key === 'Escape') {
+      setFocused(null);
+    }
+  };
+
   const handleMouseOut = (e: React.MouseEvent<HTMLSpanElement>) => {
     // crossing from one child of the trigger to another is not leaving it, and must not restart a countdown
     if (e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)) {
@@ -226,6 +241,21 @@ const HoverPreview: React.FC<Props> = ({
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, [tapPreviewOpen]);
+
+  // Beside what has the focus, which the page may still be scrolling to.
+  useEffect(() => {
+    if (!focused) {
+      return;
+    }
+    const follow = () => {
+      const { left, right, top, height } = focused.getBoundingClientRect();
+      const roomier = left > document.documentElement.clientWidth - right ? left : right;
+      setMousePosition({ x: roomier, y: top + height / 2 });
+    };
+    follow();
+    window.addEventListener('scroll', follow, { passive: true, capture: true });
+    return () => window.removeEventListener('scroll', follow, { capture: true });
+  }, [focused]);
 
   useEffect(() => {
     return () => {
@@ -276,6 +306,9 @@ const HoverPreview: React.FC<Props> = ({
       onMouseMove={handleMouseMove}
       onMouseEnter={handleMouseMove}
       onMouseOut={handleMouseOut}
+      onFocus={handleFocus}
+      onBlur={() => setFocused(null)}
+      onKeyDown={handleKeyDown}
       onClick={handleSingleClick}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
@@ -288,6 +321,8 @@ const HoverPreview: React.FC<Props> = ({
         )}
       <div
         ref={divRef}
+        // A picture of what the trigger names, which would otherwise be read as a part of it.
+        aria-hidden="true"
         className={classNames(styles.hoverPreview, isVisible && styles.visible, previewTappable && styles.tappable)}
         onTouchStart={previewTappable ? handlePreviewTouchStart : undefined}
         onTouchEnd={previewTappable ? handlePreviewTouchEnd : undefined}

@@ -94,12 +94,7 @@ const CardImage: React.FC<Props> = ({ card, usedFace, className, edible, linkToE
               />,
             )
           ) : (
-            <img
-              className={`rounded-xl ${backClassName}`}
-              src={plainCardBack}
-              ref={backImageRef}
-              alt="the back of a classic MtG card"
-            />
+            <img className={`rounded-xl ${backClassName}`} src={plainCardBack} ref={backImageRef} alt="" />
           )
         }
         front={linked(

@@ -21,6 +21,8 @@ export const ModalDepthContext = createContext(0);
 
 interface Props {
   open?: boolean;
+  /* Names the dialog for screen readers, which read it out as it opens. */
+  label: string;
   children: React.ReactNode;
   onClose: () => void;
   footer?: React.ReactNode;
@@ -33,7 +35,7 @@ const isOutside = (dialog: HTMLElement, event: React.MouseEvent) => {
   return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
 };
 
-const Modal: React.FC<Props> = ({ open = false, children, onClose, footer, size, closeIcon }) => {
+const Modal: React.FC<Props> = ({ open = false, label, children, onClose, footer, size, closeIcon }) => {
   // The ref opens the dialog in the commit that mounts it, so that a view transition captures it open.
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
@@ -86,6 +88,7 @@ const Modal: React.FC<Props> = ({ open = false, children, onClose, footer, size,
     <ViewTransition update={MODAL_RESIZE} default="none">
       <dialog
         ref={attachDialog}
+        aria-label={label}
         className={classNames(styles.modal, size && styles[size], !open && styles.closing)}
         inert={!open}
         onCancel={(event) => {
@@ -104,8 +107,10 @@ const Modal: React.FC<Props> = ({ open = false, children, onClose, footer, size,
         <ModalPortalContext value={dialog}>
           <ModalDepthContext value={depth + 1}>
             {closeIcon && (
-              <div className={styles.closeIcon} onClick={() => onClose()}>
-                <Icon name="close" />
+              <div className={styles.closeIcon}>
+                <button type="button" aria-label="Close" onClick={onClose}>
+                  <Icon name="close" />
+                </button>
               </div>
             )}
             <div className={styles.content}>{children}</div>

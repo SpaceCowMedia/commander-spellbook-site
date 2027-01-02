@@ -46,6 +46,7 @@ const Embed = ({ combo }: Props) => {
         Embed
       </button>
       <Modal
+        label="Embed this combo"
         onClose={() => setModalOpen(false)}
         open={modalOpen}
         footer={

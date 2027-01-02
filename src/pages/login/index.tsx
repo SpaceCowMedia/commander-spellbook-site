@@ -45,7 +45,6 @@ const Login: React.FC = () => {
           </p>
 
           <Link
-            role="button"
             className="button main"
             href={`${process.env.NEXT_PUBLIC_EDITOR_BACKEND_URL}/auth/login/?code&${new URLSearchParams({ next: completeUrl })}`}
           >

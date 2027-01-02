@@ -116,7 +116,7 @@ describe('Combo Submission', () => {
     cy.wait('@createSuggestion').its('response.statusCode').should('be.lessThan', 300);
     cy.contains('Thanks for submitting a suggestion!');
 
-    cy.contains('button', 'View my submissions').click();
+    cy.contains('a', 'View my submissions').click();
     cy.url().should('include', '/my-submissions');
     cy.contains('Mesmeric Orb + Forsaken Monument');
 

@@ -82,7 +82,6 @@
 .closeIcon {
   top: 5px;
   position: sticky;
-  cursor: pointer;
   z-index: 1;
   width: 100%;
   display: flex;
@@ -91,5 +90,8 @@
   padding-right: 10px;
   height: 0;
   font-size: 1.25em;
-  color: #424242;
+
+  > button {
+    @apply size-7 rounded-full text-gray-600 dark:text-gray-300;
+  }
 }

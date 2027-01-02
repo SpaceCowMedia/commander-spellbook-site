@@ -12,6 +12,11 @@
   z-index: 1000;
 }
 
+/* Shown only while it has the focus, over the header. */
+.skipLink {
+  @apply fixed top-0 left-2 z-1001 m-1 py-1 opacity-0 transition-[opacity,translate] duration-150 ease-out not-focus:pointer-events-none motion-safe:-translate-y-full focus:translate-y-0 focus:opacity-100;
+}
+
 .padtop {
   padding-top: 2.6em;
 }

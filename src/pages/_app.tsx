@@ -37,17 +37,15 @@ export default function App({ Component, pageProps }: AppProps<Partial<ApiErrorP
     <>
       <ProgressBar color="#9161f3" />
       <NavigationTransitionTypes />
-      <header>
-        {isClient && window.location.hostname === 'commanderspellbook.com' && (
-          <Script
-            async
-            data-cfasync="false"
-            data-noptimize="1"
-            src="//scripts.pubnation.com/tags/5843d1fc-ee57-4ce9-8b8a-3516d1f3ea93.js"
-            type="text/javascript"
-          />
-        )}
-      </header>
+      {isClient && window.location.hostname === 'commanderspellbook.com' && (
+        <Script
+          async
+          data-cfasync="false"
+          data-noptimize="1"
+          src="//scripts.pubnation.com/tags/5843d1fc-ee57-4ce9-8b8a-3516d1f3ea93.js"
+          type="text/javascript"
+        />
+      )}
       <SpoilerContext value={searchesForSpoilers(queryParameterAsString(router.query.q))}>
         <PageWrapper transitionKey={getTransitionKey(Component as TransitionPage, router)}>
           {pageProps.apiError ? (

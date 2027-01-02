@@ -18,12 +18,12 @@ const Login: React.FC = () => {
 
         <div className="text-center">
           <p>You must be a member of the Commander Spellbook discord server to log in.</p>
-          <ExternalLink role="button" className="button" href="https://discord.com/invite/DkAyVJG">
+          <ExternalLink className="button" href="https://discord.com/invite/DkAyVJG">
             Join the Commander Spellbook Discord
           </ExternalLink>
         </div>
         <div className="text-center">
-          <Link role="button" className="button" href="/login">
+          <Link className="button" href="/login">
             Log In Again
           </Link>
         </div>

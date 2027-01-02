@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useId } from 'react';
 import styles from './autocompleteInput.module.scss';
 import { useState } from 'react';
 import classNames from 'lib/react/classNames';
@@ -38,6 +38,7 @@ interface Props {
   templateAutocomplete?: boolean;
   inputId: string;
   placeholder?: string;
+  /* Read by screen readers only, for an input that has no visible label of its own. */
   label?: string;
   hasError?: boolean;
   useValueForInput?: boolean;
@@ -71,6 +72,7 @@ const AutocompleteInput: React.FC<Props> = ({
   const [fills, setFills] = useState(0);
   const [debouncedLocalValue, debounceControl] = useDebounce(localValue, AUTOCOMPLETE_DELAY);
   const [matchingAutoCompleteOptions, setMatchingAutoCompleteOptions] = useState<AutoCompleteOption[]>([]);
+  const listId = useId();
   const [resultsOpen, setResultsOpen] = useState<boolean>(false);
   const lookupId = React.useRef(0);
   const [arrowCounter, setArrowCounter] = useState<number>(-1);
@@ -90,16 +92,12 @@ const AutocompleteInput: React.FC<Props> = ({
   const typedTextIndex = showTypedTextOption ? matchingAutoCompleteOptions.length : -1;
   const typedTextLabel = `Use "${localValue}"`;
   const total = matchingAutoCompleteOptions.length + (showTypedTextOption ? 1 : 0);
-  const option = matchingAutoCompleteOptions[arrowCounter];
   const expanded = !rateLimitVisible && total > 0;
   const noticeVisible = rateLimitVisible && rateLimitSecondsLeft > 0;
   let screenReaderSelectionText = '';
-  if (total !== 0 && value) {
-    if (option) {
-      screenReaderSelectionText = `${option.label} (${arrowCounter + 1}/${total})`;
-    } else if (arrowCounter === typedTextIndex) {
-      screenReaderSelectionText = `${typedTextLabel} (${arrowCounter + 1}/${total})`;
-    } else if (matchingAutoCompleteOptions.length === 0) {
+  // Once in the list, the option it is on is what is read.
+  if (expanded && value && arrowCounter === -1) {
+    if (matchingAutoCompleteOptions.length === 0) {
       screenReaderSelectionText = `No matches found for ${value}. Use the down arrow key and the enter or tab key to keep the text as typed.`;
     } else {
       const matches = matchingAutoCompleteOptions.length;
@@ -421,19 +419,31 @@ const AutocompleteInput: React.FC<Props> = ({
       handleArrowUp(e);
     } else if (e.key === 'Enter' || e.key === 'Tab') {
       selectHighlighted(e);
+    } else if (e.key === 'Escape' && expanded) {
+      e.preventDefault();
+      handleClose();
     }
   };
 
   return (
     <div className={styles.autocompleteContainer}>
-      <label className="sr-only" aria-hidden htmlFor={inputId}>
-        {label}
-      </label>
+      {label && (
+        <label className="sr-only" htmlFor={inputId}>
+          {label}
+        </label>
+      )}
       <input
         id={inputId}
         ref={inputRef}
         value={localValue}
         type="text"
+        {...(active && {
+          role: 'combobox',
+          'aria-autocomplete': 'list',
+          'aria-expanded': expanded,
+          'aria-controls': expanded ? listId : undefined,
+          'aria-activedescendant': expanded && arrowCounter !== -1 ? `${listId}-${arrowCounter}` : undefined,
+        })}
         data-popup={expanded || noticeVisible ? 'below' : undefined}
         // Another placeholder fades in with an input of its own.
         key={placeholder}
@@ -469,10 +479,13 @@ const AutocompleteInput: React.FC<Props> = ({
           <div key="results" className={styles.autocompleteResults} onMouseDown={(event) => event.preventDefault()}>
             <div ref={resultsRef}>
               <Swap id={matchingAutoCompleteOptions.map(({ label }) => label).join('\n')}>
-                <ul>
+                <ul role="listbox" id={listId} aria-label={label ?? 'Suggestions'}>
                   {matchingAutoCompleteOptions.map((item, index) => (
                     <li
                       key={index}
+                      role="option"
+                      id={`${listId}-${index}`}
+                      aria-selected={index === arrowCounter}
                       className={classNames(styles.autocompleteResult, index === arrowCounter && styles.active)}
                       onClick={() => handleClick(item)}
                       onMouseOver={() => handleAutocompleteItemHover(index)}
@@ -488,6 +501,9 @@ const AutocompleteInput: React.FC<Props> = ({
                   ))}
                   {showTypedTextOption && (
                     <li
+                      role="option"
+                      id={`${listId}-${typedTextIndex}`}
+                      aria-selected={typedTextIndex === arrowCounter}
                       className={classNames(
                         styles.autocompleteResult,
                         styles.typedTextResult,

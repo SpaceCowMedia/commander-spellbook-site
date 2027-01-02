@@ -12,6 +12,7 @@ import LoadMoreButton from 'components/ui/LoadMoreButton/LoadMoreButton';
 import Reveal from 'components/layout/Reveal/Reveal';
 import Swap from 'components/layout/Swap/Swap';
 import SpoilerFog from 'components/card/SpoilerFog/SpoilerFog';
+import pressable from 'lib/react/pressable';
 import { LOAD_MORE, TEMPLATE_MORPH_SHARE } from 'lib/viewTransitions';
 
 interface Props {
@@ -91,11 +92,11 @@ const TemplateReplacementsModal: React.FC<Props> = ({ template, textTrigger, ope
         </button>
       )}
       {textTrigger && (
-        <span className="cursor-pointer" onClick={() => setIsOpen(true)}>
+        <span className="cursor-pointer" {...pressable(() => setIsOpen(true))} aria-haspopup="dialog">
           {textTrigger(count)}
         </span>
       )}
-      <Modal closeIcon size="large" open={isOpen} onClose={() => setIsOpen(false)}>
+      <Modal label={title} closeIcon size="large" open={isOpen} onClose={() => setIsOpen(false)}>
         <Reveal fade>{loading && count === undefined && <Dimmer loading />}</Reveal>
         {title && (
           <h2 className="text-center text-2xl font-bold mb-8">

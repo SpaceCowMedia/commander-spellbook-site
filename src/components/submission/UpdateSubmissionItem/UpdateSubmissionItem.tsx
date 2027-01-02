@@ -134,6 +134,7 @@ const UpdateSubmissionItem: React.FC<Props> = ({ submission: initialSubmission }
                   <Icon name="trash" />
                 </button>
                 <Modal
+                  label="Delete this submission"
                   onClose={() => setModalOpen(false)}
                   open={modalOpen}
                   footer={

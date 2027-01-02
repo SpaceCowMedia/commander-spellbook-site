@@ -14,7 +14,7 @@ const SplashPage: React.FC<Props> = ({ title, flavor, artCircleCardName, pulse =
   return (
     <div className="w-full flex content-center justify-center text-center">
       <div className={`mb-auto mt-auto ${pulse && 'animate-pulse'}`}>
-        <h3 className="heading-title">{title}</h3>
+        <h1 className="heading-title">{title}</h1>
         <ArtCircle className="m-auto mt-4 mb-4" cardName={artCircleCardName} />
         {children}
         <div className={styles.flavorText}>

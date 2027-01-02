@@ -1,6 +1,6 @@
 import styles from './tab.module.scss';
+import React, { addTransitionType, startTransition, useEffect, useId, useRef, useState, ViewTransition } from 'react';
 import Swap from 'components/layout/Swap/Swap';
-import { addTransitionType, startTransition, useEffect, useId, useState, ViewTransition } from 'react';
 import { TAB_BACK, TAB_FORWARD } from 'lib/viewTransitions';
 
 // The panel updates in place, so the old and the new one slide across side by side, inside its bounds.
@@ -13,14 +13,17 @@ interface TabType {
 }
 
 interface Props {
+  label: string;
   tabs: TabType[];
   activeTabIndex?: number;
   onTabChange?: (index: number) => void;
 }
 
-const Tab = ({ tabs, activeTabIndex, onTabChange }: Props) => {
+const Tab = ({ label, tabs, activeTabIndex, onTabChange }: Props) => {
   const [localTabIndex, setLocalTabIndex] = useState(activeTabIndex ?? 0);
-  const underline = `tab-underline${useId()}`;
+  const id = useId();
+  const underline = `tab-underline${id}`;
+  const headersRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (activeTabIndex !== undefined) {
@@ -41,12 +44,35 @@ const Tab = ({ tabs, activeTabIndex, onTabChange }: Props) => {
     }
   };
 
+  // The arrow keys go from one tab to the other, as Tab goes from the selected one to what it shows.
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    const last = tabs.length - 1;
+    const index = {
+      ArrowLeft: localTabIndex === 0 ? last : localTabIndex - 1,
+      ArrowRight: localTabIndex === last ? 0 : localTabIndex + 1,
+      Home: 0,
+      End: last,
+    }[event.key];
+    if (index === undefined) {
+      return;
+    }
+    event.preventDefault();
+    headersRef.current?.querySelectorAll<HTMLElement>('[role="tab"]')[index].focus();
+    handleTabClick(index);
+  };
+
   return (
     <div className={styles.tabContainer}>
-      <div className={styles.tabHeaders}>
+      <div ref={headersRef} role="tablist" aria-label={label} className={styles.tabHeaders} onKeyDown={handleKeyDown}>
         {tabs.map((tab, index) => (
           <button
             key={index}
+            type="button"
+            role="tab"
+            id={`${id}tab-${index}`}
+            aria-selected={index === localTabIndex}
+            aria-controls={`${id}panel`}
+            tabIndex={index === localTabIndex ? 0 : -1}
             className={`${styles.tabHeader} ${index === localTabIndex ? styles.activeTabHeader : ''}`}
             onClick={() => handleTabClick(index)}
           >
@@ -66,7 +92,9 @@ const Tab = ({ tabs, activeTabIndex, onTabChange }: Props) => {
         ))}
       </div>
       <ViewTransition update={PANEL_UPDATE} default="none">
-        <div>{tabs[localTabIndex]?.content}</div>
+        <div role="tabpanel" id={`${id}panel`} aria-labelledby={`${id}tab-${localTabIndex}`}>
+          {tabs[localTabIndex]?.content}
+        </div>
       </ViewTransition>
     </div>
   );

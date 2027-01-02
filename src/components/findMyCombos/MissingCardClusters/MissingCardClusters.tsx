@@ -11,6 +11,7 @@ import SpoilerFog from 'components/card/SpoilerFog/SpoilerFog';
 import ComboResultFrame from 'components/search/ComboResultFrame/ComboResultFrame';
 import ComboResults from 'components/search/ComboResults/ComboResults';
 import { GatheredVariants } from 'components/search/VariantTransition/VariantTransition';
+import pressable from 'lib/react/pressable';
 import { DEFAULT_SORT } from 'lib/constants';
 import { isMissingFromDeck } from 'lib/findMyCombos/countDeckCards';
 import { cardPath } from 'lib/cards';
@@ -193,17 +194,9 @@ const MissingCardClusters: React.FC<Props> = ({ groups, categories, deck, viewTr
       {groups.map((group) => (
         <div
           key={group.key}
-          role="button"
-          tabIndex={0}
+          {...pressable(() => expand(group))}
+          aria-haspopup="dialog"
           className={styles.groupCardButton}
-          onClick={() => expand(group)}
-          onKeyDown={(event) => {
-            if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) {
-              return;
-            }
-            event.preventDefault();
-            expand(group);
-          }}
         >
           <SpoilerFog name={group.card.name} spoiler={group.card.spoiler} blurContent>
             <ComboResultFrame
@@ -240,7 +233,13 @@ const MissingCardClusters: React.FC<Props> = ({ groups, categories, deck, viewTr
         grid
       )}
 
-      <Modal open={expanded && !!expandedGroup} onClose={() => setExpanded(false)} closeIcon={true} size="large">
+      <Modal
+        label={`Combos missing ${expandedGroup?.card.name}`}
+        open={expanded && !!expandedGroup}
+        onClose={() => setExpanded(false)}
+        closeIcon={true}
+        size="large"
+      >
         {expandedGroup && (
           <div className={styles.groupModalContent}>
             <Link

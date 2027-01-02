@@ -134,7 +134,7 @@ const Search: TransitionPage<Props> = ({ combos, page, bannedCombos, error, feat
           </>
         ) : (
           <>
-            <h1 className="sr-only">Search Results</h1>
+            {hasResults && <h1 className="sr-only">Search Results</h1>}
             <SearchMessage
               message={error ? '' : searchMessage}
               errors={error ?? ''}

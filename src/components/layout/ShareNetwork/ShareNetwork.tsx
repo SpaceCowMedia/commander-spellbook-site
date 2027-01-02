@@ -12,12 +12,14 @@ interface Props {
 
 const ShareNetwork: React.FC<Props> = ({ className, url, children, network, subject }) => {
   const id = `share-${subject.toLowerCase()}-tooltip-${network}`;
+  const label = `Share ${subject} on ${network}`;
   return (
     <>
       <ExternalLink
         data-tooltip-place="bottom"
         data-tooltip-id={id}
-        data-tooltip-content={`Share ${subject} on ${network}`}
+        data-tooltip-content={label}
+        aria-label={label}
         href={url}
         className={className}
       >

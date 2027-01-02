@@ -26,9 +26,8 @@ const ShareButtons: React.FC<Props> = ({ link, text, subject, analyticsCategory 
           subject={subject}
           analyticsCategory={analyticsCategory}
         >
-          <div className={`${styles.linkIcon} ${styles.copyIcon}`}>
-            <div className="sr-only">Copy to Clipboard</div>
-          </div>
+          <div className={`${styles.linkIcon} ${styles.copyIcon}`} />
+          <div className="sr-only">Copy {subject} Link to Clipboard</div>
         </CopyLinkButton>
         <ShareNetwork url={blueskyUrl} className={`button ${styles.shareNetwork}`} network="Bluesky" subject={subject}>
           <div className={`${styles.linkIcon} ${styles.blueskyIcon}`} />

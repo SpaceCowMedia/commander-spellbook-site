@@ -762,7 +762,12 @@ const FindMyCombos: React.FC = () => {
               )}
             </Swap>
           </section>
-          <Modal open={exportModalOpen} onClose={() => setExportModalOpen(false)} closeIcon={true}>
+          <Modal
+            label="Export combos to a file"
+            open={exportModalOpen}
+            onClose={() => setExportModalOpen(false)}
+            closeIcon={true}
+          >
             <h2>Select a file format to export combos</h2>
             <div className="flex flex-row gap-y-2">
               <button id="download-combos-txt-btn" type="button" className="button" onClick={handleExportCombosToText}>
@@ -773,11 +778,17 @@ const FindMyCombos: React.FC = () => {
               </button>
             </div>
           </Modal>
+          <p role="status" className="sr-only">
+            {results &&
+              !lookupInProgress &&
+              `${results.included.length} ${pluralize('combo', results.included.length)} found in your deck`}
+          </p>
           <Reveal>
             {currentlyParsedDeck && (
               <Swap id={showBracketTab ? 'tabs' : 'combos'}>
                 {showBracketTab ? (
                   <Tab
+                    label="Your deck"
                     tabs={[
                       {
                         title: (
