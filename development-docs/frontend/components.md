@@ -45,6 +45,18 @@ Corners follow the size of what they round: 12px (`rounded-xl`) for buttons, fie
 
 Nothing displayed changes suddenly: whatever appears, disappears, moves, resizes or changes look does it with a short CSS animation, and with a plain fade under reduced motion. `Reveal` opens and closes what is behind a condition, `Swap` crossfades between one thing and the next, or slides from one to the other, `LoadingLabel` turns the label of a button into a spinner and back, `FadingImage` fades in an image that arrives late, and `Checkbox` and `StyledSelect` stand in for the native controls, whose tick, text and list of options can't be animated. The whole policy, with which one to use when and how to review a page for it, is in `.claude/skills/smooth-changes/SKILL.md`.
 
+## Accessibility
+
+Every page works with the keyboard alone, with a screen reader, at 320px of width and in high contrast mode. `cypress/e2e/accessibility.cy.ts` runs axe on the main pages in both themes, which finds missing names, poor contrast and small targets. It can't tell whether the page makes sense, so walk through a new one with Tab as well. These take care of most of it:
+
+- `Field` ties a control of a form to its label and to the errors above it, and `ErrorMessage announced` reads out an error that answers a click.
+- `Modal`, `Tab` and `StyledSelect` take a `label`, which is what screen readers call them.
+- `pressable` makes a button of what can't be one, like words in a sentence that wrap with it. Anything else that is clicked is a `<button>`, or a `Link` if it has an address.
+- Icons are decoration. A control with just an icon takes an `aria-label`, and an image that repeats the text next to it takes `alt=""`.
+- What only shows on hover also shows on keyboard focus, and Escape closes it, as in `HoverPreview` and `CardTooltip`.
+- `text-danger` is too dark on dark backgrounds: pair it with `dark:text-secondary`.
+- An icon drawn with `mask`, or a bar made of a background color, disappears in high contrast mode unless it has `forced-color-adjust-none` or a `forced-colors:` color of its own.
+
 ## Logic
 
 Code without JSX lives in `src/lib`, which mirrors the component areas (`lib/card`, `lib/combo`, `lib/salt`…). Helpers that every area uses are grouped by what they do: `lib/charts`, `lib/http`, `lib/react` and `lib/text`. Site-wide modules like `viewTransitions` stay at the root of `lib`. Calls to external services live in `src/services`.
