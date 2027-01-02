@@ -33,7 +33,7 @@
 }
 
 .rule {
-  @apply -mx-3 grid scroll-mt-14 gap-3 border-t border-gray-200 px-3 py-5 md:grid-cols-[17rem_1fr] md:gap-6 dark:border-gray-700;
+  @apply -mx-3 grid scroll-mt-14 gap-3 border-t border-gray-200 px-3 py-5 transition-colors duration-500 md:grid-cols-[17rem_1fr] md:gap-6 dark:border-gray-700;
 
   p {
     @apply text-pretty;

@@ -36,7 +36,7 @@ const NavigationTransitionTypes: React.FC = () => {
       const turnsPage = type !== undefined && PAGE_TURNS.includes(type);
       if (turnsPage) {
         // Next scrolls to the top after rendering anyway; doing it first captures the old results where the new ones will be.
-        window.scrollTo(0, 0);
+        window.scrollTo({ top: 0, behavior: 'instant' });
       }
       // The view transition captures the old page as it is now, so the second print of it, for the sheet that turns,
       // has to be committed already. Any other navigation must not capture one left over from a turn still running.

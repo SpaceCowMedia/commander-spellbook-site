@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import Reveal from 'components/layout/Reveal/Reveal';
 import ArtCircle from 'components/card/ArtCircle/ArtCircle';
 import styles from './login.module.scss';
 import SpellbookHead from 'components/layout/SpellbookHead/SpellbookHead';
@@ -63,7 +64,7 @@ const Login: React.FC = () => {
         <ArtCircle cardName="Kethis, the Hidden Hand" className="m-auto md:block hidden" />
         <h1 className="heading-title">Logging in...</h1>
         <p className="text-center">You will be redirected automatically once the login is complete.</p>
-        {error && <p className="bg-red-100 p-3 rounded-sm border border-red-200">{error}</p>}
+        <Reveal>{error && <p className="bg-red-100 p-3 rounded-sm border border-red-200">{error}</p>}</Reveal>
       </div>
     </>
   );

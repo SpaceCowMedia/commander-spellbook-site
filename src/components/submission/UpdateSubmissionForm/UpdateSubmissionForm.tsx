@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import ArtCircle from 'components/card/ArtCircle/ArtCircle';
 import { useRouter } from 'next/router';
-import Loader from 'components/ui/Loader/Loader';
+import LoadingLabel from 'components/layout/LoadingLabel/LoadingLabel';
+import Reveal from 'components/layout/Reveal/Reveal';
+import Swap from 'components/layout/Swap/Swap';
 import ErrorMessage, { itemErrors, listLevelErrors } from 'components/submission/ErrorMessage/ErrorMessage';
 import { ComboSubmissionErrorType } from 'lib/submission/submissions';
 import normalizeQuotes from 'lib/text/normalizeQuotes';
@@ -19,6 +21,7 @@ import { apiConfiguration } from 'services/api.service';
 import VariantIdSubmission from 'components/submission/VariantIdSubmission/VariantIdSubmission';
 import { useDebounce } from 'use-debounce';
 import Icon from 'components/ui/Icon/Icon';
+import StyledSelect from 'components/ui/StyledSelect/StyledSelect';
 import SectionHeading from 'components/submission/SectionHeading/SectionHeading';
 import { formatDuration, httpErrorMessage, retryAfterSeconds } from 'lib/http/httpErrors';
 import useRowKeys from 'lib/react/useRowKeys';
@@ -273,125 +276,140 @@ const UpdateSubmissionForm: React.FC<Props> = ({ submission, comboId }) => {
     }
   };
 
-  if (success) {
-    return (
-      <div className="static-page">
-        <ArtCircle cardName="Arcane Teachings" className="m-auto md:block hidden" />
-        <h1 className="heading-title">Thanks for submitting an update suggestion!</h1>
-        <div className="flex justify-center">
-          <button className="button" onClick={() => router.reload()}>
-            Submit another update
-          </button>
-          <Link href="/my-update-submissions">
-            <button className="button">View my update submissions</button>
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="static-page">
       <ArtCircle cardName="Arcane Teachings" className="m-auto md:block hidden" />
-      <h1 className="heading-title">{submission ? 'Update Combo Update Submission' : 'Submit an Update'}</h1>
-      <p className="heading-subtitle mb-10">
-        Before {submission && 're-'}submitting an update, please read through our{' '}
-        <ExternalLink href="https://discord.com/channels/673601282946236417/1267907655683280952">FAQs</ExternalLink>
-      </p>
+      <Swap id={success ? 'thanks' : 'form'}>
+        {success ? (
+          <>
+            <h1 className="heading-title">Thanks for submitting an update suggestion!</h1>
+            <div className="flex justify-center">
+              <button className="button" onClick={() => router.reload()}>
+                Submit another update
+              </button>
+              <Link href="/my-update-submissions">
+                <button className="button">View my update submissions</button>
+              </Link>
+            </div>
+          </>
+        ) : (
+          <>
+            <h1 className="heading-title">{submission ? 'Update Combo Update Submission' : 'Submit an Update'}</h1>
+            <p className="heading-subtitle mb-10">
+              Before {submission && 're-'}submitting an update, please read through our{' '}
+              <ExternalLink href="https://discord.com/channels/673601282946236417/1267907655683280952">
+                FAQs
+              </ExternalLink>
+            </p>
 
-      {errorObj?.detail && <ErrorMessage>{errorObj.detail}</ErrorMessage>}
-      {errorObj?.nonFieldErrors && <ErrorMessage list={errorObj.nonFieldErrors} />}
+            <ErrorMessage>{errorObj?.detail}</ErrorMessage>
+            <ErrorMessage list={errorObj?.nonFieldErrors} />
 
-      <section className="submission-section">
-        <SectionHeading icon="tags" title="Update Kind" />
-        <ErrorMessage list={errorObj?.kind} />
-        <select className="field-input" value={kind} onChange={(e) => setKind(e.target.value as KindEnum)}>
-          <option value={KindEnum.Nw}>Combo{variants.length != 1 ? 's' : ''} Not Working</option>
-          <option value={KindEnum.Ii}>Incorrect Information</option>
-          <option value={KindEnum.Se}>Spelling/Grammar Error</option>
-          <option value={KindEnum.Wc}>Wrong Card</option>
-          <option value={KindEnum.Vg}>Variant Grouping</option>
-          <option value={KindEnum.Bc}>Bracket Classification</option>
-          <option value={KindEnum.O}>Other</option>
-        </select>
-        {kind === KindEnum.Bc && (
-          <p id="bracket-guide-hint" className="mt-2">
-            Before asking for another bracket, please read{' '}
-            <Link href="/brackets/" target="_blank">
-              how we classify brackets
-            </Link>
-            .
-          </p>
+            <section className="submission-section">
+              <SectionHeading icon="tags" title="Update Kind" />
+              <ErrorMessage list={errorObj?.kind} />
+              <StyledSelect
+                id="update-kind"
+                label="Update Kind"
+                selectBackgroundClassName="rounded-lg! border border-gray-300 transition-[border-color,box-shadow] *:rounded-lg *:outline-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 dark:border-gray-600"
+                value={kind}
+                options={[
+                  { value: KindEnum.Nw, label: `Combo${variants.length != 1 ? 's' : ''} Not Working` },
+                  { value: KindEnum.Ii, label: 'Incorrect Information' },
+                  { value: KindEnum.Se, label: 'Spelling/Grammar Error' },
+                  { value: KindEnum.Wc, label: 'Wrong Card' },
+                  { value: KindEnum.Vg, label: 'Variant Grouping' },
+                  { value: KindEnum.Bc, label: 'Bracket Classification' },
+                  { value: KindEnum.O, label: 'Other' },
+                ]}
+                onChange={(kind) => setKind(kind as KindEnum)}
+              />
+              <Reveal>
+                {kind === KindEnum.Bc && (
+                  <p id="bracket-guide-hint" className="mt-2">
+                    Before asking for another bracket, please read{' '}
+                    <Link href="/brackets/" target="_blank">
+                      how we classify brackets
+                    </Link>
+                    .
+                  </p>
+                )}
+              </Reveal>
+            </section>
+
+            <section className="submission-section">
+              <SectionHeading icon="hashtag" title="Combos displaying the issue(s)" count={variants.length} />
+              <ErrorMessage list={listLevelErrors(errorObj?.variants)} />
+              <div className="flex flex-col">
+                <Reveal>
+                  {variants.map((variant, index) => (
+                    <VariantIdSubmission
+                      variant={variant}
+                      onDelete={() => handleDeleteVariant(index)}
+                      onChange={(variant) => handleVariantChange(variant, index)}
+                      index={index}
+                      errors={itemErrors(errorObj?.variants, index)}
+                      key={variantKeys.keys[index]}
+                    />
+                  ))}
+                </Reveal>
+              </div>
+              <button className="add-button" onClick={handleAddVariant}>
+                <Icon name="plus" /> Add Combo
+              </button>
+            </section>
+
+            <section className="submission-section">
+              <SectionHeading icon="circleExclamation" title="Describe the problem" />
+              <ErrorMessage list={errorObj?.issue} />
+              <textarea
+                className="field-input min-h-24 resize-y"
+                placeholder="e.g. The combo doesn't work because..."
+                value={issue}
+                onChange={(e) => setIssue(normalizeQuotes(e.target.value))}
+              />
+            </section>
+
+            <section className="submission-section">
+              <SectionHeading icon="lightbulb" title="Propose a possible solution (optional)" />
+              <ErrorMessage list={errorObj?.solution} />
+              <textarea
+                className="field-input min-h-24 resize-y"
+                placeholder="e.g. You can fix the combo by..."
+                value={solution}
+                onChange={(e) => setSolution(normalizeQuotes(e.target.value))}
+              />
+            </section>
+
+            <section className="submission-section">
+              <SectionHeading icon="comments" title="Comments (optional)" />
+              <ErrorMessage list={errorObj?.comment} />
+              <textarea
+                className="field-input min-h-24 resize-y"
+                placeholder="Notes useful for editors that review your submission"
+                value={comment}
+                onChange={(e) => setComment(normalizeQuotes(e.target.value))}
+                maxLength={1024}
+              />
+            </section>
+
+            <div className="flex justify-center pt-2">
+              <button disabled={submitting} className="submit-button" onClick={handleSubmit}>
+                <LoadingLabel loading={submitting}>{submission ? 'Re-submit Update' : 'Submit Update'}</LoadingLabel>
+              </button>
+            </div>
+
+            <ErrorMessage>{errorObj?.detail}</ErrorMessage>
+            <ErrorMessage list={errorObj?.nonFieldErrors} />
+            <ErrorMessage>
+              {errorObj &&
+                !errorObj.nonFieldErrors &&
+                !errorObj.detail &&
+                'There were errors in your submission. Please fix the mistakes outlined above and resubmit.'}
+            </ErrorMessage>
+          </>
         )}
-      </section>
-
-      <section className="submission-section">
-        <SectionHeading icon="hashtag" title="Combos displaying the issue(s)" count={variants.length} />
-        <ErrorMessage list={listLevelErrors(errorObj?.variants)} />
-        <div className="flex flex-col">
-          {variants.map((variant, index) => (
-            <VariantIdSubmission
-              variant={variant}
-              onDelete={() => handleDeleteVariant(index)}
-              onChange={(variant) => handleVariantChange(variant, index)}
-              index={index}
-              errors={itemErrors(errorObj?.variants, index)}
-              key={variantKeys.keys[index]}
-            />
-          ))}
-        </div>
-        <button className="add-button" onClick={handleAddVariant}>
-          <Icon name="plus" /> Add Combo
-        </button>
-      </section>
-
-      <section className="submission-section">
-        <SectionHeading icon="circleExclamation" title="Describe the problem" />
-        <ErrorMessage list={errorObj?.issue} />
-        <textarea
-          className="field-input min-h-24 resize-y"
-          placeholder="e.g. The combo doesn't work because..."
-          value={issue}
-          onChange={(e) => setIssue(normalizeQuotes(e.target.value))}
-        />
-      </section>
-
-      <section className="submission-section">
-        <SectionHeading icon="lightbulb" title="Propose a possible solution (optional)" />
-        <ErrorMessage list={errorObj?.solution} />
-        <textarea
-          className="field-input min-h-24 resize-y"
-          placeholder="e.g. You can fix the combo by..."
-          value={solution}
-          onChange={(e) => setSolution(normalizeQuotes(e.target.value))}
-        />
-      </section>
-
-      <section className="submission-section">
-        <SectionHeading icon="comments" title="Comments (optional)" />
-        <ErrorMessage list={errorObj?.comment} />
-        <textarea
-          className="field-input min-h-24 resize-y"
-          placeholder="Notes useful for editors that review your submission"
-          value={comment}
-          onChange={(e) => setComment(normalizeQuotes(e.target.value))}
-          maxLength={1024}
-        />
-      </section>
-
-      <div className="flex justify-center pt-2">
-        <button disabled={submitting} className="submit-button" onClick={handleSubmit}>
-          {submitting ? <Loader /> : submission ? 'Re-submit Update' : 'Submit Update'}
-        </button>
-      </div>
-
-      {errorObj?.detail && <ErrorMessage>{errorObj.detail}</ErrorMessage>}
-      {errorObj?.nonFieldErrors && <ErrorMessage list={errorObj.nonFieldErrors} />}
-      {errorObj && !errorObj.nonFieldErrors && !errorObj.detail && (
-        <ErrorMessage>
-          There were errors in your submission. Please fix the mistakes outlined above and resubmit.
-        </ErrorMessage>
-      )}
+      </Swap>
     </div>
   );
 };

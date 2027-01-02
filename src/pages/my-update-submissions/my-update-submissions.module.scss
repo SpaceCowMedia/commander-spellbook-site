@@ -1,5 +1,7 @@
 @reference "../../styles/globals.css";
 
 .suggestionsWrapper {
-  @apply w-full flex flex-col gap-4 items-center;
+  --reveal-gap: 1rem;
+
+  @apply w-full flex flex-col gap-(--reveal-gap) items-center;
 }

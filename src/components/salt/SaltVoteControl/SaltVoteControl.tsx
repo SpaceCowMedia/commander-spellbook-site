@@ -5,6 +5,8 @@ import { apiConfiguration } from 'services/api.service';
 import useCookie from 'lib/react/useCookie';
 import { isVoteExpired, SaltVoteError, saltTier, saltVoteError } from 'lib/salt/salt';
 import Icon from 'components/ui/Icon/Icon';
+import Reveal from 'components/layout/Reveal/Reveal';
+import Swap from 'components/layout/Swap/Swap';
 import SaltSlider from 'components/salt/SaltSlider/SaltSlider';
 import styles from './saltVoteControl.module.scss';
 
@@ -27,6 +29,8 @@ const SaltVoteControl: React.FC<Props> = ({ combo, vote, onVoteChange }) => {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<SaltVoteError | null>(null);
   const loggedIn = !!jwt;
+  const loggedOut = cookieLoaded && !loggedIn;
+  const ready = loggedIn && voteLoaded;
   const votable = VOTABLE_STATUSES.includes(combo.status);
   const loginLink = `/login/?final=/combo/${combo.id}/`;
 
@@ -99,10 +103,7 @@ const SaltVoteControl: React.FC<Props> = ({ combo, vote, onVoteChange }) => {
     if (!votable) {
       return <p className={styles.note}>Voting opens once this combo is published.</p>;
     }
-    if (!cookieLoaded || (loggedIn && !voteLoaded)) {
-      return <SaltSlider id="salt-vote-slider" label="Your salt vote" value={null} onChange={() => {}} disabled />;
-    }
-    if (!loggedIn) {
+    if (loggedOut) {
       return (
         <div className={styles.login}>
           <p className={styles.note}>How unfun is this combo to play against? Log in to cast your vote.</p>
@@ -112,75 +113,91 @@ const SaltVoteControl: React.FC<Props> = ({ combo, vote, onVoteChange }) => {
         </div>
       );
     }
+    const submitLabel = vote === null ? 'Vote' : picked === vote.score ? 'Vote again' : 'Change vote';
     return (
-      <>
+      <div className={styles.voting}>
         <SaltSlider
           id="salt-vote-slider"
           label="Your salt vote"
           value={picked}
           onChange={setPicked}
           onConfirm={cast}
-          disabled={pending}
+          disabled={!ready || pending}
         />
-        <div className={styles.actions}>
-          <button
-            id="salt-vote-submit"
-            type="button"
-            className={styles.voteButton}
-            disabled={picked === null || pending}
-            onClick={cast}
-          >
-            {vote === null ? 'Vote' : picked === vote.score ? 'Vote again' : 'Change vote'}
-          </button>
-          {vote !== null && (
-            <button
-              id="salt-vote-retract"
-              type="button"
-              className={styles.retractButton}
-              disabled={pending}
-              onClick={retract}
-            >
-              Retract
-            </button>
+        <Reveal>
+          {ready && (
+            <div key="actions" className={styles.actions}>
+              <button
+                id="salt-vote-submit"
+                type="button"
+                className={styles.voteButton}
+                disabled={picked === null || pending}
+                onClick={cast}
+              >
+                <Swap inline id={submitLabel}>
+                  {submitLabel}
+                </Swap>
+              </button>
+              <Reveal inline>
+                {vote !== null && (
+                  <button
+                    id="salt-vote-retract"
+                    type="button"
+                    className={styles.retractButton}
+                    disabled={pending}
+                    onClick={retract}
+                  >
+                    Retract
+                  </button>
+                )}
+              </Reveal>
+            </div>
           )}
-        </div>
-        {vote !== null &&
-          (isVoteExpired(vote) ? (
-            <p id="salt-vote-status" className={styles.expired}>
-              <Icon name="triangleExclamation" className={styles.expiredIcon} />
-              <span>
-                You voted {vote.score} · {saltTier(vote.score)} on {formatDate(vote.updated)}, more than a year ago, so
-                your vote no longer counts. <strong>Vote again</strong> to make it count.
-              </span>
-            </p>
-          ) : (
-            <>
-              <p id="salt-vote-status" className={styles.status}>
-                You voted {vote.score} · {saltTier(vote.score)} on {formatDate(vote.updated)}.
-              </p>
-              <p className={styles.hint}>
-                Votes stop counting a year after they are cast or changed, so vote again to refresh yours.
-              </p>
-            </>
-          ))}
-      </>
+          {vote !== null && (
+            <div key="status" id="salt-vote-status">
+              <Swap id={`${vote.score} ${vote.updated.toDateString()}`}>
+                {isVoteExpired(vote) ? (
+                  <p className={styles.expired}>
+                    <Icon name="triangleExclamation" className={styles.expiredIcon} />
+                    <span>
+                      You voted {vote.score} · {saltTier(vote.score)} on {formatDate(vote.updated)}, more than a year
+                      ago, so your vote no longer counts. <strong>Vote again</strong> to make it count.
+                    </span>
+                  </p>
+                ) : (
+                  <>
+                    <p className={styles.status}>
+                      You voted {vote.score} · {saltTier(vote.score)} on {formatDate(vote.updated)}.
+                    </p>
+                    <p className={styles.hint}>
+                      Votes stop counting a year after they are cast or changed, so vote again to refresh yours.
+                    </p>
+                  </>
+                )}
+              </Swap>
+            </div>
+          )}
+        </Reveal>
+      </div>
     );
   };
 
   return (
     <div className={styles.control}>
       <h3 className={styles.heading}>Your vote</h3>
-      {renderVoting()}
-      {error && (
-        <p id="salt-vote-error" role="alert" className={styles.error}>
-          {error.message}{' '}
-          {error.loginRequired && (
-            <Link href={loginLink} className="font-bold">
-              Log in
-            </Link>
-          )}
-        </p>
-      )}
+      <Swap id={votable && loggedOut ? 'login' : 'voting'}>{renderVoting()}</Swap>
+      <Reveal>
+        {error && (
+          <p id="salt-vote-error" role="alert" className={styles.error}>
+            {error.message}{' '}
+            {error.loginRequired && (
+              <Link href={loginLink} className="font-bold">
+                Log in
+              </Link>
+            )}
+          </p>
+        )}
+      </Reveal>
       <Link href="/salt/" className={styles.queueLink}>
         Vote on more combos →
       </Link>

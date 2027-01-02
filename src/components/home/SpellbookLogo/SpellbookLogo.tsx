@@ -8,7 +8,9 @@ const SpellbookLogo: React.FC = () => {
         <ViewTransition name={SITE_LOGO} share={LOGO_DOCK} default="none">
           <img
             src="/images/logo.svg"
-            className="h-32 inline-block md:h-48 lg:h-56"
+            width="569"
+            height="598"
+            className="w-auto h-32 inline-block md:h-48 lg:h-56"
             alt="Commander Spellbook Logo"
             aria-hidden="true"
           />
@@ -18,7 +20,9 @@ const SpellbookLogo: React.FC = () => {
         <h1 className="sr-only">Commander Spellbook</h1>
         <img
           src="/images/title.svg"
-          className="h-32 inline-block md:h-48 lg:h-56"
+          width="2042"
+          height="598"
+          className="w-auto h-32 inline-block md:h-48 lg:h-56"
           alt="Commander Spellbook"
           aria-hidden="true"
         />

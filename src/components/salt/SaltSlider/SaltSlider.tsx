@@ -2,6 +2,7 @@ import React, { CSSProperties, useRef } from 'react';
 import styles from './saltSlider.module.scss';
 import { MAX_SALT, SALT_LEVELS, saltTier } from 'lib/salt/salt';
 import Icon from 'components/ui/Icon/Icon';
+import Swap from 'components/layout/Swap/Swap';
 import classNames from 'lib/react/classNames';
 
 interface Props {
@@ -46,14 +47,16 @@ const SaltSlider: React.FC<Props> = ({ id, label, value, onChange, onConfirm, di
       style={{ '--value': position } as CSSProperties}
     >
       <div className={styles.readout} aria-hidden="true">
-        {value === null ? (
-          <span className={styles.prompt}>Slide or tap to rate</span>
-        ) : (
-          <span key={value} className={styles.reading}>
-            <span className={styles.score}>{value}</span>
-            <span className={styles.tier}>{saltTier(value)}</span>
-          </span>
-        )}
+        <Swap inline id={value ?? 'unset'}>
+          {value === null ? (
+            <span className={styles.prompt}>Slide or tap to rate</span>
+          ) : (
+            <span className={styles.reading}>
+              <span className={styles.score}>{value}</span>
+              <span className={styles.tier}>{saltTier(value)}</span>
+            </span>
+          )}
+        </Swap>
       </div>
       <div className={styles.control}>
         <input

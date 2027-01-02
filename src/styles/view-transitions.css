@@ -634,7 +634,11 @@
   }
 }
 
-/* A new theme spreads in a circle from the corner of the header, over the old one. */
+/* A new theme spreads in a circle from the corner of the header, over the old one, and nothing in it is still changing. */
+:root:active-view-transition-type(theme) :is(*, ::before, ::after) {
+  transition: none !important;
+}
+
 :root:active-view-transition-type(theme)::view-transition-old(root) {
   display: block;
   animation: none;

@@ -1,4 +1,5 @@
 import ErrorBase from 'components/layout/ErrorBase/ErrorBase';
+import Swap from 'components/layout/Swap/Swap';
 import SpellbookHead from 'components/layout/SpellbookHead/SpellbookHead';
 import styles from './httpErrorPage.module.scss';
 import React, { useEffect, useState } from 'react';
@@ -101,6 +102,9 @@ const ERROR_TEMPLATES: Record<number, ErrorTemplate> = {
   504: TIMED_OUT,
 };
 
+// The part of a message that counts down
+const TIME_LEFT = /(\d+ (?:second|minute)s?)/;
+
 interface Props {
   status: number;
   // Seconds to wait before trying again, holding the retry back until then
@@ -110,7 +114,7 @@ interface Props {
 const HttpErrorPage: React.FC<Props> = ({ status, retryAfter }) => {
   const router = useRouter();
   const template = ERROR_TEMPLATES[status] ?? SERVER_ERROR;
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState<number>();
   const [secondsLeft, setSecondsLeft] = useState(retryAfter ?? 0);
 
   useEffect(() => {
@@ -125,7 +129,7 @@ const HttpErrorPage: React.FC<Props> = ({ status, retryAfter }) => {
     return () => clearTimeout(timeout);
   }, [secondsLeft]);
 
-  const [artClassName, flavor] = template.arts[index];
+  const [artClassName, flavor] = template.arts[index ?? 0];
   const canRetry = status === 408 || status === 429 || status >= 500;
   const waiting = secondsLeft > 0;
 
@@ -141,8 +145,29 @@ const HttpErrorPage: React.FC<Props> = ({ status, retryAfter }) => {
         title={`Commander Spellbook: ${template.title}`}
         description={apiErrorMessage(status, retryAfter ?? undefined)}
       />
-      <ErrorBase mainMessage={template.title} subMessage={flavor} containerClassName={artClassName}>
-        {message && <p className={styles.message}>{message}</p>}
+      <ErrorBase
+        mainMessage={template.title}
+        subMessage={flavor}
+        artClassName={artClassName}
+        picked={index !== undefined}
+      >
+        {message && (
+          <div className={styles.message}>
+            <Swap id={String(waiting)}>
+              <p>
+                {message.split(TIME_LEFT).map((part, index) =>
+                  index % 2 ? (
+                    <Swap key={index} inline id={part}>
+                      {part}
+                    </Swap>
+                  ) : (
+                    part
+                  ),
+                )}
+              </p>
+            </Swap>
+          </div>
+        )}
         {status === 401 && (
           <Link href={`/login?final=${encodeURIComponent(router.asPath)}`} className={`button ${styles.button}`}>
             Log In

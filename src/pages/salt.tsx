@@ -12,9 +12,12 @@ import CardZones from 'components/combo/CardZones/CardZones';
 import TextWithMagicSymbol from 'components/symbols/TextWithMagicSymbol/TextWithMagicSymbol';
 import Loader from 'components/ui/Loader/Loader';
 import Icon from 'components/ui/Icon/Icon';
+import Reveal from 'components/layout/Reveal/Reveal';
+import Swap from 'components/layout/Swap/Swap';
 import SaltSlider from 'components/salt/SaltSlider/SaltSlider';
 import { comboTitleToText } from 'lib/comboTitle';
 import classNames from 'lib/react/classNames';
+import { getFaceImages } from 'lib/card/faces';
 import { apiConfiguration } from 'services/api.service';
 import useCookie from 'lib/react/useCookie';
 import { MAX_SALT, SaltVoteError, saltVoteError } from 'lib/salt/salt';
@@ -73,6 +76,7 @@ const SaltVoting: React.FC = () => {
   const requesting = useRef(false);
   const unpopularOffset = useRef(0);
   const focusNextCombo = useRef(false);
+  const loadedFaces = useRef(new Set<string>());
   const current = queue[0];
   const previous = passed.at(-1);
   const score = picked ?? (current && scores[current.id]) ?? null;
@@ -140,12 +144,15 @@ const SaltVoting: React.FC = () => {
 
   const upcoming = queue[1];
   useEffect(() => {
-    upcoming?.uses.forEach(({ card }) => {
-      if (card.imageUriFrontNormal) {
-        new Image().src = card.imageUriFrontNormal;
-      }
-    });
-  }, [upcoming?.id]);
+    [current, upcoming]
+      .flatMap((combo) => combo?.uses ?? [])
+      .flatMap(({ card }) => getFaceImages(card))
+      .forEach((face) => {
+        const image = new Image();
+        image.onload = () => loadedFaces.current.add(face);
+        image.src = face;
+      });
+  }, [current?.id, upcoming?.id]);
 
   useEffect(() => {
     if (current && focusNextCombo.current) {
@@ -266,7 +273,11 @@ const SaltVoting: React.FC = () => {
           {combo.uses.map((use) => (
             <div key={use.card.id} className={styles.card}>
               <CardTooltip card={use.card} faceToShow={use.usedFace} disableTapPreview>
-                <CardImage card={use.card} usedFace={use.usedFace} />
+                <CardImage
+                  card={use.card}
+                  usedFace={use.usedFace}
+                  faceUp={getFaceImages(use.card).every((face) => loadedFaces.current.has(face))}
+                />
               </CardTooltip>
               {use.quantity > 1 && <span className={styles.quantity}>×{use.quantity}</span>}
               <CardZones card={use} className={styles.zones} />
@@ -314,20 +325,22 @@ const SaltVoting: React.FC = () => {
                 onConfirm={vote}
                 disabled={pending}
               />
-              {voteError && (
-                <p id="salt-voting-error" role="alert" className={styles.error}>
-                  {voteError.message}{' '}
-                  {voteError.loginRequired && (
-                    <Link
-                      href="/login/?final=/salt/"
-                      className="font-bold"
-                      onClick={() => rememberComboToResume(combo)}
-                    >
-                      Log in
-                    </Link>
-                  )}
-                </p>
-              )}
+              <Reveal>
+                {voteError && (
+                  <p id="salt-voting-error" role="alert" className={styles.error}>
+                    {voteError.message}{' '}
+                    {voteError.loginRequired && (
+                      <Link
+                        href="/login/?final=/salt/"
+                        className="font-bold"
+                        onClick={() => rememberComboToResume(combo)}
+                      >
+                        Log in
+                      </Link>
+                    )}
+                  </p>
+                )}
+              </Reveal>
               <div className={styles.actions}>
                 <button
                   id="salt-voting-back"
@@ -392,6 +405,8 @@ const SaltVoting: React.FC = () => {
     );
   };
 
+  const shown = current ? 'combo' : loadError ? 'error' : caughtUp && !fetching ? 'caught-up' : 'loading';
+
   const renderState = () => {
     if (current) {
       return renderCombo(current);
@@ -446,18 +461,29 @@ const SaltVoting: React.FC = () => {
           <Link href="/search/?sort=salt&order=desc">saltiest combos</Link>, or search them with the{' '}
           <Link href="/syntax-guide/#salt">salt keyword</Link>.
         </p>
-        {foolsDay && (
-          <p id="salt-voting-fools-day" className={styles.foolsDay}>
-            <Icon name="masks" /> Happy April Fools! Today's queue serves the least popular combos.
-          </p>
-        )}
-        <NewTabContext value>{renderState()}</NewTabContext>
+        <Reveal>
+          {foolsDay && (
+            <p id="salt-voting-fools-day" className={styles.foolsDay}>
+              <Icon name="masks" /> Happy April Fools! Today's queue serves the least popular combos.
+            </p>
+          )}
+        </Reveal>
+        <NewTabContext value>
+          <Swap id={shown}>{renderState()}</Swap>
+        </NewTabContext>
         <p id="salt-voting-tally" className={styles.tally} aria-live="polite">
-          {voted} voted · {skipped} skipped
+          <Swap inline id={voted}>
+            {voted}
+          </Swap>{' '}
+          voted ·{' '}
+          <Swap inline id={skipped}>
+            {skipped}
+          </Swap>{' '}
+          skipped
           <span className={styles.shortcuts} aria-hidden="true">
-            {loggedIn
-              ? ` · keys 0–${MAX_SALT} pick a score, Enter votes, S skips, Backspace goes back`
-              : ' · S skips, Backspace goes back'}
+            {' · '}
+            <Reveal inline>{loggedIn && <span>keys 0–{MAX_SALT} pick a score, Enter votes,</span>}</Reveal> S skips,
+            Backspace goes back
           </span>
         </p>
       </div>

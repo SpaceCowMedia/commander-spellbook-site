@@ -147,7 +147,7 @@ const SearchBar: React.FC<Props> = ({ onHomepage, className }) => {
         />
 
         {!onHomepage && (
-          <div className="flex flex-row-reverse md:flex-row items-center desktopMenu">
+          <div className="flex shrink-0 flex-row-reverse md:flex-row items-center desktopMenu">
             <button
               id="search-bar-menu-button"
               type="button"
@@ -160,7 +160,7 @@ const SearchBar: React.FC<Props> = ({ onHomepage, className }) => {
               <div className="sr-only">Menu</div>
             </button>
 
-            <span className={`text-white mr-2`}>
+            <span className="shrink-0 text-white mr-2">
               <ThemeSelector />
             </span>
             <Link href="/advanced-search/" className={`hidden md:flex ${styles.menuLink}`}>

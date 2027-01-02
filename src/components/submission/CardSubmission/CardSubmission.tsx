@@ -1,6 +1,5 @@
 import AutocompleteInput from 'components/search/AutocompleteInput/AutocompleteInput';
 import { useEffect, useRef, useState } from 'react';
-import Select, { MultiValue } from 'react-select';
 import {
   Card,
   CardDetail,
@@ -15,7 +14,11 @@ import {
 import { useDebounce } from 'use-debounce';
 import TemplateCard from 'components/card/TemplateCard/TemplateCard';
 import ErrorMessage, { unhandledErrors } from 'components/submission/ErrorMessage/ErrorMessage';
+import Reveal from 'components/layout/Reveal/Reveal';
+import Swap from 'components/layout/Swap/Swap';
+import ZoneSelect from './ZoneSelect/ZoneSelect';
 import CardImage from 'components/card/CardImage/CardImage';
+import Checkbox from 'components/ui/Checkbox/Checkbox';
 import Icon from 'components/ui/Icon/Icon';
 import { ComboSubmissionErrorType } from 'lib/submission/submissions';
 import normalizeQuotes from 'lib/text/normalizeQuotes';
@@ -27,15 +30,6 @@ import freeCastingCardName from 'lib/submission/freeCastingCardName';
 import { apiConfiguration } from 'services/api.service';
 
 const CARD_GROUPS_SEARCH_LIMIT = 20;
-
-const ZONE_OPTIONS = [
-  { value: 'H', label: 'Hand' },
-  { value: 'B', label: 'Battlefield' },
-  { value: 'G', label: 'Graveyard' },
-  { value: 'L', label: 'Library' },
-  { value: 'E', label: 'Exile' },
-  { value: 'C', label: 'Command Zone' },
-];
 
 // Card names of multi faced cards are stored as "Front Face // Back Face", while users usually type the front face only
 function frontFaceName(name: string) {
@@ -277,8 +271,7 @@ const CardSubmission = ({
     ...cardOrTemplate.zoneLocations.map((zone) => ZONE_STATE_FIELDS[zone]).filter(Boolean),
   ]);
 
-  const handleZoneChange = (zoneLocations: MultiValue<{ value: string; label: string }>) => {
-    const newZoneList = zoneLocations.map((zone) => ZoneLocationsEnum[zone.value as keyof typeof ZoneLocationsEnum]);
+  const handleZoneChange = (newZoneList: ZoneLocationsEnum[]) => {
     onChange({
       ...cardOrTemplate,
       zoneLocations: newZoneList,
@@ -307,7 +300,7 @@ const CardSubmission = ({
   };
 
   return (
-    <div className="submission-panel space-y-3">
+    <div className="submission-panel space-y-3 [--reveal-gap:--spacing(3)]">
       <ErrorMessage list={otherErrors} />
       {template && (
         <>
@@ -322,7 +315,6 @@ const CardSubmission = ({
               templateAutocomplete={true}
               inputId={index.toString()}
               placeholder="Search for a template (ex: 'Creature with haste') or type in a new one..."
-              // hasError={!!input.error}
               useValueForInput
               acceptsAnyText
               maxLength={256}
@@ -339,14 +331,18 @@ const CardSubmission = ({
             />
             <ScryfallQueryHelp />
           </div>
-          {scryfallQuery.trim() && queryError && <ErrorMessage>{queryError}</ErrorMessage>}
-          {scryfallQuery.trim() && validQuery === debouncedQuery.trim() && templateForPreview && (
-            <div className="flex justify-center pt-2">
-              <div className="w-64 max-w-full">
-                <TemplateCard key={debouncedQuery.trim()} template={templateForPreview} />
-              </div>
-            </div>
-          )}
+          <ErrorMessage>{scryfallQuery.trim() && queryError}</ErrorMessage>
+          <Reveal>
+            {scryfallQuery.trim() && validQuery === debouncedQuery.trim() && templateForPreview && (
+              <Swap id={validQuery}>
+                <div className="flex justify-center pt-2">
+                  <div className="w-64 max-w-full">
+                    <TemplateCard template={templateForPreview} />
+                  </div>
+                </div>
+              </Swap>
+            )}
+          </Reveal>
         </>
       )}
 
@@ -364,61 +360,68 @@ const CardSubmission = ({
               cardAutocomplete={true}
               inputId={index.toString()}
               placeholder="Search for a card..."
-              // hasError={!!input.error}
               useValueForInput
               acceptsAnyText
               maxLength={256}
             />
           </div>
-          {previewCard && (
-            <div className="flex justify-center pt-2">
-              <div className="w-64 max-w-full">
-                <CardImage card={previewCard} />
-              </div>
-            </div>
-          )}
-          {onReplaceWithTemplate && cardGroups && cardGroups.groups.length > 0 && (
-            <Alert type="info" icon="template" title="This card is part of a generic card replacement list">
-              <p>
-                {cardGroups.cardName} is part of{' '}
-                {cardGroups.groups.length > 1
-                  ? 'these generic card replacement lists'
-                  : 'a generic card replacement list'}
-                . If your combo works with any card of the list, submitting the list instead of the specific card makes
-                the combo cover all of them. Do you want to submit this combo with{' '}
-                {cardGroups.groups.length > 1 ? 'one of these' : 'it'} instead?
-              </p>
-              <div className="flex flex-wrap gap-2 pt-2">
-                {cardGroups.groups.map((cardGroup) => {
-                  const alreadySubmitted = isSubmittedTemplate(cardGroup.name, submittedTemplateNames);
-                  return (
-                    <button
-                      key={cardGroup.key}
-                      className="flex items-center gap-2 rounded-lg border border-primary/50 px-3 py-1 text-sm font-bold text-link transition-colors hover:bg-primary/10 disabled:cursor-not-allowed disabled:border-gray-300 disabled:text-gray-400 disabled:hover:bg-transparent dark:text-primary dark:disabled:border-gray-600 dark:disabled:text-gray-500"
-                      onClick={() => onReplaceWithTemplate(cardGroup)}
-                      disabled={alreadySubmitted}
-                      title={
-                        alreadySubmitted
-                          ? 'This generic card is already part of this combo'
-                          : 'Replace this card with the generic card replacement list'
-                      }
-                    >
-                      <Icon name={alreadySubmitted ? 'check' : 'template'} /> {cardGroup.name}
-                    </button>
-                  );
-                })}
-              </div>
-            </Alert>
-          )}
-          {freeCastingCard && (
-            <Alert type="warning" icon="triangleExclamation" title="This card is not accepted as a source of mana">
-              <p>
-                This combo might be denied because it uses {freeCastingCard}, a card that is not accepted in submissions
-                when used as an alternative to having infinite mana. It is still accepted when it matters for something
-                else, such as its mana cost or its mana value.
-              </p>
-            </Alert>
-          )}
+          <Reveal>
+            {previewCard && (
+              <Swap key="preview" id={previewCard.id}>
+                <div className="flex justify-center pt-2">
+                  <div className="w-64 max-w-full">
+                    <CardImage card={previewCard} />
+                  </div>
+                </div>
+              </Swap>
+            )}
+            {onReplaceWithTemplate && cardGroups && cardGroups.groups.length > 0 && (
+              <Swap key="groups" id={cardGroups.cardName} className="-mb-3">
+                <Alert type="info" icon="template" title="This card is part of a generic card replacement list">
+                  <p>
+                    {cardGroups.cardName} is part of{' '}
+                    {cardGroups.groups.length > 1
+                      ? 'these generic card replacement lists'
+                      : 'a generic card replacement list'}
+                    . If your combo works with any card of the list, submitting the list instead of the specific card
+                    makes the combo cover all of them. Do you want to submit this combo with{' '}
+                    {cardGroups.groups.length > 1 ? 'one of these' : 'it'} instead?
+                  </p>
+                  <div className="flex flex-wrap gap-2 pt-2">
+                    {cardGroups.groups.map((cardGroup) => {
+                      const alreadySubmitted = isSubmittedTemplate(cardGroup.name, submittedTemplateNames);
+                      return (
+                        <button
+                          key={cardGroup.key}
+                          className="flex items-center gap-2 rounded-lg border border-primary/50 px-3 py-1 text-sm font-bold text-link transition-colors hover:bg-primary/10 disabled:cursor-not-allowed disabled:border-gray-300 disabled:text-gray-400 disabled:hover:bg-transparent dark:text-primary dark:disabled:border-gray-600 dark:disabled:text-gray-500"
+                          onClick={() => onReplaceWithTemplate(cardGroup)}
+                          disabled={alreadySubmitted}
+                          title={
+                            alreadySubmitted
+                              ? 'This generic card is already part of this combo'
+                              : 'Replace this card with the generic card replacement list'
+                          }
+                        >
+                          <Icon name={alreadySubmitted ? 'check' : 'template'} /> {cardGroup.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </Alert>
+              </Swap>
+            )}
+            {freeCastingCard && (
+              <Swap key="free-casting" id={freeCastingCard} className="-mb-3">
+                <Alert type="warning" icon="triangleExclamation" title="This card is not accepted as a source of mana">
+                  <p>
+                    This combo might be denied because it uses {freeCastingCard}, a card that is not accepted in
+                    submissions when used as an alternative to having infinite mana. It is still accepted when it
+                    matters for something else, such as its mana cost or its mana value.
+                  </p>
+                </Alert>
+              </Swap>
+            )}
+          </Reveal>
         </>
       )}
 
@@ -428,98 +431,62 @@ const CardSubmission = ({
       <div className="field-group">
         <label className="field-label">Zone(s)</label>
         <ErrorMessage list={errors?.zoneLocations} />
-        <Select
-          placeholder="Select one or more zones that the card must be in..."
-          isMulti
-          options={ZONE_OPTIONS}
-          onChange={handleZoneChange}
-          value={cardOrTemplate.zoneLocations.map(
-            (zone) =>
-              ZONE_OPTIONS.find((z) => z.value === zone) || {
-                value: 'N/A',
-                label: 'N/A',
-              },
-          )}
-          className="inputControl"
-          styles={{
-            control: (base) => ({
-              ...base,
-              background: 'inherit',
-            }),
-            menu: (base) => ({
-              ...base,
-              background: 'inherit',
-            }),
-            option: (base, state) => ({
-              ...base,
-              background: state.isFocused ? '#888888' : 'inherit',
-              color: 'inherit',
-            }),
-          }}
-        />
+        <ZoneSelect value={cardOrTemplate.zoneLocations} onChange={handleZoneChange} />
       </div>
 
-      {cardOrTemplate.zoneLocations.includes(ZoneLocationsEnum.E) && (
-        <div className="field-group">
-          <label className="field-label">Exile State (optional)</label>
-          <ErrorMessage list={errors?.exileCardState} />
-          <input
-            className="field-input"
-            value={cardOrTemplate.exileCardState}
-            onChange={(e) => onChange({ ...cardOrTemplate, exileCardState: normalizeQuotes(e.target.value) })}
-            placeholder="Exile state (ex: Exiled by...)"
-          />
-        </div>
-      )}
+      <Reveal>
+        {cardOrTemplate.zoneLocations.includes(ZoneLocationsEnum.E) && (
+          <div key="exile">
+            <label className="field-label">Exile State (optional)</label>
+            <ErrorMessage list={errors?.exileCardState} />
+            <input
+              className="field-input"
+              value={cardOrTemplate.exileCardState}
+              onChange={(e) => onChange({ ...cardOrTemplate, exileCardState: normalizeQuotes(e.target.value) })}
+              placeholder="Exile state (ex: Exiled by...)"
+            />
+          </div>
+        )}
 
-      {cardOrTemplate.zoneLocations.includes(ZoneLocationsEnum.G) && (
-        <div className="field-group">
-          <label className="field-label">Graveyard State (optional)</label>
-          <ErrorMessage list={errors?.graveyardCardState} />
-          <input
-            className="field-input"
-            value={cardOrTemplate.graveyardCardState}
-            onChange={(e) =>
-              onChange({
-                ...cardOrTemplate,
-                graveyardCardState: normalizeQuotes(e.target.value),
-              })
-            }
-            placeholder="Graveyard state (ex: Entered the graveyard this turn)"
-          />
-        </div>
-      )}
+        {cardOrTemplate.zoneLocations.includes(ZoneLocationsEnum.G) && (
+          <div key="graveyard">
+            <label className="field-label">Graveyard State (optional)</label>
+            <ErrorMessage list={errors?.graveyardCardState} />
+            <input
+              className="field-input"
+              value={cardOrTemplate.graveyardCardState}
+              onChange={(e) => onChange({ ...cardOrTemplate, graveyardCardState: normalizeQuotes(e.target.value) })}
+              placeholder="Graveyard state (ex: Entered the graveyard this turn)"
+            />
+          </div>
+        )}
 
-      {cardOrTemplate.zoneLocations.includes(ZoneLocationsEnum.L) && (
-        <div className="field-group">
-          <label className="field-label">Library State (optional)</label>
-          <ErrorMessage list={errors?.libraryCardState} />
-          <input
-            className="field-input"
-            value={cardOrTemplate.libraryCardState}
-            onChange={(e) => onChange({ ...cardOrTemplate, libraryCardState: normalizeQuotes(e.target.value) })}
-            placeholder="Library state (ex: On the top of your library)"
-          />
-        </div>
-      )}
+        {cardOrTemplate.zoneLocations.includes(ZoneLocationsEnum.L) && (
+          <div key="library">
+            <label className="field-label">Library State (optional)</label>
+            <ErrorMessage list={errors?.libraryCardState} />
+            <input
+              className="field-input"
+              value={cardOrTemplate.libraryCardState}
+              onChange={(e) => onChange({ ...cardOrTemplate, libraryCardState: normalizeQuotes(e.target.value) })}
+              placeholder="Library state (ex: On the top of your library)"
+            />
+          </div>
+        )}
 
-      {cardOrTemplate.zoneLocations.includes(ZoneLocationsEnum.B) && (
-        <div className="field-group">
-          <label className="field-label">Battlefield State (optional)</label>
-          <ErrorMessage list={errors?.battlefieldCardState} />
-          <input
-            className="field-input"
-            value={cardOrTemplate.battlefieldCardState}
-            onChange={(e) =>
-              onChange({
-                ...cardOrTemplate,
-                battlefieldCardState: normalizeQuotes(e.target.value),
-              })
-            }
-            placeholder="Battlefield state (ex: Untapped)"
-          />
-        </div>
-      )}
+        {cardOrTemplate.zoneLocations.includes(ZoneLocationsEnum.B) && (
+          <div key="battlefield">
+            <label className="field-label">Battlefield State (optional)</label>
+            <ErrorMessage list={errors?.battlefieldCardState} />
+            <input
+              className="field-input"
+              value={cardOrTemplate.battlefieldCardState}
+              onChange={(e) => onChange({ ...cardOrTemplate, battlefieldCardState: normalizeQuotes(e.target.value) })}
+              placeholder="Battlefield state (ex: Untapped)"
+            />
+          </div>
+        )}
+      </Reveal>
 
       <ErrorMessage list={errors?.quantity} />
       <ErrorMessage list={errors?.mustBeCommander} />
@@ -546,17 +513,10 @@ const CardSubmission = ({
           className="flex cursor-pointer select-none items-center gap-2 font-bold"
           htmlFor={`commander-checkbox-${template ? 't' : 'c'}-${index}`}
         >
-          <input
-            className="h-4 w-4 cursor-pointer accent-primary"
+          <Checkbox
             id={`commander-checkbox-${template ? 't' : 'c'}-${index}`}
-            checked={cardOrTemplate.mustBeCommander}
-            onChange={() =>
-              onChange({
-                ...cardOrTemplate,
-                mustBeCommander: !cardOrTemplate.mustBeCommander,
-              })
-            }
-            type="checkbox"
+            checked={!!cardOrTemplate.mustBeCommander}
+            onChange={(mustBeCommander) => onChange({ ...cardOrTemplate, mustBeCommander })}
           />
           Must be commander?
         </label>

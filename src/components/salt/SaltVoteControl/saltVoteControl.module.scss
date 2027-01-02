@@ -1,7 +1,10 @@
 @reference "../../../styles/globals.css";
 
-.control {
-  @apply flex flex-col gap-2;
+.control,
+.voting {
+  --reveal-gap: 0.5rem;
+
+  @apply flex flex-col gap-(--reveal-gap);
 }
 
 .heading {
@@ -17,7 +20,9 @@
 }
 
 .actions {
-  @apply mt-1 flex items-center gap-3;
+  --reveal-gap: 0.75rem;
+
+  @apply mt-1 flex items-center gap-(--reveal-gap);
 }
 
 .voteButton {
@@ -25,7 +30,7 @@
 }
 
 .retractButton {
-  @apply cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold text-gray-600 underline decoration-dotted underline-offset-4 transition-colors hover:text-danger disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-300;
+  @apply cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold text-gray-600 underline decoration-dotted underline-offset-4 transition-[color,opacity] hover:text-danger disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-300;
 }
 
 .status {
@@ -33,7 +38,7 @@
 }
 
 .hint {
-  @apply -mt-1 text-xs text-gray-500 dark:text-gray-400;
+  @apply mt-1 text-xs text-gray-500 dark:text-gray-400;
 }
 
 .expired {

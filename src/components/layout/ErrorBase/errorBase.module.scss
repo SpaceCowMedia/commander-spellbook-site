@@ -1,5 +1,13 @@
 @reference "../../../styles/globals.css";
 
+.art {
+  @apply absolute inset-0 bg-center bg-cover opacity-0 transition-opacity duration-500;
+}
+
+.loaded {
+  @apply opacity-100;
+}
+
 .heroTitle,
 .heroSubtitle {
   animation: 3s appear;

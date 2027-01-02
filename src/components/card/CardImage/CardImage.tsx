@@ -16,13 +16,15 @@ interface Props {
   className?: string;
   edible?: boolean;
   linkToEdhrec?: boolean;
+  /* Its images are loaded already, so there is no wait to cover with the back of the card. */
+  faceUp?: boolean;
 }
 
 function isLoaded(e: HTMLImageElement) {
   return e.complete && e.naturalHeight !== 0;
 }
 
-const CardImage: React.FC<Props> = ({ card, usedFace, className, edible, linkToEdhrec }: Props) => {
+const CardImage: React.FC<Props> = ({ card, usedFace, className, edible, linkToEdhrec, faceUp }: Props) => {
   const foolsDay = useFoolsDay();
   const { rootProps, frontClassName, backClassName } = useEdibleCard(!!edible);
   const plainCardBack = foolsDay ? weatheredCardBack.src : cardBack.src;
@@ -32,9 +34,9 @@ const CardImage: React.FC<Props> = ({ card, usedFace, className, edible, linkToE
   const frontImageRef = useRef<HTMLImageElement>(null);
   const [frontLoaded, setFrontLoaded] = useState(false);
   const backImageRef = useRef<HTMLImageElement>(null);
-  const [backFacing, setBackFacing] = useState(!showsUsedBackFace);
+  const [backFacing, setBackFacing] = useState(faceUp ? showsUsedBackFace : !showsUsedBackFace);
   const [rotated, setRotated] = useState(false);
-  const [readyToReveal, setReadyToReveal] = useState(false);
+  const [readyToReveal, setReadyToReveal] = useState(!!faceUp);
 
   const linked = (image: React.ReactElement) => (
     <CardLink className="relative" card={card} disableMobileSingleClickAsPreview={true} linkToEdhrec={linkToEdhrec}>

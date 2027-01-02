@@ -1,6 +1,8 @@
 import { VariantSuggestion, VariantSuggestionsApi, SuggestionStatusEnum } from '@space-cow-media/spellbook-client';
 import Link from 'next/link';
 import React, { useEffect, useState } from 'react';
+import Reveal from 'components/layout/Reveal/Reveal';
+import Swap from 'components/layout/Swap/Swap';
 import Icon from 'components/ui/Icon/Icon';
 import Modal from 'components/layout/Modal/Modal';
 import { apiConfiguration } from 'services/api.service';
@@ -20,9 +22,6 @@ const ComboSubmissionItem: React.FC<Props> = ({ submission: initialSubmission })
     setCreatedAt(submission.created.toLocaleString());
   }, [submission]);
 
-  if (deleted) {
-    return false;
-  }
   const configuration = apiConfiguration();
   const suggestionsApi = new VariantSuggestionsApi(configuration);
 
@@ -64,61 +63,78 @@ const ComboSubmissionItem: React.FC<Props> = ({ submission: initialSubmission })
   };
 
   return (
-    <li className="submission-card">
-      <div className="min-w-0 flex-1 space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="submission-card-title">Combo Submission #{submission.id}</h2>
-          <StatusBadge status={submission.status} />
-        </div>
-        <div>
-          <div className="submission-field-label">Cards</div>
-          <TextWithMagicSymbol text={submissionIngredients} />
-        </div>
-        <div>
-          <div className="submission-field-label">Results</div>
-          <TextWithMagicSymbol text={submissionResults} />
-        </div>
-        <div className="text-sm text-gray-500 dark:text-gray-400">Created {createdAt}</div>
-      </div>
-      {submission.status == SuggestionStatusEnum.N && (
-        <div className="flex shrink-0 gap-2">
-          <Link
-            href={`/my-submissions/${submission.id}`}
-            className="icon-button border-2 border-primary text-link hover:bg-primary hover:text-white dark:text-primary"
-            title="Edit this submission"
-          >
-            <Icon name="pencil" />
-          </Link>
-          <button className="icon-button bg-danger text-white" title="Delete this submission" onClick={handleModalOpen}>
-            <Icon name="trash" />
-          </button>
-          <Modal
-            onClose={() => setModalOpen(false)}
-            open={modalOpen}
-            footer={
-              <>
-                <button onClick={() => setModalOpen(false)} className="button">
-                  Cancel
+    <Reveal as="li" className="w-full">
+      {!deleted && (
+        <div className="submission-card">
+          <div className="min-w-0 flex-1 space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="submission-card-title">Combo Submission #{submission.id}</h2>
+              <Swap inline id={submission.status}>
+                <StatusBadge status={submission.status} />
+              </Swap>
+            </div>
+            <div>
+              <div className="submission-field-label">Cards</div>
+              <TextWithMagicSymbol text={submissionIngredients} />
+            </div>
+            <div>
+              <div className="submission-field-label">Results</div>
+              <TextWithMagicSymbol text={submissionResults} />
+            </div>
+            <div className="text-sm text-gray-500 dark:text-gray-400">
+              Created{' '}
+              <Swap inline id={createdAt}>
+                {createdAt}
+              </Swap>
+            </div>
+          </div>
+          <Reveal inline>
+            {submission.status == SuggestionStatusEnum.N && (
+              <div className="flex shrink-0 gap-2">
+                <Link
+                  href={`/my-submissions/${submission.id}`}
+                  className="icon-button border-2 border-primary text-link hover:bg-primary hover:text-white dark:text-primary"
+                  title="Edit this submission"
+                >
+                  <Icon name="pencil" />
+                </Link>
+                <button
+                  className="icon-button bg-danger text-white"
+                  title="Delete this submission"
+                  onClick={handleModalOpen}
+                >
+                  <Icon name="trash" />
                 </button>
-                <button onClick={handleDelete} className="button">
-                  Delete
-                </button>
-              </>
-            }
-          >
-            <h2 className="text-xl">Are you sure you want to delete this submission?</h2>
-            <p>
-              Submission #{submission.id}
-              <br />
-              {submissionIngredients}
-              <br />
-              <br />
-              This action cannot be undone.
-            </p>
-          </Modal>
+                <Modal
+                  onClose={() => setModalOpen(false)}
+                  open={modalOpen}
+                  footer={
+                    <>
+                      <button onClick={() => setModalOpen(false)} className="button">
+                        Cancel
+                      </button>
+                      <button onClick={handleDelete} className="button">
+                        Delete
+                      </button>
+                    </>
+                  }
+                >
+                  <h2 className="text-xl">Are you sure you want to delete this submission?</h2>
+                  <p>
+                    Submission #{submission.id}
+                    <br />
+                    {submissionIngredients}
+                    <br />
+                    <br />
+                    This action cannot be undone.
+                  </p>
+                </Modal>
+              </div>
+            )}
+          </Reveal>
         </div>
       )}
-    </li>
+    </Reveal>
   );
 };
 

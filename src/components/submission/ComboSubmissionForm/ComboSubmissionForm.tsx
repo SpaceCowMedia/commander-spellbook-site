@@ -4,7 +4,9 @@ import CardSubmission, { CardGroup } from 'components/submission/CardSubmission/
 import TextWithMagicSymbol from 'components/symbols/TextWithMagicSymbol/TextWithMagicSymbol';
 import { useRouter } from 'next/router';
 import FeatureSubmission from 'components/submission/FeatureSubmission/FeatureSubmission';
-import Loader from 'components/ui/Loader/Loader';
+import LoadingLabel from 'components/layout/LoadingLabel/LoadingLabel';
+import Reveal from 'components/layout/Reveal/Reveal';
+import Swap from 'components/layout/Swap/Swap';
 import ErrorMessage, { itemErrors, listLevelErrors } from 'components/submission/ErrorMessage/ErrorMessage';
 import { ComboSubmissionErrorType } from 'lib/submission/submissions';
 import normalizeQuotes from 'lib/text/normalizeQuotes';
@@ -30,6 +32,7 @@ import {
 } from '@space-cow-media/spellbook-client';
 import { apiConfiguration } from 'services/api.service';
 import { useDebounce } from 'use-debounce';
+import Checkbox from 'components/ui/Checkbox/Checkbox';
 import Icon from 'components/ui/Icon/Icon';
 import SectionHeading from 'components/submission/SectionHeading/SectionHeading';
 import ComboResult from 'components/search/ComboResult/ComboResult';
@@ -131,7 +134,9 @@ const CombSubmissionForm: React.FC<Props> = ({ submission, variant, card: prefil
   const [success, setSuccess] = useState(false);
   const [errorObj, setErrorObj] = useState<ComboSubmissionErrorType>();
   const [variantOfPreview, setVariantOfPreview] = useState<Variant | undefined>(undefined);
-  const [includedCombos, setIncludedCombos] = useState<Variant[] | null>(null);
+  const [includedCombos, setIncludedCombos] = useState<Variant[]>([]);
+  // Apart from the combos, so that they stay listed while the modal fades out.
+  const [includedCombosOpen, setIncludedCombosOpen] = useState(false);
   const [freeCastingWarning, setFreeCastingWarning] = useState(false);
   const [debouncedVariantOf] = useDebounce(variantOf, 500);
 
@@ -518,6 +523,7 @@ const CombSubmissionForm: React.FC<Props> = ({ submission, variant, card: prefil
         // Hand the decision to the user; the modal resumes or abandons the submission.
         setSubmitting(false);
         setIncludedCombos(duplicates);
+        setIncludedCombosOpen(true);
       } else {
         await confirmSubmit();
       }
@@ -563,326 +569,342 @@ const CombSubmissionForm: React.FC<Props> = ({ submission, variant, card: prefil
     }
   };
 
-  if (success) {
-    return (
-      <div className="static-page">
-        <ArtCircle cardName="Kethis, the Hidden Hand" className="m-auto md:block hidden" />
-        <h1 className="heading-title">Thanks for submitting a suggestion!</h1>
-        <div className="flex justify-center">
-          <button className="button" onClick={() => router.reload()}>
-            Submit another combo
-          </button>
-          <Link href="/my-submissions">
-            <button className="button">View my submissions</button>
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="static-page">
       <ArtCircle cardName="Kethis, the Hidden Hand" className="m-auto md:block hidden" />
-      <h1 className="heading-title">{submission?.id ? 'Update Combo Submission' : 'Submit a Combo'}</h1>
-      <p className="heading-subtitle mb-10">
-        Before {submission?.id && 're-'}submitting a combo, please read through our{' '}
-        <ExternalLink href="https://discord.com/channels/673601282946236417/1267907655683280952">FAQs</ExternalLink>
-      </p>
-
-      {errorObj?.detail && <ErrorMessage>{errorObj.detail}</ErrorMessage>}
-      {errorObj?.nonFieldErrors && <ErrorMessage list={errorObj.nonFieldErrors} />}
-
-      <section className="submission-section">
-        <SectionHeading icon="listCheck" title="Specific cards used in this combo" count={cards.length} />
-        <p className="submission-hint">The exact cards this combo requires to work.</p>
-        <ErrorMessage list={listLevelErrors(errorObj?.uses)} />
-        <div className="flex flex-col">
-          {cards.map((card, index) => (
-            <CardSubmission
-              card={card}
-              onDelete={() => handleDeleteCard(index)}
-              onChange={(card) => handleCardChange(card as CardUsedInVariantSuggestionRequest, index)}
-              onReplaceWithTemplate={(cardGroup) => handleReplaceCardWithTemplate(index, cardGroup)}
-              submittedTemplateNames={templates.map((template) => template.template)}
-              index={index}
-              errors={itemErrors(errorObj?.uses, index)}
-              key={cardKeys.keys[index]}
-            />
-          ))}
-        </div>
-        <button className="add-button" onClick={handleAddCard}>
-          <Icon name="plus" /> Add Card
-        </button>
-      </section>
-
-      <section className="submission-section">
-        <SectionHeading icon="template" title="Generic cards this combo requires" count={templates.length} />
-        <p className="submission-hint">
-          Interchangeable pieces described by a template (e.g. “A creature with haste”) or a Scryfall query.
-        </p>
-        <ErrorMessage list={listLevelErrors(errorObj?.requires)} />
-        <div className="flex flex-col">
-          {templates.map((card, index) => (
-            <CardSubmission
-              template={card}
-              onDelete={() => handleDeleteTemplate(index)}
-              onChange={(template) =>
-                handleTemplateChange(template as TemplateRequiredInVariantSuggestionRequest, index)
-              }
-              index={index}
-              errors={itemErrors(errorObj?.requires, index)}
-              key={templateKeys.keys[index]}
-            />
-          ))}
-        </div>
-        <button className="add-button" onClick={handleAddTemplate}>
-          <Icon name="plus" /> Add Template
-        </button>
-      </section>
-
-      <section className="submission-section">
-        <SectionHeading icon="coins" title="Mana required (optional)" />
-        <ErrorMessage list={errorObj?.manaNeeded} />
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <input
-            className="field-input flex-1"
-            maxLength={51}
-            placeholder="e.g. {2}{U}{U}"
-            value={manaCost}
-            onChange={(e) => setManaCost(normalizeQuotes(e.target.value))}
-          />
-          <div className="flex flex-1 items-center gap-2 rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-white/5">
-            <span className="text-sm text-gray-500 dark:text-gray-400">Preview:</span>
-            <TextWithMagicSymbol text={manaCost} />
-          </div>
-        </div>
-      </section>
-
-      <section className="submission-section">
-        <SectionHeading icon="check" title="Easily achievable prerequisites (optional)" />
-        <ErrorMessage list={errorObj?.easyPrerequisites} />
-        <textarea
-          className="field-input min-h-24 resize-y"
-          placeholder="e.g. It must be your opponent's turn"
-          value={easyPrerequisites}
-          onChange={(e) => setEasyPrerequisites(normalizeQuotes(e.target.value))}
-        />
-      </section>
-
-      <section className="submission-section">
-        <SectionHeading icon="circleExclamation" title="Notable prerequisites (optional)" />
-        <ErrorMessage list={errorObj?.notablePrerequisites} />
-        <textarea
-          className="field-input min-h-24 resize-y"
-          placeholder="e.g. You need a way to make an opponent lose life"
-          value={notablePrerequisites}
-          onChange={(e) => setNotablePrerequisites(normalizeQuotes(e.target.value))}
-        />
-      </section>
-
-      <section className="submission-section">
-        <SectionHeading icon="listOl" title="Steps to execute combo" count={steps.length} />
-        <ErrorMessage list={errorObj?.description} />
-        <div className="flex flex-col gap-3">
-          {steps.map((step, index) => (
-            <div className="flex items-center gap-3" key={stepKeys.keys[index]}>
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-link text-sm font-bold text-white dark:bg-primary dark:text-dark">
-                {index + 1}
-              </span>
-              <input
-                className="field-input"
-                placeholder="e.g. Cast Splinter Twin on Deceiver Exarch"
-                value={step}
-                onChange={(e) =>
-                  setSteps([...steps.slice(0, index), normalizeQuotes(e.target.value), ...steps.slice(index + 1)])
-                }
-              />
-              <button
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-danger text-white transition-transform hover:scale-110"
-                onClick={() => handleDeleteStep(index)}
-                title="Remove step from combo"
-              >
-                <Icon name="cross" />
+      <Swap id={success ? 'thanks' : 'form'}>
+        {success ? (
+          <>
+            <h1 className="heading-title">Thanks for submitting a suggestion!</h1>
+            <div className="flex justify-center">
+              <button className="button" onClick={() => router.reload()}>
+                Submit another combo
               </button>
-            </div>
-          ))}
-        </div>
-        <button className="add-button mt-3" onClick={handleAddStep}>
-          <Icon name="plus" /> Add Step
-        </button>
-      </section>
-
-      <section className="submission-section">
-        <SectionHeading icon="lightbulb" title="Results of this combo" count={features.length} />
-        <p className="submission-hint">What the combo produces (e.g. “Infinite mana”, “Win the game”).</p>
-        <ErrorMessage list={listLevelErrors(errorObj?.produces)} />
-        <div className="flex flex-col">
-          {features.map((feature, index) => (
-            <FeatureSubmission
-              feature={feature}
-              onChange={(f) => handleFeatureChange(f, index)}
-              onDelete={() => handleDeleteFeature(index)}
-              index={index}
-              errors={itemErrors(errorObj?.produces, index)}
-              key={featureKeys.keys[index]}
-            />
-          ))}
-        </div>
-        <button className="add-button" onClick={handleAddFeature}>
-          <Icon name="plus" /> Add Feature
-        </button>
-      </section>
-
-      {cards.length > 5 && (
-        <Alert type="warning" icon="triangleExclamation" title="Warning">
-          This combo might be denied because it is over our five-card maximum. These tips will increase the chances of
-          the combo making it onto Commander Spellbook:
-          <ul className="list-disc list-inside">
-            <li>
-              If a card has many replacements in this combo’s color identity, cut it and use the generic card template
-              instead. For example, “A Dragon creature” or “A way to give indestructible” can replace a specific card.
-            </li>
-            <li>
-              Cut any cards that are not required to keep the combo going, even if they are needed to win the game. We
-              don’t need to list Blood Artist or Impact Tremors on every page.”
-            </li>
-          </ul>
-        </Alert>
-      )}
-
-      <section className="submission-section">
-        <SectionHeading icon="copy" title="Variant of (optional)" />
-        <ErrorMessage list={errorObj?.variantOf} />
-        <input
-          type="text"
-          placeholder='ID of the combo this is a variant of (e.g. "1234-4567")'
-          className="field-input"
-          value={variantOf || ''}
-          onChange={(e) => setVariantOf(normalizeQuotes(e.target.value) || undefined)}
-          maxLength={128}
-        />
-        {variantOfPreview && (
-          <div className="flex justify-center pt-3">
-            <ComboResult combo={variantOfPreview} hideVariants />
-          </div>
-        )}
-      </section>
-
-      <section className="submission-section">
-        <SectionHeading icon="comments" title="Comments (optional)" />
-        <ErrorMessage list={errorObj?.comment} />
-        <textarea
-          className="field-input min-h-24 resize-y"
-          placeholder="Notes useful for editors that review your submission"
-          value={comment}
-          onChange={(e) => setComment(normalizeQuotes(e.target.value))}
-          maxLength={1024}
-        />
-        <label className="mt-4 flex w-fit cursor-pointer select-none items-center gap-2 font-bold">
-          <input
-            type="checkbox"
-            className="h-4 w-4 cursor-pointer accent-primary"
-            checked={spoiler}
-            onChange={() => setSpoiler(!spoiler)}
-          />
-          Mark this combo as spoiler
-        </label>
-      </section>
-
-      <div className="flex justify-center pt-2">
-        <button disabled={submitting} className="submit-button" onClick={handleSubmit}>
-          {submitting ? <Loader /> : submission?.id ? 'Re-submit Combo' : 'Submit Combo'}
-        </button>
-      </div>
-
-      {errorObj?.detail && <ErrorMessage>{errorObj.detail}</ErrorMessage>}
-      {errorObj?.nonFieldErrors && <ErrorMessage list={errorObj.nonFieldErrors} />}
-      {errorObj && !errorObj.nonFieldErrors && !errorObj.detail && (
-        <ErrorMessage>
-          There were errors in your submission. Please fix the mistakes outlined above and resubmit.
-        </ErrorMessage>
-      )}
-
-      <Modal
-        open={freeCastingWarning}
-        onClose={() => setFreeCastingWarning(false)}
-        footer={
-          <div className="flex justify-center gap-4">
-            <button
-              className="button"
-              onClick={() => {
-                setFreeCastingWarning(false);
-                checkDuplicatesAndSubmit();
-              }}
-            >
-              Yes
-            </button>
-            <button className="button" onClick={() => setFreeCastingWarning(false)}>
-              No
-            </button>
-          </div>
-        }
-      >
-        <p>
-          Your submission appears to contain {freeCastingCards.join(' and ')},{' '}
-          {freeCastingCards.length === 1 ? 'a card that is' : 'cards that are'} not accepted in submissions when used as
-          an alternative to having infinite mana.
-        </p>
-        <p style={{ marginTop: '1rem' }}>Would you still like to submit anyway?</p>
-      </Modal>
-
-      <Modal
-        open={includedCombos !== null}
-        onClose={() => setIncludedCombos(null)}
-        footer={
-          <div className="flex justify-center gap-4">
-            <button
-              className="button"
-              onClick={() => {
-                setIncludedCombos(null);
-                confirmSubmit();
-              }}
-            >
-              Yes
-            </button>
-            <button className="button" onClick={() => setIncludedCombos(null)}>
-              No
-            </button>
-          </div>
-        }
-      >
-        <p>
-          This combo appears to include {includedCombos?.length} other combo
-          {includedCombos && includedCombos.length > 1 ? 's' : ''} already in the database.
-        </p>
-        <div style={{ marginTop: '1rem', textAlign: 'justify' }}>
-          <h3 className="heading-subtitle">
-            {includedCombos && includedCombos.length > 6 ? 'Some ' : ''}Included Combos
-          </h3>
-          {includedCombos?.slice(0, 6).map((combo) => (
-            <div className="w-full text-center" key={combo.id}>
-              <Link href={`/combo/${combo.id}`} rel="noopener noreferrer" target="_blank">
-                {combo.uses
-                  .map(({ card, quantity }) => `${quantity > 1 ? `${quantity}x ` : ''}${card.name}`)
-                  .concat(
-                    combo.requires.map(
-                      ({ template, quantity }) => `${quantity > 1 ? `${quantity}x ` : ''}${template.name}`,
-                    ),
-                  )
-                  .join(' + ')}
+              <Link href="/my-submissions">
+                <button className="button">View my submissions</button>
               </Link>
             </div>
-          ))}
-          <p style={{ marginTop: '1rem' }}>
-            Please, make sure that your combo does not contain "payoff" cards and follows{' '}
-            <ExternalLink href="https://discord.com/channels/673601282946236417/1267907655683280952">
-              our guidelines
-            </ExternalLink>
-            . We only accept combos in their simplest form, and without any unnecessary card.
-          </p>
-          <p>Would you like to submit it anyway?</p>
-        </div>
-      </Modal>
+          </>
+        ) : (
+          <>
+            <h1 className="heading-title">{submission?.id ? 'Update Combo Submission' : 'Submit a Combo'}</h1>
+            <p className="heading-subtitle mb-10">
+              Before {submission?.id && 're-'}submitting a combo, please read through our{' '}
+              <ExternalLink href="https://discord.com/channels/673601282946236417/1267907655683280952">
+                FAQs
+              </ExternalLink>
+            </p>
+
+            <ErrorMessage>{errorObj?.detail}</ErrorMessage>
+            <ErrorMessage list={errorObj?.nonFieldErrors} />
+
+            <section className="submission-section">
+              <SectionHeading icon="listCheck" title="Specific cards used in this combo" count={cards.length} />
+              <p className="submission-hint">The exact cards this combo requires to work.</p>
+              <ErrorMessage list={listLevelErrors(errorObj?.uses)} />
+              <div className="flex flex-col">
+                <Reveal>
+                  {cards.map((card, index) => (
+                    <CardSubmission
+                      card={card}
+                      onDelete={() => handleDeleteCard(index)}
+                      onChange={(card) => handleCardChange(card as CardUsedInVariantSuggestionRequest, index)}
+                      onReplaceWithTemplate={(cardGroup) => handleReplaceCardWithTemplate(index, cardGroup)}
+                      submittedTemplateNames={templates.map((template) => template.template)}
+                      index={index}
+                      errors={itemErrors(errorObj?.uses, index)}
+                      key={cardKeys.keys[index]}
+                    />
+                  ))}
+                </Reveal>
+              </div>
+              <button className="add-button" onClick={handleAddCard}>
+                <Icon name="plus" /> Add Card
+              </button>
+            </section>
+
+            <section className="submission-section">
+              <SectionHeading icon="template" title="Generic cards this combo requires" count={templates.length} />
+              <p className="submission-hint">
+                Interchangeable pieces described by a template (e.g. “A creature with haste”) or a Scryfall query.
+              </p>
+              <ErrorMessage list={listLevelErrors(errorObj?.requires)} />
+              <div className="flex flex-col">
+                <Reveal>
+                  {templates.map((card, index) => (
+                    <CardSubmission
+                      template={card}
+                      onDelete={() => handleDeleteTemplate(index)}
+                      onChange={(template) =>
+                        handleTemplateChange(template as TemplateRequiredInVariantSuggestionRequest, index)
+                      }
+                      index={index}
+                      errors={itemErrors(errorObj?.requires, index)}
+                      key={templateKeys.keys[index]}
+                    />
+                  ))}
+                </Reveal>
+              </div>
+              <button className="add-button" onClick={handleAddTemplate}>
+                <Icon name="plus" /> Add Template
+              </button>
+            </section>
+
+            <section className="submission-section">
+              <SectionHeading icon="coins" title="Mana required (optional)" />
+              <ErrorMessage list={errorObj?.manaNeeded} />
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input
+                  className="field-input flex-1"
+                  maxLength={51}
+                  placeholder="e.g. {2}{U}{U}"
+                  value={manaCost}
+                  onChange={(e) => setManaCost(normalizeQuotes(e.target.value))}
+                />
+                <div className="flex flex-1 items-center gap-2 rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-white/5">
+                  <span className="text-sm text-gray-500 dark:text-gray-400">Preview:</span>
+                  <TextWithMagicSymbol text={manaCost} />
+                </div>
+              </div>
+            </section>
+
+            <section className="submission-section">
+              <SectionHeading icon="check" title="Easily achievable prerequisites (optional)" />
+              <ErrorMessage list={errorObj?.easyPrerequisites} />
+              <textarea
+                className="field-input min-h-24 resize-y"
+                placeholder="e.g. It must be your opponent's turn"
+                value={easyPrerequisites}
+                onChange={(e) => setEasyPrerequisites(normalizeQuotes(e.target.value))}
+              />
+            </section>
+
+            <section className="submission-section">
+              <SectionHeading icon="circleExclamation" title="Notable prerequisites (optional)" />
+              <ErrorMessage list={errorObj?.notablePrerequisites} />
+              <textarea
+                className="field-input min-h-24 resize-y"
+                placeholder="e.g. You need a way to make an opponent lose life"
+                value={notablePrerequisites}
+                onChange={(e) => setNotablePrerequisites(normalizeQuotes(e.target.value))}
+              />
+            </section>
+
+            <section className="submission-section">
+              <SectionHeading icon="listOl" title="Steps to execute combo" count={steps.length} />
+              <ErrorMessage list={errorObj?.description} />
+              <div className="flex flex-col gap-3 [--reveal-gap:--spacing(3)]">
+                <Reveal>
+                  {steps.map((step, index) => (
+                    <div className="flex items-center gap-3" key={stepKeys.keys[index]}>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-link text-sm font-bold text-white dark:bg-primary dark:text-dark">
+                        <Swap inline id={index}>
+                          {index + 1}
+                        </Swap>
+                      </span>
+                      <input
+                        className="field-input"
+                        placeholder="e.g. Cast Splinter Twin on Deceiver Exarch"
+                        value={step}
+                        onChange={(e) =>
+                          setSteps([
+                            ...steps.slice(0, index),
+                            normalizeQuotes(e.target.value),
+                            ...steps.slice(index + 1),
+                          ])
+                        }
+                      />
+                      <button
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-danger text-white transition hover:scale-110"
+                        onClick={() => handleDeleteStep(index)}
+                        title="Remove step from combo"
+                      >
+                        <Icon name="cross" />
+                      </button>
+                    </div>
+                  ))}
+                </Reveal>
+              </div>
+              <button className="add-button mt-3" onClick={handleAddStep}>
+                <Icon name="plus" /> Add Step
+              </button>
+            </section>
+
+            <section className="submission-section">
+              <SectionHeading icon="lightbulb" title="Results of this combo" count={features.length} />
+              <p className="submission-hint">What the combo produces (e.g. “Infinite mana”, “Win the game”).</p>
+              <ErrorMessage list={listLevelErrors(errorObj?.produces)} />
+              <div className="flex flex-col">
+                <Reveal>
+                  {features.map((feature, index) => (
+                    <FeatureSubmission
+                      feature={feature}
+                      onChange={(f) => handleFeatureChange(f, index)}
+                      onDelete={() => handleDeleteFeature(index)}
+                      index={index}
+                      errors={itemErrors(errorObj?.produces, index)}
+                      key={featureKeys.keys[index]}
+                    />
+                  ))}
+                </Reveal>
+              </div>
+              <button className="add-button" onClick={handleAddFeature}>
+                <Icon name="plus" /> Add Feature
+              </button>
+            </section>
+
+            <Reveal>
+              {cards.length > 5 && (
+                <Alert type="warning" icon="triangleExclamation" title="Warning">
+                  This combo might be denied because it is over our five-card maximum. These tips will increase the
+                  chances of the combo making it onto Commander Spellbook:
+                  <ul className="list-disc list-inside">
+                    <li>
+                      If a card has many replacements in this combo’s color identity, cut it and use the generic card
+                      template instead. For example, “A Dragon creature” or “A way to give indestructible” can replace a
+                      specific card.
+                    </li>
+                    <li>
+                      Cut any cards that are not required to keep the combo going, even if they are needed to win the
+                      game. We don’t need to list Blood Artist or Impact Tremors on every page.”
+                    </li>
+                  </ul>
+                </Alert>
+              )}
+            </Reveal>
+
+            <section className="submission-section">
+              <SectionHeading icon="copy" title="Variant of (optional)" />
+              <ErrorMessage list={errorObj?.variantOf} />
+              <input
+                type="text"
+                placeholder='ID of the combo this is a variant of (e.g. "1234-4567")'
+                className="field-input"
+                value={variantOf || ''}
+                onChange={(e) => setVariantOf(normalizeQuotes(e.target.value) || undefined)}
+                maxLength={128}
+              />
+              <Swap id={variantOfPreview?.id}>
+                {variantOfPreview && (
+                  <div className="flex justify-center pt-3">
+                    <ComboResult combo={variantOfPreview} hideVariants />
+                  </div>
+                )}
+              </Swap>
+            </section>
+
+            <section className="submission-section">
+              <SectionHeading icon="comments" title="Comments (optional)" />
+              <ErrorMessage list={errorObj?.comment} />
+              <textarea
+                className="field-input min-h-24 resize-y"
+                placeholder="Notes useful for editors that review your submission"
+                value={comment}
+                onChange={(e) => setComment(normalizeQuotes(e.target.value))}
+                maxLength={1024}
+              />
+              <label className="mt-4 flex w-fit cursor-pointer select-none items-center gap-2 font-bold">
+                <Checkbox checked={spoiler} onChange={setSpoiler} />
+                Mark this combo as spoiler
+              </label>
+            </section>
+
+            <div className="flex justify-center pt-2">
+              <button disabled={submitting} className="submit-button" onClick={handleSubmit}>
+                <LoadingLabel loading={submitting}>{submission?.id ? 'Re-submit Combo' : 'Submit Combo'}</LoadingLabel>
+              </button>
+            </div>
+
+            <ErrorMessage>{errorObj?.detail}</ErrorMessage>
+            <ErrorMessage list={errorObj?.nonFieldErrors} />
+            <ErrorMessage>
+              {errorObj &&
+                !errorObj.nonFieldErrors &&
+                !errorObj.detail &&
+                'There were errors in your submission. Please fix the mistakes outlined above and resubmit.'}
+            </ErrorMessage>
+
+            <Modal
+              open={freeCastingWarning}
+              onClose={() => setFreeCastingWarning(false)}
+              footer={
+                <div className="flex justify-center gap-4">
+                  <button
+                    className="button"
+                    onClick={() => {
+                      setFreeCastingWarning(false);
+                      checkDuplicatesAndSubmit();
+                    }}
+                  >
+                    Yes
+                  </button>
+                  <button className="button" onClick={() => setFreeCastingWarning(false)}>
+                    No
+                  </button>
+                </div>
+              }
+            >
+              <p>
+                Your submission appears to contain {freeCastingCards.join(' and ')},{' '}
+                {freeCastingCards.length === 1 ? 'a card that is' : 'cards that are'} not accepted in submissions when
+                used as an alternative to having infinite mana.
+              </p>
+              <p style={{ marginTop: '1rem' }}>Would you still like to submit anyway?</p>
+            </Modal>
+
+            <Modal
+              open={includedCombosOpen}
+              onClose={() => setIncludedCombosOpen(false)}
+              footer={
+                <div className="flex justify-center gap-4">
+                  <button
+                    className="button"
+                    onClick={() => {
+                      setIncludedCombosOpen(false);
+                      confirmSubmit();
+                    }}
+                  >
+                    Yes
+                  </button>
+                  <button className="button" onClick={() => setIncludedCombosOpen(false)}>
+                    No
+                  </button>
+                </div>
+              }
+            >
+              <p>
+                This combo appears to include {includedCombos.length} other combo
+                {includedCombos.length > 1 ? 's' : ''} already in the database.
+              </p>
+              <div style={{ marginTop: '1rem', textAlign: 'justify' }}>
+                <h3 className="heading-subtitle">{includedCombos.length > 6 ? 'Some ' : ''}Included Combos</h3>
+                {includedCombos.slice(0, 6).map((combo) => (
+                  <div className="w-full text-center" key={combo.id}>
+                    <Link href={`/combo/${combo.id}`} rel="noopener noreferrer" target="_blank">
+                      {combo.uses
+                        .map(({ card, quantity }) => `${quantity > 1 ? `${quantity}x ` : ''}${card.name}`)
+                        .concat(
+                          combo.requires.map(
+                            ({ template, quantity }) => `${quantity > 1 ? `${quantity}x ` : ''}${template.name}`,
+                          ),
+                        )
+                        .join(' + ')}
+                    </Link>
+                  </div>
+                ))}
+                <p style={{ marginTop: '1rem' }}>
+                  Please, make sure that your combo does not contain "payoff" cards and follows{' '}
+                  <ExternalLink href="https://discord.com/channels/673601282946236417/1267907655683280952">
+                    our guidelines
+                  </ExternalLink>
+                  . We only accept combos in their simplest form, and without any unnecessary card.
+                </p>
+                <p>Would you like to submit it anyway?</p>
+              </div>
+            </Modal>
+          </>
+        )}
+      </Swap>
     </div>
   );
 };

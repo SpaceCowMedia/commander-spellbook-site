@@ -1,3 +1,4 @@
+import Swap from 'components/layout/Swap/Swap';
 import Icon from 'components/ui/Icon/Icon';
 import React, { useEffect } from 'react';
 import {
@@ -61,13 +62,9 @@ const ThemeSelector: React.FC = () => {
       }
       onClick={() => switchTheme(theme == LIGHT_THEME ? DARK_THEME : theme == DARK_THEME ? SYSTEM_THEME : LIGHT_THEME)}
     >
-      {theme == LIGHT_THEME ? (
-        <Icon name="sun" />
-      ) : theme == DARK_THEME ? (
-        <Icon name="moon" />
-      ) : (
-        <Icon name="halfStrokeCircle" />
-      )}
+      <Swap inline id={theme == LIGHT_THEME || theme == DARK_THEME ? theme : SYSTEM_THEME}>
+        <Icon name={theme == LIGHT_THEME ? 'sun' : theme == DARK_THEME ? 'moon' : 'halfStrokeCircle'} />
+      </Swap>
     </button>
   );
 };

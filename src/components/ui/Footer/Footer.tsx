@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import ExternalLink from 'components/layout/ExternalLink/ExternalLink';
 import styles from './footer.module.scss';
-import Image from 'next/image';
+import FadingImage from 'components/ui/FadingImage/FadingImage';
 import useFoolsDay from 'lib/foolsDay';
 
 interface Props {
@@ -17,10 +17,11 @@ const Footer: React.FC<Props> = ({ className, noMargin, comboOfTheDay }) => {
     <div className={`${className} ${noMargin && 'mt-0 lg:mt-0'}`}>
       {!noMargin && (
         <div className="relative md:-mt-24 lg:-mt-48">
-          <Image
+          <FadingImage
             className="w-full select-none"
-            height="100"
-            width="2000"
+            width="1428"
+            height="174"
+            loading="lazy"
             src={foolsDay ? '/pointy-footer.svg' : '/footer.svg'}
             alt="footer"
           />

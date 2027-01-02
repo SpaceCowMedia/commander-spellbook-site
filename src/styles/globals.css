@@ -77,6 +77,14 @@ html {
   --page-background: var(--color-white);
   @apply bg-(--page-background) font-body dark:text-white;
 
+  /* Pages stay where they are as their scrollbar comes and goes, with their length or a modal. */
+  scrollbar-gutter: stable;
+
+  /* Links to another part of the page scroll to it. */
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+
   @variant dark {
     --page-background: var(--color-black);
   }
@@ -275,7 +283,7 @@ option,
 }
 
 .submission-remove {
-  @apply absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-danger text-white shadow-md transition-transform hover:scale-110;
+  @apply absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-danger text-white shadow-md transition hover:scale-110;
 }
 
 .field-label {
@@ -287,7 +295,7 @@ option,
 }
 
 .field-input {
-  @apply w-full rounded-lg border border-gray-300 px-3 py-2 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 dark:border-gray-600;
+  @apply w-full rounded-lg border border-gray-300 px-3 py-2 transition-[color,background-color,border-color,box-shadow] focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 dark:border-gray-600;
 }
 
 .add-button {
@@ -315,7 +323,7 @@ option,
 }
 
 .icon-button {
-  @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full no-underline transition-transform hover:scale-110;
+  @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full no-underline transition hover:scale-110;
 }
 
 /* v-tooltip styles */

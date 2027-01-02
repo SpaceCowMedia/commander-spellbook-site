@@ -2,7 +2,9 @@ import { stubScryfallPagedSearch } from '../support/scryfall';
 import { expectTransitionType, spyOnViewTransitions } from '../support/viewTransitions';
 
 const wheelCard = () => cy.get('img[alt^="Template replacement: "]');
-const turnWheel = (direction: 'left' | 'right') => cy.get(`svg[data-icon="chevron-${direction}"]`).first().click();
+// The form has other arrows, but in buttons.
+const turnWheel = (direction: 'left' | 'right') =>
+  cy.get(`svg[data-icon="chevron-${direction}"]:not(button svg)`).first().click();
 
 // The replacements of a template query drafted in the submission form come from a Scryfall search, stubbed here with
 // pages of two of the three seeded cards.

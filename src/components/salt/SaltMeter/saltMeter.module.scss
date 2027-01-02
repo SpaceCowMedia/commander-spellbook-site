@@ -50,7 +50,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .fill {
-    transition: none;
+    opacity: calc(var(--amount) * 1000);
+    transition: opacity var(--crossfade-duration) ease-in-out;
     animation: none;
   }
 }

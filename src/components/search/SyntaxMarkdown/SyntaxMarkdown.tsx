@@ -41,6 +41,10 @@ const ALERT_TYPE_MAP: Record<string, { type: string; icon: string; title: string
   },
 };
 
+// Outside the markdown, which would otherwise put another link in place of each one whenever it renders.
+const MarkdownLink: React.FC<AnchorHTMLAttributes<HTMLAnchorElement>> = ({ href = '', children }) =>
+  href.startsWith('http') ? <ExternalLink href={href}>{children}</ExternalLink> : <Link href={href}>{children}</Link>;
+
 const SyntaxMarkdown: React.FC<Props> = ({ children }) => {
   let processedChildren = '';
   let currentAlert = '';
@@ -89,12 +93,7 @@ const SyntaxMarkdown: React.FC<Props> = ({ children }) => {
             },
           },
           a: {
-            component: ({ href = '', children }: AnchorHTMLAttributes<HTMLAnchorElement>) =>
-              href.startsWith('http') ? (
-                <ExternalLink href={href}>{children}</ExternalLink>
-              ) : (
-                <Link href={href}>{children}</Link>
-              ),
+            component: MarkdownLink,
           },
           hr: {
             props: {

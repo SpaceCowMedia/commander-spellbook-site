@@ -4,6 +4,7 @@ import ComboResult from 'components/search/ComboResult/ComboResult';
 import { Variant, VariantInVariantUpdateSuggestionRequest, VariantsApi } from '@space-cow-media/spellbook-client';
 import { apiConfiguration } from 'services/api.service';
 import { useDebounce } from 'use-debounce';
+import Swap from 'components/layout/Swap/Swap';
 import ErrorMessage, { unhandledErrors } from 'components/submission/ErrorMessage/ErrorMessage';
 import { ComboSubmissionErrorType } from 'lib/submission/submissions';
 import normalizeQuotes from 'lib/text/normalizeQuotes';
@@ -72,7 +73,7 @@ const VariantIdSubmission = ({ variant, onChange, index, onDelete, errors }: Pro
   };
 
   return (
-    <div className="submission-panel space-y-3">
+    <div className="submission-panel space-y-3 [--reveal-gap:--spacing(3)]">
       <ErrorMessage list={unhandledErrors(errors, ['variant', 'issue'])} />
       <div className="field-group">
         <label className="field-label">Combo</label>
@@ -85,11 +86,13 @@ const VariantIdSubmission = ({ variant, onChange, index, onDelete, errors }: Pro
           placeholder="Variant ID"
           className="field-input"
         />
-        {previewCombo && (
-          <div className="flex justify-center pt-3">
-            <ComboResult combo={previewCombo} hideVariants />
-          </div>
-        )}
+        <Swap id={previewCombo?.id}>
+          {previewCombo && (
+            <div className="flex justify-center pt-3">
+              <ComboResult combo={previewCombo} hideVariants />
+            </div>
+          )}
+        </Swap>
       </div>
       <button className="submission-remove" onClick={onDelete} title="Remove combo from submission">
         <Icon name="cross" />

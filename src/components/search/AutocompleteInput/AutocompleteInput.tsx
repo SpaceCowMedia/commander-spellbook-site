@@ -12,6 +12,7 @@ import Loader from 'components/ui/Loader/Loader';
 import CardTooltip from 'components/card/CardTooltip/CardTooltip';
 import { apiConfiguration } from 'services/api.service';
 import { CardsApi, FeaturesApi, FeaturesListStatusEnum, TemplatesApi } from '@space-cow-media/spellbook-client';
+import { getFaceImages } from 'lib/card/faces';
 import { useDebounce } from 'use-debounce';
 import { formatDuration, rateLimitRetryAfterSeconds } from 'lib/http/httpErrors';
 
@@ -144,7 +145,7 @@ const AutocompleteInput: React.FC<Props> = ({
               label: card.name,
               normalizedValue: normalizeStringInput(card.name),
               normalizedLabel: normalizeStringInput(card.name),
-              images: [card.imageUriFrontNormal, card.imageUriBackNormal].filter((uri) => uri != null),
+              images: getFaceImages(card),
             })),
           );
         } catch (e) {

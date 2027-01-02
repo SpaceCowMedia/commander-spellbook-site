@@ -33,6 +33,7 @@
     position: relative;
     background-color: #fafafa;
     width: 300px;
+    animation: csb-appear 250ms ease-in-out;
     &:hover {
       text-decoration: none !important;
     }
@@ -78,13 +79,25 @@
   }
   .cardHover {
     position: fixed;
-    display: none;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 200ms ease-in-out, visibility 200ms;
     width: 240px;
     height: 334px;
     background-color: #35495e;
     background-size: cover;
     border-radius: 10px;
     z-index: 100;
+  }
+  .cardHover.shown {
+    opacity: 1;
+    visibility: visible;
+  }
+  @keyframes csb-appear {
+    from {
+      opacity: 0;
+    }
   }
 </style>
 <a href="https://commanderspellbook.com/combo/${id}" rel="noopener noreferrer" target="_blank" class="outer">
@@ -151,13 +164,13 @@
       return;
     }
     el.addEventListener('mousemove', (e) => {
-      hoverElement.style.display = 'block';
+      hoverElement.classList.add('shown');
       hoverElement.style.left = `${e.clientX + 25}px`;
       hoverElement.style.top = `${e.clientY + 25}px`;
       hoverElement.style.backgroundImage = `url("https://api.scryfall.com/cards/named?exact=${cardName}&format=image")`;
     });
     el.addEventListener('mouseout', () => {
-      hoverElement.style.display = 'none';
+      hoverElement.classList.remove('shown');
     });
   });
 }

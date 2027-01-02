@@ -135,6 +135,11 @@ export function getNameBeforeComma(card: CardInVariant | TemplateInVariant): str
   return isLegendary(typeLine) ? name.split(', ')[0] : name;
 }
 
+/* The front of the card, and its back if it is double-faced. */
+export function getFaceImages(card: Card): string[] {
+  return [card.imageUriFrontNormal, card.imageUriBackNormal].filter((uri) => uri != null);
+}
+
 /* The art of the face a combo uses. Only a double-faced card has art of its own on the back. */
 export function getUsedFaceArtCrop(card: CardInVariant): string | null {
   return card.usedFace === BACK_FACE_INDEX

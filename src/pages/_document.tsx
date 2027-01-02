@@ -9,7 +9,7 @@ export default class MyDocument extends Document {
     // An inline name keeps the root snapshot in every transition, where view-transitions.css holds it still.
     // Without it, React drops the root in some transitions and lets the browser crossfade it in others.
     return (
-      <Html lang="en" style={{ viewTransitionName: 'root' }}>
+      <Html lang="en" data-scroll-behavior="smooth" style={{ viewTransitionName: 'root' }}>
         <Head>
           <script dangerouslySetInnerHTML={{ __html: APPLY_THEME_BEFORE_PAINT }} />
           <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Josefin%20Sans&display=swap" />

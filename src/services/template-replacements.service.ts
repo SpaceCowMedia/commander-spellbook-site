@@ -1,4 +1,5 @@
 import { CardDetail, CardsApi, Template } from '@space-cow-media/spellbook-client';
+import { getFaceImages } from 'lib/card/faces';
 import { ReplacementCard, ReplacementsPage } from 'lib/card/replacements';
 import { apiConfiguration } from './api.service';
 import { scryfallQueryReplacements } from './scryfall.service';
@@ -12,7 +13,7 @@ function toReplacementCard(card: CardDetail): ReplacementCard {
     cardId: card.id ?? null,
     oracleId: card.oracleId,
     name: card.name,
-    images: [card.imageUriFrontNormal, card.imageUriBackNormal].filter((uri) => uri != null),
+    images: getFaceImages(card),
     spoiler: card.spoiler,
   };
 }

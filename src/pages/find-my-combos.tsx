@@ -376,7 +376,7 @@ const FindMyCombos: React.FC = () => {
     }
     const target = pendingScrollY.current;
     pendingScrollY.current = null;
-    window.scrollTo(0, target);
+    window.scrollTo({ top: target, behavior: 'instant' });
     mergeResultsCache({ scrollY: 0 });
   }, [results]);
 

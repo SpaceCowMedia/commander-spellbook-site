@@ -29,7 +29,7 @@ const AnalyticsCookieBanner = () => {
   return (
     <div
       inert={answered}
-      className={`grid shadow-lg transition-[grid-template-rows,opacity] duration-300 ease-out starting:grid-rows-[0fr] motion-reduce:transition-none ${answered ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr]'}`}
+      className={`grid shadow-lg transition-[grid-template-rows,opacity] duration-300 ease-out starting:grid-rows-[0fr] starting:opacity-0 motion-reduce:transition-opacity ${answered ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr]'}`}
     >
       <div className="min-h-0 overflow-hidden">
         <div className="border-b-2 border-dark lg:flex items-center p-4 bg-white justify-center w-full text-dark">

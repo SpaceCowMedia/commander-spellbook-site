@@ -7,7 +7,7 @@
   --tone: color-mix(in oklab, var(--color-secondary) calc(var(--value) * 25%), var(--color-primary));
   --ink: color-mix(in oklab, var(--ink-hot) calc(var(--value) * 25%), var(--ink-cool));
 
-  @apply w-full select-none [--ink-cool:var(--color-link)] [--ink-hot:var(--color-danger)] [--rule-color:var(--color-gray-300)] [--track-color:var(--color-gray-200)] dark:[--ink-cool:var(--color-primary)] dark:[--ink-hot:var(--color-secondary)] dark:[--rule-color:var(--color-gray-600)] dark:[--track-color:var(--color-gray-700)];
+  @apply w-full select-none transition-opacity [--ink-cool:var(--color-link)] [--ink-hot:var(--color-danger)] [--rule-color:var(--color-gray-300)] [--track-color:var(--color-gray-200)] dark:[--ink-cool:var(--color-primary)] dark:[--ink-hot:var(--color-secondary)] dark:[--rule-color:var(--color-gray-600)] dark:[--track-color:var(--color-gray-700)];
 }
 
 .readout {
@@ -28,6 +28,7 @@
   @apply font-title text-4xl leading-none font-bold;
 
   color: var(--ink);
+  transition: color 200ms ease-out;
 }
 
 .tier {
@@ -105,7 +106,8 @@
   transition:
     background-color var(--glide),
     scale var(--glide),
-    opacity 200ms ease-out;
+    opacity 200ms ease-out,
+    box-shadow 200ms ease-out;
 }
 
 .input:focus-visible + .track .knob {
@@ -239,10 +241,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .rail,
-  .knob,
-  .fill::after,
-  .tick::before {
+  .fill::after {
     transition: none;
+  }
+
+  .knob {
+    transition-property: background-color, opacity, box-shadow;
   }
 
   .reading,

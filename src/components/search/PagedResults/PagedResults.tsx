@@ -22,7 +22,7 @@ const PagedResults: React.FC<Props> = ({ id, page, hasNextPage, owner, options, 
   const ref = useRef<HTMLDivElement>(null);
   // The top buttons are in view already, the bottom ones bring the top of the results back into it.
   const fromTop = (go: () => unknown) => () => {
-    ref.current?.scrollIntoView();
+    ref.current?.scrollIntoView({ behavior: 'instant' });
     return go();
   };
   const pagination = (position: string, goBack: () => unknown, goForward: () => unknown) => (
