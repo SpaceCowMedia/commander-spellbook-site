@@ -10,13 +10,10 @@ vi.mock('components/search/ComboResults/ComboResults', () => ({
 
 const combos = (length: number) => Array.from({ length }, (_, index) => ({ id: `${index}` }) as Variant);
 
-function mockPages(...pages: { length: number; next: string | null; count?: number }[]) {
-  const variantsList = vi.spyOn(VariantsApi.prototype, 'variantsList');
-  pages.forEach(({ length, next, count = null }) =>
-    variantsList.mockResolvedValueOnce({ results: combos(length), next, previous: null, count }),
-  );
-  return variantsList;
-}
+const mockResponse = (length: number, count: number) =>
+  vi
+    .spyOn(VariantsApi.prototype, 'variantsList')
+    .mockResolvedValueOnce({ results: combos(length), next: null, previous: null, count });
 
 const variantsOfCombo = {
   id: 'combo-variants',
@@ -31,32 +28,31 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-test('loads the first page by itself, then says how many more each click brings', async () => {
-  const variantsList = mockPages({ length: 20, next: 'next', count: 27 }, { length: 7, next: null });
+test('loads the first combos by itself, and leaves the rest to the search', async () => {
+  const variantsList = mockResponse(24, 31);
   render(<ComboExplorer {...variantsOfCombo} count={25} searchCount={28} />);
 
-  fireEvent.click(await screen.findByRole('button', { name: 'Load 7 more' }));
-  expect(screen.getByText('27 other variants')).toBeInTheDocument();
-  expect(variantsList).toHaveBeenLastCalledWith(
-    expect.objectContaining({ ...variantsOfCombo.filter, groupByCombo: false, offset: 20, count: false }),
-  );
-
-  await vi.waitFor(() => expect(screen.getByTestId('results')).toHaveTextContent('27'));
+  expect(await screen.findByText('31 other variants')).toBeInTheDocument();
+  expect(screen.getByTestId('results')).toHaveTextContent('24');
+  expect(screen.getByRole('link', { name: 'View all 28 variants in the search' })).toBeInTheDocument();
   expect(screen.queryByRole('button')).not.toBeInTheDocument();
-  expect(variantsList).toHaveBeenCalledTimes(2);
+  expect(variantsList).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ ...variantsOfCombo.filter, groupByCombo: false, limit: 24, count: true }),
+  );
 });
 
 test('starts from the combos it is given, and views them all in the search with the same sorting', async () => {
-  const variantsList = mockPages({ length: 20, next: 'next', count: 1308 });
-  render(<ComboExplorer {...variantsOfCombo} count={1308} initialCombos={combos(20)} />);
+  const variantsList = mockResponse(24, 1308);
+  render(<ComboExplorer {...variantsOfCombo} count={1308} initialCombos={combos(24)} />);
 
-  expect(screen.getByRole('button', { name: 'Load 20 more' })).toBeInTheDocument();
+  expect(screen.getByTestId('results')).toHaveTextContent('24');
   expect(variantsList).not.toHaveBeenCalled();
 
   fireEvent.change(screen.getByLabelText('Change how variants are sorted'), { target: { value: 'created' } });
-  await screen.findByRole('button', { name: 'Load 20 more' });
-  expect(variantsList).toHaveBeenCalledWith(
-    expect.objectContaining({ offset: 0, ordering: expect.stringMatching(/^-created,/) }),
+  await vi.waitFor(() =>
+    expect(variantsList).toHaveBeenCalledWith(
+      expect.objectContaining({ ordering: expect.stringMatching(/^-created,/) }),
+    ),
   );
   const viewAll = screen.getByRole('link', { name: 'View all 1,308 variants in the search' });
   expect(viewAll).toHaveTextContent('View all 1,308');
@@ -66,16 +62,16 @@ test('starts from the combos it is given, and views them all in the search with 
   );
 });
 
-test('can be retried when the first page fails to load', async () => {
+test('can be retried when it fails to load', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   const variantsList = vi.spyOn(VariantsApi.prototype, 'variantsList').mockRejectedValueOnce(new Error('offline'));
   render(<ComboExplorer {...variantsOfCombo} count={3} />);
-  await screen.findByText('The variants could not be loaded, please try again.');
+  await screen.findByText('The variants could not be loaded.');
 
   variantsList.mockResolvedValueOnce({ results: combos(3), next: null, previous: null, count: 3 });
-  fireEvent.click(screen.getByRole('button', { name: 'Load 3 more' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   await vi.waitFor(() => expect(screen.getByTestId('results')).toHaveTextContent('3'));
-  expect(screen.queryByText(/could not be loaded/)).not.toBeInTheDocument();
+  await vi.waitFor(() => expect(screen.queryByText(/could not be loaded/)).not.toBeInTheDocument());
 });
 
 test('offers no search for a single combo', () => {

@@ -18,7 +18,7 @@ import CardDetails from 'components/card/CardDetails/CardDetails';
 import CardPartners from 'components/card/CardPartners/CardPartners';
 import CardRoles from 'components/card/CardRoles/CardRoles';
 import CardSidebar from 'components/card/CardSidebar/CardSidebar';
-import ComboExplorer from 'components/search/ComboExplorer/ComboExplorer';
+import ComboExplorer, { COMBOS_SHOWN } from 'components/search/ComboExplorer/ComboExplorer';
 import {
   cardCanonicalPath,
   cardDescription,
@@ -40,7 +40,6 @@ const REVALIDATE_SECONDS = 60 * 60 * 24;
 const RETRY_REVALIDATE_SECONDS = 60 * 10;
 const NOT_FOUND_REVALIDATE_SECONDS = 60 * 60;
 const SAMPLE_SIZE = 100;
-const LISTED_COMBOS = 20;
 const PARTNER_LIMIT = 8;
 const TEMPLATE_LIMIT = 20;
 const CARD_ID = /^(\d+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
@@ -224,7 +223,7 @@ export const getStaticProps: GetStaticProps<CardPageProps, { id: string }> = asy
       card: JSON.parse(JSON.stringify(card)),
       formatTerm: combos.formatTerm,
       combosCount: combos.combosCount,
-      combos: combos.sample.slice(0, LISTED_COMBOS).map(toListedVariant),
+      combos: combos.sample.slice(0, COMBOS_SHOWN).map(toListedVariant),
       sampleSize: combos.sample.length,
       partners: topPartners(card, combos.sample, PARTNER_LIMIT),
       templates: cardTemplates ?? [],

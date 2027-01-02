@@ -22,13 +22,14 @@ interface Props {
   searchParameters: Record<string, string>;
   searchCount?: number;
   count: number;
-  /* The first page, in the default order. Without it the list loads it by itself. */
+  /* The first ones, in the default order. Without them the list loads them by itself. */
   initialCombos?: Variant[];
   deck?: Deck;
   decklistMessage?: string;
 }
 
-const PAGE_SIZE = 20;
+// Fills the rows, which hold one or three combos. The search lists them all.
+export const COMBOS_SHOWN = 24;
 
 const ComboExplorer: React.FC<Props> = ({
   id,
@@ -47,16 +48,13 @@ const ComboExplorer: React.FC<Props> = ({
   const [order, setOrder] = useState(DEFAULT_ORDER);
   const [combos, setCombos] = useState(initialCombos ?? []);
   const [count, setCount] = useState(initialCount);
-  const [hasMore, setHasMore] = useState(initialCount > combos.length);
   const [loading, setLoading] = useState(!initialCombos);
   const [failed, setFailed] = useState(false);
   const latestRequest = useRef(0);
-  const remaining = count - combos.length;
-  const nextPageSize = remaining > 0 ? Math.min(remaining, PAGE_SIZE) : PAGE_SIZE;
   const viewAllCount = searchCount ?? count;
   const viewAllLabel = `View all ${formatCount(viewAllCount)}`;
 
-  const load = async (newSort: string, newOrder: string, offset: number) => {
+  const load = async (newSort: string, newOrder: string) => {
     const request = ++latestRequest.current;
     setLoading(true);
     setFailed(false);
@@ -65,16 +63,14 @@ const ComboExplorer: React.FC<Props> = ({
         ...filter,
         groupByCombo: false,
         ordering: toApiOrdering(newSort, newOrder),
-        limit: PAGE_SIZE,
-        offset,
-        count: offset === 0,
+        limit: COMBOS_SHOWN,
+        count: true,
       });
       if (request !== latestRequest.current) {
         return;
       }
-      setCombos((previous) => (offset === 0 ? page.results : [...previous, ...page.results]));
+      setCombos(page.results);
       setCount((previous) => page.count ?? previous);
-      setHasMore(page.next !== null);
     } catch (error) {
       console.error(`Error fetching the ${pluralize(noun)}`, error);
       if (request === latestRequest.current) {
@@ -89,20 +85,20 @@ const ComboExplorer: React.FC<Props> = ({
 
   useEffect(() => {
     if (!initialCombos) {
-      load(sort, order, 0);
+      load(sort, order);
     }
   }, []);
 
   const selectSort = (value: string) => {
     setSort(value);
     setCombos([]);
-    load(value, order, 0);
+    load(value, order);
   };
 
   const selectOrder = (value: string) => {
     setOrder(value);
     setCombos([]);
-    load(sort, value, 0);
+    load(sort, value);
   };
 
   return (
@@ -135,22 +131,17 @@ const ComboExplorer: React.FC<Props> = ({
       <div aria-live="polite" aria-busy={loading}>
         <ComboResults results={combos} sort={sort} hideVariants deck={deck} decklistMessage={decklistMessage} />
         {failed && (
-          <p className="text-center text-danger">The {pluralize(noun)} could not be loaded, please try again.</p>
+          <div className="text-center">
+            <p className="text-danger">The {pluralize(noun)} could not be loaded.</p>
+            <button type="button" className="button" onClick={() => load(sort, order)}>
+              Try again
+            </button>
+          </div>
         )}
         {!loading && !failed && combos.length === 0 && <p className="text-center">No {pluralize(noun)} found.</p>}
       </div>
       <div className={styles.footer}>
         {loading && <Loader />}
-        {!loading && hasMore && (
-          <button
-            type="button"
-            className="button"
-            onClick={() => load(sort, order, combos.length)}
-            title={`Show ${nextPageSize} more ${pluralize(noun, nextPageSize)} here`}
-          >
-            Load {nextPageSize} more
-          </button>
-        )}
         {viewAllCount > 1 && (
           <Link
             className="button"
