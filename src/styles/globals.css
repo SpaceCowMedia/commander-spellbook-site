@@ -205,9 +205,15 @@ option,
   @apply mx-0 my-1;
 }
 
-.button:hover,
-.button:focus {
+.button:focus-visible {
   @apply bg-link text-white border-link;
+}
+
+/* A tap leaves its button hovered until the next one. */
+@media (hover: hover) {
+  .button:hover {
+    @apply bg-link text-white border-link;
+  }
 }
 
 .centered-container {

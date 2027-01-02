@@ -17,16 +17,8 @@
     @apply no-underline;
   }
 
-  .shareNetwork:hover {
-    @apply bg-link text-white border-link;
-  }
-
   .linkIcon {
-    @apply bg-link h-6 w-6 m-auto;
-  }
-
-  .shareNetwork:hover .linkIcon {
-    @apply bg-white;
+    @apply bg-current h-6 w-6 m-auto;
   }
 
   .blueskyIcon {
