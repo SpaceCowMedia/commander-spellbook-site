@@ -10,13 +10,13 @@ test('reasonVariantIds lists each variant once, leaving out the given one', () =
   expect(reasonVariantIds(reasons, '1-2')).toEqual(['1-3', '2-4']);
 });
 
-test('variantIdQueries joins ids into one query while it stays short enough', () => {
+test('variantIdQueries joins as many ids into a query as the search takes', () => {
   expect(variantIdQueries(['1-2', '1-3'])).toEqual(['sid:1-2 or sid:1-3']);
-  const many = Array.from({ length: 120 }, (_, index) => `${1000 + index}-${2000 + index}-${3000 + index}`);
-  const queries = variantIdQueries(many);
-  expect(queries.length).toBeGreaterThan(1);
-  expect(queries.every((query) => query.length <= 1000)).toBe(true);
-  expect(queries.flatMap((query) => query.split(' or ')).length).toBe(120);
+  expect(variantIdQueries([])).toEqual([]);
+  const many = Array.from({ length: 24 }, (_, index) => `${1000 + index}-${2000 + index}-${3000 + index}`);
+  const terms = variantIdQueries(many).map((query) => query.split(' or '));
+  expect(terms.map(({ length }) => length)).toEqual([10, 10, 4]);
+  expect(terms.flat()).toEqual(many.map((id) => `sid:${id}`));
 });
 
 test('fetchVariantsById makes one request and keeps the order of the ids', async () => {
@@ -26,6 +26,6 @@ test('fetchVariantsById makes one request and keeps the order of the ids', async
   const api = { variantsList } as unknown as VariantsApi;
   const found = await fetchVariantsById(api, ['2-4', '9-9', '1-3']);
   expect(variantsList).toHaveBeenCalledTimes(1);
-  expect(variantsList).toHaveBeenCalledWith({ q: 'sid:2-4 or sid:9-9 or sid:1-3', limit: 100, groupByCombo: false });
+  expect(variantsList).toHaveBeenCalledWith({ q: 'sid:2-4 or sid:9-9 or sid:1-3', limit: 10, groupByCombo: false });
   expect(found.map(({ id }) => id)).toEqual(['2-4', '1-3']);
 });

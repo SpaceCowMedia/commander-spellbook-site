@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { Variant, VariantsApi, VariantStatusEnum } from '@space-cow-media/spellbook-client';
+import { ResponseError, Variant, VariantsApi, VariantStatusEnum } from '@space-cow-media/spellbook-client';
 import { cardSwap, findExplainedVariant, nearTwinQuery, pickExplainedVariant } from 'lib/combo/explainedVariant';
 
 interface Piece {
@@ -110,6 +110,22 @@ describe('findExplainedVariant', () => {
     expect(variantsList).toHaveBeenLastCalledWith(
       expect.objectContaining({ q: `variant:"${example.id}" -is:example` }),
     );
+  });
+
+  test('falls back to the whole group when many cards make the query too long', async () => {
+    const popular = variant({ id: 'popular', cards: [PURPHOROS] });
+    const { api, variantsList } = stubApi([]);
+    const tooLong = JSON.stringify({ q: ['Search query is too long.'] });
+    variantsList.mockRejectedValueOnce(new ResponseError(new Response(tooLong, { status: 400 })));
+    variantsList.mockResolvedValueOnce({ results: [popular] });
+    expect(await findExplainedVariant(api, example)).toBe(popular);
+  });
+
+  test('asks nothing more of an API that is failing', async () => {
+    const { api, variantsList } = stubApi([]);
+    variantsList.mockRejectedValue(new ResponseError(new Response('', { status: 503 })));
+    await expect(findExplainedVariant(api, example)).rejects.toBeInstanceOf(ResponseError);
+    expect(variantsList).toHaveBeenCalledTimes(1);
   });
 
   test('asks the group once for a single card example', async () => {

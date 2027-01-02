@@ -1,5 +1,6 @@
 import { Variant, VariantsApi, VariantStatusEnum } from '@space-cow-media/spellbook-client';
 import { DEFAULT_ORDERING } from 'lib/constants';
+import { httpErrorStatus } from 'lib/http/httpErrors';
 import { variantsQuery } from 'lib/search/variantsQuery';
 
 const NOT_AN_EXAMPLE = '-is:example';
@@ -67,6 +68,14 @@ export async function findExplainedVariant(variantsApi: VariantsApi, example: Va
       })
       .then((page) => pickExplainedVariant(example, page.results));
   const twinQuery = nearTwinQuery(example);
-  const twin = twinQuery ? await candidates(twinQuery) : undefined;
+  const twin = twinQuery
+    ? await candidates(twinQuery).catch((error) => {
+        // Many cards make a query longer than the search takes
+        if (httpErrorStatus(error) !== 400) {
+          throw error;
+        }
+        return undefined;
+      })
+    : undefined;
   return twin ?? (await candidates(NOT_AN_EXAMPLE)) ?? null;
 }
