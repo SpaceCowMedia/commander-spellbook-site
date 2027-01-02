@@ -201,8 +201,8 @@ importers:
         specifier: ^3.5.0
         version: 3.5.0(@fortawesome/fontawesome-svg-core@7.3.1)(react@19.3.1)
       '@space-cow-media/spellbook-client':
-        specifier: ^8.2.0
-        version: 8.2.0
+        specifier: ^8.2.1
+        version: 8.2.1
       canvas:
         specifier: ^3.2.5
         version: 3.2.5
@@ -1270,8 +1270,8 @@ packages:
     resolution: {integrity: sha512-9UmAXNphfTtCuaecuE3TSfLxRL2v5Tc2N9DrAtGP0Zr/y6z3m3F/LytrO+8OvuxgV+W0vMrp2y7cOQEHmJAq3g==}
     engines: {node: '>=22'}
 
-  '@space-cow-media/spellbook-client@8.2.0':
-    resolution: {integrity: sha512-tBAqtGUSuExSJc0XulctS2nfk3lNsdFTiqcp2exDVSvHDnvYXo322WV3avi1MYTHZxOo1WqhnIiWz24UwauZJg==}
+  '@space-cow-media/spellbook-client@8.2.1':
+    resolution: {integrity: sha512-sU8/izFSUHOFFdUigoucd5Jh19Fe/hmPijmIPOf8N1bL48W1xErB+jTU6AwIy9/CqE/oYN7eB6C1Dfdzk1in5w==}
 
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
@@ -4751,7 +4751,7 @@ snapshots:
 
   '@simple-libs/stream-utils@2.0.1': {}
 
-  '@space-cow-media/spellbook-client@8.2.0': {}
+  '@space-cow-media/spellbook-client@8.2.1': {}
 
   '@standard-schema/spec@1.1.0': {}
 
