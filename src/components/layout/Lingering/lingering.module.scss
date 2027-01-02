@@ -1,0 +1,194 @@
+/*
+ * The track goes from nothing to the size of the content, which browsers can animate, unlike `height: auto`. The clip
+ * leaves room around it for shadows, focus rings and the buttons that stick out of a panel's corners, or as much as
+ * --reveal-bleed says. A parent that sets a gap sets --reveal-gap to it too, so that what is closed takes up none.
+ * What opens sideways opens downwards as well, in case it is on a line of its own, for which --reveal-row-gap is there.
+ */
+.block,
+.inline {
+  --closed: minmax(0, 0fr);
+  --bleed: var(--reveal-bleed, 1rem);
+
+  min-width: 0;
+  transition:
+    grid-template var(--crossfade-duration) var(--tab-slide-easing),
+    margin var(--crossfade-duration) var(--tab-slide-easing),
+    flex-grow var(--crossfade-duration) var(--tab-slide-easing),
+    clip-path var(--crossfade-duration) var(--tab-slide-easing),
+    opacity var(--crossfade-duration) ease-in-out;
+}
+
+.block {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.inline {
+  display: inline-grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+/* As closed, but another value, as a transition only starts over when what it goes to changes. */
+.oddRound {
+  --closed: minmax(0, 0.0001fr);
+}
+
+.fade {
+  transition: opacity var(--crossfade-duration) ease-in-out;
+}
+
+.content {
+  --reveal-gap: 0px;
+  --reveal-row-gap: 0px;
+
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+
+.block > .content {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.moving {
+  &.block {
+    clip-path: inset(calc(-1 * var(--bleed)) -100vw);
+  }
+
+  &.inline {
+    clip-path: inset(-100vh calc(-1 * var(--bleed)));
+    text-wrap: nowrap;
+  }
+}
+
+@mixin closed {
+  opacity: 0;
+
+  &.block {
+    margin-top: calc(-1 * var(--reveal-gap, 0px));
+    grid-template-rows: var(--closed);
+    clip-path: inset(calc(-1 * var(--bleed)) -100vw 0);
+  }
+
+  &.inline {
+    flex-grow: 0;
+    margin-left: calc(-1 * var(--reveal-gap, 0px));
+    grid-template-columns: var(--closed);
+    clip-path: inset(-100vh 0 -100vh calc(-1 * var(--bleed)));
+
+    &:not(.beside) {
+      margin-top: calc(-1 * var(--reveal-row-gap, 0px));
+      grid-template-rows: var(--closed);
+    }
+  }
+}
+
+.leaving {
+  @include closed;
+}
+
+.entering {
+  @starting-style {
+    @include closed;
+  }
+}
+
+/*
+ * The far end of what gives up its place stays with the far end of the whole, so that two of the same size don't move.
+ * It keeps to that end if it comes back halfway, or it would jump.
+ */
+.displaced {
+  clip-path: none;
+
+  &.block,
+  &.block > .content {
+    align-content: end;
+  }
+
+  &.inline,
+  &.inline > .content {
+    justify-content: end;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sliding {
+    --way: 1;
+
+    /* The height follows later, or the old one would drift up or down with it in full view. */
+    &.block {
+      transition:
+        translate var(--tab-slide-duration) var(--tab-slide-easing),
+        grid-template var(--tab-slide-duration) var(--tab-slide-easing) calc(0.4 * var(--tab-slide-duration));
+      clip-path: none;
+    }
+
+    &.back {
+      --way: -1;
+    }
+
+    &.leaving {
+      translate: calc(var(--way) * -100%);
+      opacity: 1;
+    }
+
+    /* Over one that is still leaving when the next is asked for early. */
+    &.entering {
+      z-index: 1;
+
+      @starting-style {
+        translate: calc(var(--way) * 100%);
+        opacity: 1;
+      }
+    }
+  }
+}
+
+/* Only the fade is left, the old one lying over the new. */
+@mixin still {
+  &.block,
+  &.inline {
+    transition: opacity var(--crossfade-duration) ease-in-out;
+    text-wrap: inherit;
+  }
+
+  &.leaving.beside {
+    position: absolute;
+    inset: 0 0 auto;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    clip-path: none;
+  }
+
+  &.inline.leaving.beside {
+    right: auto;
+    text-wrap: nowrap;
+  }
+}
+
+.block,
+.inline {
+  @media (prefers-reduced-motion: reduce) {
+    @include still;
+
+    /* Its room goes once it has faded out. */
+    &.leaving:not(.beside) {
+      transition:
+        all 0s var(--crossfade-duration),
+        opacity var(--crossfade-duration) ease-in-out;
+    }
+  }
+
+  /* A view transition captures the new layout as it starts, and flies things to where they are by then. */
+  :root:active-view-transition-type(
+      resort,
+      regroup,
+      modal-regroup,
+      tab-forward,
+      tab-back,
+      page-turn-forward,
+      page-turn-back
+    )
+    & {
+    @include still;
+  }
+}

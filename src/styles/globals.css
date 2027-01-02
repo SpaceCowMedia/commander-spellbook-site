@@ -37,6 +37,40 @@
   [role='button']:not(:disabled) {
     cursor: pointer;
   }
+
+  /* What reacts to a pointer, the keyboard or its own state changes its look smoothly, unless it has its own transition. */
+  a,
+  button,
+  input,
+  textarea,
+  select,
+  summary,
+  [role='button'],
+  [role='option'] {
+    @apply transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,backdrop-filter];
+  }
+}
+
+/* Placeholders fade in as their field is emptied, and so does text that wasn't typed (see lib/react/filledText). */
+::placeholder,
+.filled-text-0 {
+  animation: filled-text-0 var(--crossfade-duration) ease-in-out;
+}
+
+.filled-text-1 {
+  animation: filled-text-1 var(--crossfade-duration) ease-in-out;
+}
+
+@keyframes filled-text-0 {
+  from {
+    color: transparent;
+  }
+}
+
+@keyframes filled-text-1 {
+  from {
+    color: transparent;
+  }
 }
 
 html {

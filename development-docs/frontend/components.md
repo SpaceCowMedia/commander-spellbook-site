@@ -24,6 +24,10 @@ Every component has its own folder, named like the component, holding `Component
 
 A component never imports another component's stylesheet. When two components need the same look, one of them exposes it through a prop, like `<Loader centered />`. Good, bad, risky and neutral results share their colors through `components/ui/tones`: a tone's class only sets `--tone…` variables, which each component paints its own parts with, and every tone comes with an icon and a word so that color is never the only cue.
 
+## Changes
+
+Nothing displayed changes suddenly: whatever appears, disappears, moves, resizes or changes look does it with a short CSS animation, and with a plain fade under reduced motion. `Reveal` opens and closes what is behind a condition, `Swap` crossfades between one thing and the next, or slides from one to the other, `LoadingLabel` turns the label of a button into a spinner and back, `FadingImage` fades in an image that arrives late, and `Checkbox` and `StyledSelect` stand in for the native controls, whose tick and text can't be animated. The whole policy, with which one to use when and how to review a page for it, is in `.claude/skills/smooth-changes/SKILL.md`.
+
 ## Logic
 
 Code without JSX lives in `src/lib`, which mirrors the component areas (`lib/card`, `lib/combo`, `lib/salt`…). Helpers that every area uses are grouped by what they do: `lib/charts`, `lib/http`, `lib/react` and `lib/text`. Site-wide modules like `viewTransitions` stay at the root of `lib`. Calls to external services live in `src/services`.

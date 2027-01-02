@@ -1,0 +1,8 @@
+.image {
+  transition: opacity var(--crossfade-duration) ease-in-out;
+}
+
+.waiting {
+  opacity: 0;
+  transition: none;
+}

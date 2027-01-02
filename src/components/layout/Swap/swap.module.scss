@@ -1,0 +1,40 @@
+/* What takes a place in the parent's gap is the whole, not each side of it. */
+.block,
+.inline {
+  --reveal-gap: 0px;
+  --reveal-row-gap: 0px;
+}
+
+.block {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.inline {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.moving {
+  clip-path: inset(calc(-1 * var(--reveal-bleed, 1rem)) -100vw);
+
+  &.inline {
+    clip-path: inset(-100vh calc(-1 * var(--reveal-bleed, 1rem)));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .moving.sliding {
+    clip-path: inset(0);
+  }
+}
+
+/* What is taller lies over what follows until it has faded out. */
+@media (prefers-reduced-motion: reduce) {
+  .moving,
+  .moving.inline {
+    clip-path: none;
+  }
+}
